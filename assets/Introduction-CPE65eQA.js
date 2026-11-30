@@ -1,4 +1,4 @@
-import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{M as t,a as n,j as r,o as i,y as a}from"./blocks-CvhZDU21.js";function o(e){let r={a:`a`,code:`code`,h1:`h1`,h2:`h2`,li:`li`,p:`p`,pre:`pre`,strong:`strong`,ul:`ul`,...t(),...e.components};return(0,c.jsxs)(c.Fragment,{children:[(0,c.jsx)(n,{title:`快速開始`}),`
+import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{M as t,a as n,j as r,o as i,y as a}from"./blocks-Dfnlc3M2.js";function o(e){let r={a:`a`,code:`code`,h1:`h1`,h2:`h2`,li:`li`,p:`p`,pre:`pre`,strong:`strong`,ul:`ul`,...t(),...e.components};return(0,c.jsxs)(c.Fragment,{children:[(0,c.jsx)(n,{title:`快速開始`}),`
 `,(0,c.jsx)(r.h1,{id:`anchor-ui`,children:`Anchor UI`}),`
 `,(0,c.jsxs)(r.p,{children:[`以 `,(0,c.jsx)(r.a,{href:`https://lit.dev/`,rel:`nofollow`,children:`Lit`}),` 實作的跨框架 Web Component 元件庫：一份元件可直接用在 Vue 3、Angular、React 或純 HTML 專案。
 樣式由 Design Tokens（CSS 變數）驅動，`,(0,c.jsx)(r.code,{children:`<html data-theme="dark">`}),` 切換深色主題。`]}),`
