@@ -173,8 +173,8 @@ importers:
         version: 0.16.3
     devDependencies:
       '@analogjs/vite-plugin-angular':
-        specifier: ^2.9.7
-        version: 2.9.7(@angular/build@19.2.27(@angular/compiler-cli@19.2.25(@angular/compiler@19.2.25)(supports-color@10.2.2)(typescript@5.8.3))(@angular/compiler@19.2.25)(@types/node@26.6.11)(chokidar@4.0.3)(jiti@2.6.1)(lightningcss@1.33.0)(postcss@8.5.28)(supports-color@10.2.2)(typescript@5.8.3)(yaml@2.9.1))(@emnapi/core@2.0.0-beta.2)(@emnapi/runtime@2.0.0-beta.2)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.6.1)(sass@1.85.0)(yaml@2.9.1))
+        specifier: ^2.9.8
+        version: 2.9.8(@angular/build@19.2.27(@angular/compiler-cli@19.2.25(@angular/compiler@19.2.25)(supports-color@10.2.2)(typescript@5.8.3))(@angular/compiler@19.2.25)(@types/node@26.6.11)(chokidar@4.0.3)(jiti@2.6.1)(lightningcss@1.33.0)(postcss@8.5.28)(supports-color@10.2.2)(typescript@5.8.3)(yaml@2.9.1))(@emnapi/core@2.0.0-beta.2)(@emnapi/runtime@2.0.0-beta.2)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.6.1)(sass@1.85.0)(yaml@2.9.1))
       '@angular/build':
         specifier: ^19.2.0
         version: 19.2.27(@angular/compiler-cli@19.2.25(@angular/compiler@19.2.25)(supports-color@10.2.2)(typescript@5.8.3))(@angular/compiler@19.2.25)(@types/node@26.6.11)(chokidar@4.0.3)(jiti@2.6.1)(lightningcss@1.33.0)(postcss@8.5.28)(supports-color@10.2.2)(typescript@5.8.3)(yaml@2.9.1)
@@ -268,8 +268,8 @@ packages:
     resolution: {integrity: sha512-30iZtAPgz+LTIYoeivqYo853f02jBYSd5uGnGpkFV0M3xOt9aN73erkgYAmZU43x4VfqcnLxW9Kpg3R5LC4YYw==}
     engines: {node: '>=6.0.0'}
 
-  '@analogjs/vite-plugin-angular@2.9.7':
-    resolution: {integrity: sha512-ZieiH1to3YW985GdejZHsMsA1+WSmuUd8rHGu1CHtGHBiPw4yLn6YQpyNogq3AcF0DY8z6WnN2jmz7NACCEtFg==}
+  '@analogjs/vite-plugin-angular@2.9.8':
+    resolution: {integrity: sha512-r3J7uNVo9T9LTonY5hr/Df8nRM1APJa8laQ3IM14HahBa4WZ1vYVCpDb4xfP1yTn0UPVgJg56e7EkIAfXeX/wQ==}
     peerDependencies:
       '@angular-devkit/build-angular': ^17.0.0 || ^18.0.0 || ^19.0.0 || ^20.0.0 || ^21.0.0 || ^22.0.0
       '@angular/build': ^18.0.0 || ^19.0.0 || ^20.0.0 || ^21.0.0 || ^22.0.0
@@ -5864,7 +5864,7 @@ snapshots:
       '@jridgewell/gen-mapping': 0.3.13
       '@jridgewell/trace-mapping': 0.3.31
 
-  '@analogjs/vite-plugin-angular@2.9.7(@angular/build@19.2.27(@angular/compiler-cli@19.2.25(@angular/compiler@19.2.25)(supports-color@10.2.2)(typescript@5.8.3))(@angular/compiler@19.2.25)(@types/node@26.6.11)(chokidar@4.0.3)(jiti@2.6.1)(lightningcss@1.33.0)(postcss@8.5.28)(supports-color@10.2.2)(typescript@5.8.3)(yaml@2.9.1))(@emnapi/core@2.0.0-beta.2)(@emnapi/runtime@2.0.0-beta.2)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.6.1)(sass@1.85.0)(yaml@2.9.1))':
+  '@analogjs/vite-plugin-angular@2.9.8(@angular/build@19.2.27(@angular/compiler-cli@19.2.25(@angular/compiler@19.2.25)(supports-color@10.2.2)(typescript@5.8.3))(@angular/compiler@19.2.25)(@types/node@26.6.11)(chokidar@4.0.3)(jiti@2.6.1)(lightningcss@1.33.0)(postcss@8.5.28)(supports-color@10.2.2)(typescript@5.8.3)(yaml@2.9.1))(@emnapi/core@2.0.0-beta.2)(@emnapi/runtime@2.0.0-beta.2)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.6.1)(sass@1.85.0)(yaml@2.9.1))':
     dependencies:
       magic-string: 0.30.21
       obug: 2.2.1
