@@ -13,6 +13,9 @@
 #    - vitest、@vitest/*（含 @vitest/browser-playwright）彼此以精確版本互為 peer，合併為同一組一起升級。
 #    - @angular/* 須同版號，合併為同一組，且不做主要版本升級：範例鎖定 Angular 19，
 #      升級需同時調整 TypeScript（見 pnpm-workspace.yaml 的 overrides）與範例程式，手動進行。
+#    - @analogjs/vite-plugin-angular 不做主要版本升級：3.x 只支援 Angular 20 以上（peer @angular/build ^20，
+#      在 Angular 19 下載入設定檔就會拋出「AnalogJS is not compatible with Angular v19 and lower」），
+#      須與 Angular 主要版本一起手動升級。次要與修補版本仍隨 development 群組更新。
 #    - typescript 只接受修補版：pnpm-workspace.yaml 以 overrides 鎖定 ~5.8（Angular 19 的 peer 範圍）。
 #    - playwright 不在此更新：版本須與 ci.yml 的 Playwright 容器映像一致（pnpm check:versions 把關），
 #      升級時手動一併修改。
@@ -80,6 +83,8 @@ updates:
       - dependency-name: '@angular/*'
         update-types: ['version-update:semver-major']
       - dependency-name: '@angular-devkit/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@analogjs/*'
         update-types: ['version-update:semver-major']
       - dependency-name: typescript
         update-types: ['version-update:semver-major', 'version-update:semver-minor']
