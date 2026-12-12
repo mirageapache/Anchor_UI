@@ -320,6 +320,8 @@ export class AuiDropzone extends LitElement {
 
     // 拖放事件掛在外層容器而不是 <button>：停用的表單控制項在部分瀏覽器不會收到事件，
     // 掛在容器上才能確保停用時仍能攔下拖放（避免瀏覽器直接開啟被放下的檔案）。
+    // 按鈕的名稱由標題與提示組成：兩者都是按鈕內的可見文字，名稱須包含它們（WCAG 2.5.3 Label in Name）；
+    // 描述只放錯誤訊息。
     return html`
       <div
         class=${classMap({ 'dropzone-area': true, 'is-disabled': this.disabled })}
@@ -333,8 +335,8 @@ export class AuiDropzone extends LitElement {
           class=${classMap({ dropzone: true, 'is-dragging': this.dragging })}
           part="base"
           ?disabled=${this.disabled}
-          aria-labelledby="heading"
-          aria-describedby="hint error"
+          aria-labelledby="heading hint"
+          aria-describedby="error"
           @click=${this.handleClick}
         >
           <span class="dropzone__icon" part="icon" aria-hidden="true">
