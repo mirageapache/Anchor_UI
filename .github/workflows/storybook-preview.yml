@@ -8,18 +8,14 @@ name: Storybook Preview
 # 權限分離：建置（執行 PR 的程式碼與相依的建置腳本）只有讀取權限；
 # 只有 deploy / cleanup job 取得 contents: write 與 pull-requests: write，只取出兩支部署腳本（與 .nvmrc）、不安裝任何相依。
 # deploy job 執行的是 PR 分支上的腳本版本：能在本 repo 開分支的協作者，可經由 PR 改寫 gh-pages（含站台根目錄）而不經審查；
-# 來自 fork 的 PR 取得的權杖是唯讀的，因此只建置、不部署。cleanup job 則一律執行 main 上的版本。
+# 來自 fork 的 PR 取得的權杖是唯讀的，因此只建置、不部署。cleanup job 則一律取出 main 上的腳本版本。
 on:
+  # PR 關閉時的清除也由 pull_request 觸發：GitHub 自 2026-12-02 起對 public repo 預設封鎖 pull_request_target
+  # （https://gh.io/securely-using-pull_request_target）。pull_request 事件在 PR 有合併衝突時不會觸發，
+  # 這類 PR 留下的預覽由 main 部署時的「移除已關閉 PR 的預覽」步驟清除。
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened]
-  # PR 關閉時的清除改用 pull_request_target：
-  # - pull_request 事件在 PR 有合併衝突時不會觸發，預覽就永遠不會被移除。
-  # - pull_request_target 執行的是目標分支（main）上的 workflow 與腳本，不執行 PR 的程式碼，
-  #   因此即使是 fork 的 PR 也能安全地取得寫入權限來清除（cleanup job 只用到 PR 編號）。
-  pull_request_target:
-    branches: [main]
-    types: [closed]
+    types: [opened, synchronize, reopened, closed]
   push:
     branches: [main]
 
@@ -36,8 +32,8 @@ concurrency:
 jobs:
   build:
     name: Build Storybook
-    # PR 關閉（pull_request_target）時不需要建置
-    if: github.event_name != 'pull_request_target'
+    # PR 關閉時不需要建置
+    if: github.event.action != 'closed'
     timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
@@ -146,11 +142,36 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
+      # cleanup job 由 pull_request 觸發，PR 有合併衝突時關閉不會執行；在這裡補清已關閉 PR 留下的預覽。
+      # 先列出預覽目錄再列出開啟中的 PR：列目錄之後才開啟的 PR 不在目錄清單中，不會被誤刪。
+      - name: Remove previews of closed PRs
+        if: github.event_name == 'push'
+        run: |
+          set -euo pipefail
+          previews=$(gh api "repos/${GITHUB_REPOSITORY}/contents/pr-preview?ref=gh-pages" \
+            --jq '.[] | select(.type == "dir") | .name' 2>/dev/null) || previews=''
+          open=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 1000 --json number --jq '.[].number')
+          for dir in $previews; do
+            [[ "$dir" =~ ^pr-([0-9]+)$ ]] || continue
+            number="${BASH_REMATCH[1]}"
+            grep -qx "$number" <<< "$open" && continue
+            node scripts/pages-deploy.mjs \
+              --remove "pr-preview/$dir" \
+              --remote "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+              --message "chore(pages): remove preview for closed PR #$number"
+            node scripts/pr-preview-comment.mjs --pr "$number" --state removed
+          done
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+
   cleanup:
     name: Remove PR preview
-    # PR 關閉（合併或放棄）時移除預覽。由 pull_request_target 觸發：checkout 取得的是目標分支上的腳本，
-    # 不含 PR 的任何內容；沒有部署過預覽的 PR（例如來自 fork）不會產生任何變更。
-    if: github.event_name == 'pull_request_target'
+    # PR 關閉（合併或放棄）時移除預覽。checkout 指定目標分支，執行的是 main 上的腳本、不含 PR 的任何內容。
+    # 來自 fork 的 PR 取得的權杖是唯讀的（也從未部署預覽），因此不執行。
+    if: >-
+      github.event_name == 'pull_request' && github.event.action == 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository
     timeout-minutes: 10
     runs-on: ubuntu-latest
     permissions:
@@ -166,6 +187,7 @@ jobs:
             .nvmrc
           sparse-checkout-cone-mode: false
           persist-credentials: false
+          ref: ${{ github.event.pull_request.base.ref }}
 
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0

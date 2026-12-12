@@ -137,7 +137,7 @@ workflow 會把網站推送到 `gh-pages` 分支，但要在 repo 啟用 Pages �
 - **權限分離**：建置 job 只有讀取權限；只有部署／清除 job 取得 `contents: write` 與 `pull-requests: write`，
   而且只執行 `scripts/pages-deploy.mjs` 與 `scripts/pr-preview-comment.mjs`，不安裝任何相依。
 - **協作者可經由 PR 改寫站台**：deploy job 執行的是 PR 分支上的部署腳本，能在本 repo 開分支的人可以不經審查改寫 `gh-pages`（包含線上文件）。單人維護時可接受；多人協作時請留意。
-- **PR 關閉時的清除**由 `pull_request_target` 觸發，執行的是 `main` 上的腳本（不執行 PR 的程式碼），PR 有合併衝突時也會執行。
+- **PR 關閉時的清除**由 `pull_request` 的 `closed` 觸發，取出的是 `main` 上的腳本（不執行 PR 的程式碼）。GitHub 自 2026-12-02 起對 public repo 預設封鎖 `pull_request_target`，因此不再使用它。PR 有合併衝突時 `pull_request` 不會觸發，這類 PR 留下的預覽在下次部署 `main` 時移除（比對開啟中的 PR）。
 - **自訂網域**：部署到根目錄時會保留 `CNAME`；另在 repo 的 Variables 設定 `PAGES_BASE_URL`，PR 留言才會使用自訂網域的網址。
 - **部署頻率**：以分支為來源的 Pages 每小時約可建置 10 次（軟性限制），短時間內大量推送時較新的內容可能延後出現。
 - **來自 fork 的 PR 不會有預覽**：fork 的 PR 取得的權杖是唯讀的，無法推送也無法留言；Storybook 仍會建置，可從 artifact 下載。
