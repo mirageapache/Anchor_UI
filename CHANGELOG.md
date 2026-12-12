@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0-beta.2](https://github.com/mirageapache/Anchor_UI/compare/v1.1.0-beta.1...v1.1.0-beta.2) (2026-12-12)
+
+
+### 錯誤修正
+
+* **dropzone:** 無障礙名稱納入提示文字（WCAG 2.5.3） ([d8b0aa7](https://github.com/mirageapache/Anchor_UI/commit/d8b0aa7f6d3c84f627d53aa78f3269496fc1ea08))
+
 ## [1.1.0-beta.1](https://github.com/mirageapache/Anchor_UI/compare/v1.1.0-beta...v1.1.0-beta.1) (2026-11-27)
 
 
