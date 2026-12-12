@@ -324,7 +324,7 @@ aui-card:not(:defined) {
 
 - **伺服器的 Host 檢查**：Angular 19.2 起，SSR 伺服器只接受 `angular.json` 的 `security.allowedHosts` 中列出的 Host，其他 Host 的請求會改為客戶端渲染（伺服器 log 出現 `Header "host" … is not allowed`），與元件庫無關。
 
-完整可執行的設定可參考 [`smoke/angular-ssr`](smoke/angular-ssr)（CI 中以 tarball 安裝並檢查伺服器輸出與 hydration）。
+完整可執行的設定可參考 [`smoke/angular-ssr`](smoke/angular-ssr)（Angular 21、zoneless；CI 中以 tarball 安裝並檢查伺服器輸出與 hydration）。
 
 ---
 

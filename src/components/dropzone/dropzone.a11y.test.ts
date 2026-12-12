@@ -106,15 +106,23 @@ describe('AuiDropzone Accessibility (<aui-dropzone>)', () => {
   });
 
   describe('semantics', () => {
-    it('exposes a button named by the prompt and described by the format hint', async () => {
+    // 名稱須包含按鈕內所有可見文字（WCAG 2.5.3 Label in Name）：提示文字也在按鈕內，因此一併納入名稱
+    it('exposes a button named by the prompt and the format hint', async () => {
       const el = await fixture<AuiDropzone>(html`<aui-dropzone accept=".json"></aui-dropzone>`);
       const node = await getAxNode(zone(el));
       expect(node.role).to.equal('button');
-      expect(node.name).to.equal('拖放檔案到此處，或點擊選擇檔案');
-      expect(node.description).to.equal('支援格式：.json');
+      expect(node.name).to.equal('拖放檔案到此處，或點擊選擇檔案 支援格式：.json');
+      expect(node.description).to.equal('');
     });
 
-    it('uses slotted prompt and hint for the name and description', async () => {
+    it('is named by the prompt alone when there is no hint', async () => {
+      const el = await fixture<AuiDropzone>(html`<aui-dropzone></aui-dropzone>`);
+      const node = await getAxNode(zone(el));
+      expect(node.name).to.equal('拖放檔案到此處，或點擊選擇檔案');
+      expect(node.description).to.equal('');
+    });
+
+    it('uses slotted prompt and hint for the name', async () => {
       const el = await fixture<AuiDropzone>(html`
         <aui-dropzone>
           拖放 CSV 檔案
@@ -122,11 +130,11 @@ describe('AuiDropzone Accessibility (<aui-dropzone>)', () => {
         </aui-dropzone>
       `);
       const node = await getAxNode(zone(el));
-      expect(node.name).to.equal('拖放 CSV 檔案');
-      expect(node.description).to.equal('最大 5 MB');
+      expect(node.name).to.equal('拖放 CSV 檔案 最大 5 MB');
+      expect(node.description).to.equal('');
     });
 
-    it('announces rejections through an assertive live region and adds them to the description', async () => {
+    it('announces rejections through an assertive live region and uses them as the description', async () => {
       const el = await fixture<AuiDropzone>(html`<aui-dropzone accept=".json"></aui-dropzone>`);
       // live region 在訊息出現前就已存在於無障礙樹中，之後的內容變更才會被播報
       const before = await getAxNode(error(el));
@@ -138,9 +146,9 @@ describe('AuiDropzone Accessibility (<aui-dropzone>)', () => {
       const alert = await getAxNode(error(el));
       expect(alert.role).to.equal('alert');
       expect(alert.live).to.equal('assertive');
-      expect((await getAxNode(zone(el))).description).to.equal(
-        '支援格式：.json 不支援的檔案格式：notes.txt',
-      );
+      const node = await getAxNode(zone(el));
+      expect(node.name).to.equal('拖放檔案到此處，或點擊選擇檔案 支援格式：.json');
+      expect(node.description).to.equal('不支援的檔案格式：notes.txt');
     });
 
     it('hides the native file input and the decorative icon from assistive technology', async () => {
