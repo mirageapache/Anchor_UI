@@ -1,4 +1,4 @@
-// Angular CLI 產生的 SSR 伺服器（express），由 scripts/smoke-ssr.mjs 以 PORT 環境變數啟動
+// Angular CLI 產生的 SSR 伺服器（express 5），由 scripts/smoke-ssr.mjs 以 PORT 環境變數啟動
 import {
   AngularNodeAppEngine,
   createNodeRequestHandler,
@@ -17,7 +17,8 @@ const angularApp = new AngularNodeAppEngine();
 
 app.use(express.static(browserDistFolder, { maxAge: '1y', index: false, redirect: false }));
 
-app.use('/**', (req, res, next) => {
+// express 5 的路徑語法不接受 '/**'：不指定路徑，其餘請求都交給 Angular
+app.use((req, res, next) => {
   angularApp
     .handle(req)
     .then((response) => (response ? writeResponseToNodeResponse(response, res) : next()))
@@ -26,7 +27,8 @@ app.use('/**', (req, res, next) => {
 
 if (isMainModule(import.meta.url)) {
   const port = process.env['PORT'] || 4000;
-  app.listen(port, () => {
+  app.listen(port, (error) => {
+    if (error) throw error;
     console.log(`Node Express server listening on http://localhost:${port}`);
   });
 }
