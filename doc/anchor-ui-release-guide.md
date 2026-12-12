@@ -24,7 +24,8 @@
 | Phase 4 | `v1.0.0`        | ✅ 已發布（PR #40，以 `Release-As: 1.0.0` 發布，tag 指向合併 commit `2bf4299`）      |
 | Phase 5 | `v1.1.0-beta`   | ✅ 已發布（PR #42，tag 指向合併 commit `650c3dc`）                                   |
 | Phase 5 | `v1.1.0-beta.1` | ✅ 已發布（PR #48，tag 指向合併 commit `e72326e`）                                   |
-| Phase 5 | `v1.1.0`        | 業務專案測試 `v1.1.0-beta.1` 中，通過後以 `Release-As: 1.1.0` 發布                   |
+| Phase 5 | `v1.1.0-beta.2` | ✅ 已發布（PR #62，tag 指向合併 commit `58d2380`）                                   |
+| Phase 5 | `v1.1.0`        | 業務專案驗證 `v1.1.0-beta.2` 後以 `Release-As: 1.1.0` 發布                           |
 
 - Git Tag 名稱為 `v` + 版號（例如 `v0.3.0-beta`）。`v0.3.0-beta` 以前是手動建立的 annotated tag，之後由 release-please 自動建立（lightweight tag）。
 - **tag 只能建立在 `main` 上**，且該 commit 的 `package.json` 版號必須與 tag 一致（Release workflow 與 CI 的 `release:verify --all-tags` 都會檢查）。
