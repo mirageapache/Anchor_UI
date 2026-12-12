@@ -301,7 +301,7 @@
     "pixelmatch": "8.0.0",
     "playwright": "1.63.0",
     "pngjs": "7.0.0",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.2",
     "sass": "^1.108.2",
     "size-limit": "^14.3.0",
     "storybook": "10.6.8",
