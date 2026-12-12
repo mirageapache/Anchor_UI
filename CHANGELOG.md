@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/mirageapache/Anchor_UI/compare/v1.1.0-beta.2...v1.1.0) (2026-12-12)
+
+
+### 發布
+
+* **release:** 發布 1.1.0 正式版 ([147a176](https://github.com/mirageapache/Anchor_UI/commit/147a176a51b48df87f72b181b9eec7b61ce73c52))
+
 ## [1.1.0-beta.2](https://github.com/mirageapache/Anchor_UI/compare/v1.1.0-beta.1...v1.1.0-beta.2) (2026-12-12)
 
 
