@@ -27,9 +27,9 @@
 2. 以新版本的 tarball 網址重新安裝（把兩處版號換成新版本）：
 
    ```bash
-   npm install https://github.com/mirageapache/Anchor_UI/releases/download/v1.0.0/anchor-ui-core-1.0.0.tgz
+   npm install https://github.com/mirageapache/Anchor_UI/releases/download/v1.1.0/anchor-ui-core-1.1.0.tgz
    # 或
-   pnpm add https://github.com/mirageapache/Anchor_UI/releases/download/v1.0.0/anchor-ui-core-1.0.0.tgz
+   pnpm add https://github.com/mirageapache/Anchor_UI/releases/download/v1.1.0/anchor-ui-core-1.1.0.tgz
    ```
 
    以網址安裝的相依不會被 `npm update` 自動升級，版本完全由網址決定。
@@ -47,6 +47,14 @@
 ---
 
 ## 三、各版本注意事項
+
+### `1.1.0`
+
+Phase 5 的正式版，程式碼與 `1.1.0-beta.2` 相同。相對於 `1.0.0` 只有新增功能與錯誤修正，沒有不相容的變更。
+
+- 從 `1.1.0-beta.2` 升級：不需要改動。
+- 從 `1.1.0-beta.1` 升級：見下方 `1.1.0-beta.2` 段落；從 `1.1.0-beta` 升級：再加上 `1.1.0-beta.1` 段落。
+- 從 `1.0.0` 升級：依序看 `1.1.0-beta`、`1.1.0-beta.1`、`1.1.0-beta.2` 三段。不需要改動程式，但請檢查 `1.1.0-beta` 的「行為修正」與 `1.1.0-beta.2` 的 Dropzone 名稱變更是否影響專案的測試。
 
 ### `1.1.0-beta.2`
 
