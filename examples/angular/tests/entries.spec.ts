@@ -26,7 +26,7 @@ class OnDemandComponent {
  * 按需載入（package.json exports 的個別元件入口）。
  * 此檔不引入全量入口；Vitest 每個測試檔使用獨立環境，因此元件註冊表只反映本檔的匯入。
  */
-describe('Angular 19 + per-component entries (@anchor-ui/core/<name>)', () => {
+describe('Angular 21 + per-component entries (@anchor-ui/core/<name>)', () => {
   let fixture: ComponentFixture<OnDemandComponent>;
 
   beforeEach(async () => {

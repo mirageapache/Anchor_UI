@@ -42,7 +42,7 @@ export class AppComponent {
   buttonSize: ButtonSize = 'md';
   buttonLoading = false;
   buttonDisabled = false;
-  inputValue = 'Angular 19 Signal & Reactive State';
+  inputValue = 'Angular 21 Signal & Reactive State';
   lastSubmittedValue = '';
 
   handleButtonClick(): void {
