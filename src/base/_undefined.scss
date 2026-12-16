@@ -1,0 +1,32 @@
+/* ─── 元件升級前的版面（SSR） ─── */
+
+// 以屬性傳入內容的元件（Segmented 的 options、Breadcrumb 的 items、Footer 的 columns）在伺服器端畫不出內容，
+// JS 載入、元件升級前是空的。先預留升級後的高度，載入時下方內容才不會被推開（CLS）。
+// 預留值與元件的實際高度一致（src/ssr-layout.test.ts 驗證）；內容較多時以各自的 CSS 變數調整。
+// 以 :where() 包住（權重為 0）：與升級後的 :host 一樣，使用端對元件設定的任何樣式都優先，升級前後一致。
+// 排除 [hidden]：作者樣式的 display 一律蓋過瀏覽器預設的 [hidden] { display: none }。
+
+// 分段控制器：高度固定，寬度依選項而定無法預留（同一行的後續內容仍會水平移動）
+:where(aui-segmented:not(:defined, [hidden])) {
+  display: inline-block;
+  min-height: var(--aui-segmented-reserved-height, 40px);
+  vertical-align: middle;
+}
+
+// 階層導覽：預留一行；窄螢幕上會換行時調整 --aui-breadcrumb-reserved-height
+:where(aui-breadcrumb:not(:defined, [hidden])) {
+  display: block;
+  min-height: var(
+    --aui-breadcrumb-reserved-height,
+    calc(var(--text-sm, 0.875rem) * var(--leading-normal, 1.5))
+  );
+}
+
+// 頁尾：高度依欄數與寬度而定，預設不預留（通常在頁面最後，下方沒有內容會被推開）；
+// margin-top: auto 與升級後相同，讓頁尾在升級前就貼齊頁面底部
+:where(aui-footer:not(:defined, [hidden])) {
+  display: block;
+  width: 100%;
+  min-height: var(--aui-footer-reserved-height, 0);
+  margin-top: auto;
+}

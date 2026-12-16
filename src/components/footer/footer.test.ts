@@ -25,6 +25,13 @@ const COLUMNS: FooterColumn[] = [
 ];
 
 describe('AuiFooter (<aui-footer>)', () => {
+  it('is not displayed with the hidden attribute', async () => {
+    const el = await fixture<AuiFooter>(
+      html`<aui-footer hidden copyright-holder="Acme"></aui-footer>`,
+    );
+    expect(getComputedStyle(el).display).to.equal('none');
+  });
+
   describe('copyright', () => {
     it('shows "© <this year> <holder>"', async () => {
       const el = await fixture<AuiFooter>(

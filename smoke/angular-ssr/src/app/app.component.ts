@@ -2,6 +2,8 @@ import { afterNextRender, Component, CUSTOM_ELEMENTS_SCHEMA, OnInit } from '@ang
 import { FormsModule } from '@angular/forms';
 // 在元件檔載入全量入口：伺服器的 bundle 同樣會執行這個 import（元件庫在 Node 只定義類別、註冊元件，不渲染）
 import { setTheme, ToastService } from '@anchor-ui/core';
+import type { BreadcrumbItem } from '@anchor-ui/core/breadcrumb';
+import type { FooterColumn } from '@anchor-ui/core/footer';
 import type { SegmentedOption } from '@anchor-ui/core/segmented';
 
 @Component({
@@ -10,6 +12,8 @@ import type { SegmentedOption } from '@anchor-ui/core/segmented';
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
     <main>
+      <!-- 以 property 傳入內容的元件（items / options / columns）：升級前由 styles.css 預留高度（TASK-606） -->
+      <aui-breadcrumb [items]="crumbs"></aui-breadcrumb>
       <h1>Installed from the tarball</h1>
       <aui-field label="Name">
         <aui-input name="name" [(ngModel)]="name" ngDefaultControl></aui-input>
@@ -33,10 +37,15 @@ import type { SegmentedOption } from '@anchor-ui/core/segmented';
         <a slot="heading" href="/docs">Docs</a>
       </aui-card>
     </main>
+    <aui-footer copyright-holder="Smoke" [columns]="footerColumns"></aui-footer>
   `,
 })
 export class AppComponent implements OnInit {
   name = 'hello';
+  crumbs: BreadcrumbItem[] = [{ label: 'Home', href: '/' }, { label: 'Smoke' }];
+  footerColumns: FooterColumn[] = [
+    { heading: 'Docs', links: [{ label: 'Guide', href: '/guide' }] },
+  ];
   size = 'md';
   sizes: SegmentedOption[] = [
     { value: 'sm', label: 'Small' },

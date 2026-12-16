@@ -6,10 +6,12 @@
  * 請逐一列出元件標籤：單獨的 :not(:defined) 也會選到 <app-root> 等 Angular 元件（它們不是自訂元素），
  * 整個應用程式都會被隱藏。
  */
+aui-breadcrumb:not(:defined),
 aui-button:not(:defined),
 aui-card:not(:defined),
 aui-field:not(:defined),
 aui-input:not(:defined),
+aui-footer:not(:defined),
 aui-segmented:not(:defined) {
   visibility: hidden;
 }

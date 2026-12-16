@@ -1,0 +1,129 @@
+import { expect, fixture, html } from '@open-wc/testing';
+import './components/index.js';
+
+/**
+ * styles.css 為以屬性傳入內容的元件預留升級前的高度（src/base/_undefined.scss）。
+ * 元件已註冊時 :not(:defined) 不會符合，因此把規則的宣告套到探測用的元素上，與升級後的實際高度比較。
+ */
+
+let sheet: Promise<void> | undefined;
+function loadStyles(): Promise<void> {
+  sheet ??= new Promise((resolve, reject) => {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = '/dist/styles.css';
+    link.onload = () => resolve();
+    link.onerror = () => reject(new Error('請先執行 pnpm build（需要 dist/styles.css）'));
+    document.head.append(link);
+  });
+  return sheet;
+}
+
+function pendingRule(tag: string): CSSStyleRule {
+  for (const styleSheet of document.styleSheets) {
+    if (!styleSheet.href?.endsWith('/dist/styles.css')) continue;
+    for (const rule of styleSheet.cssRules) {
+      if (
+        rule instanceof CSSStyleRule &&
+        rule.selectorText === `:where(${tag}:not(:defined, [hidden]))`
+      ) {
+        return rule;
+      }
+    }
+  }
+  throw new Error(`styles.css 沒有 :where(${tag}:not(:defined, [hidden])) 的規則`);
+}
+
+/** 以升級前的規則排版的探測元素（放在與元件相同的容器中） */
+function probe(tag: string, container: HTMLElement): HTMLElement {
+  const element = document.createElement('div');
+  element.style.cssText = pendingRule(tag).style.cssText;
+  container.append(element);
+  return element;
+}
+
+const height = (element: Element) => element.getBoundingClientRect().height;
+
+describe('layout before upgrade (styles.css)', () => {
+  before(loadStyles);
+
+  it('reserves the height of a segmented control', async () => {
+    const wrapper = await fixture<HTMLDivElement>(html`
+      <div>
+        <aui-segmented
+          label="Mode"
+          .options=${[
+            { value: 'a', label: 'Encode' },
+            { value: 'b', label: 'Decode' },
+          ]}
+        ></aui-segmented>
+      </div>
+    `);
+    const segmented = wrapper.querySelector('aui-segmented')!;
+    await segmented.updateComplete;
+    expect(height(probe('aui-segmented', wrapper))).to.equal(height(segmented));
+  });
+
+  it('keeps the segmented height independent of the inherited font', async () => {
+    const wrapper = await fixture<HTMLDivElement>(html`
+      <div style="font-size: 24px; line-height: 2">
+        <aui-segmented
+          .options=${[
+            { value: 'a', label: 'A' },
+            { value: 'b', label: 'B' },
+          ]}
+        ></aui-segmented>
+      </div>
+    `);
+    const segmented = wrapper.querySelector('aui-segmented')!;
+    await segmented.updateComplete;
+    expect(height(segmented)).to.equal(height(probe('aui-segmented', wrapper)));
+  });
+
+  it('reserves one line of a breadcrumb', async () => {
+    const wrapper = await fixture<HTMLDivElement>(html`
+      <div>
+        <aui-breadcrumb
+          .items=${[{ label: 'Home', href: '/' }, { label: 'Tools', href: '/t' }, { label: 'JSON' }]}
+        ></aui-breadcrumb>
+      </div>
+    `);
+    const breadcrumb = wrapper.querySelector('aui-breadcrumb')!;
+    await breadcrumb.updateComplete;
+    expect(height(probe('aui-breadcrumb', wrapper))).to.equal(height(breadcrumb));
+  });
+
+  it('lets a custom property reserve more, e.g. a footer of known height', async () => {
+    const wrapper = await fixture<HTMLDivElement>(html`
+      <div style="--aui-footer-reserved-height: 214px; --aui-breadcrumb-reserved-height: 3lh"></div>
+    `);
+    expect(height(probe('aui-footer', wrapper))).to.equal(214);
+    expect(height(probe('aui-breadcrumb', wrapper))).to.equal(3 * 21);
+  });
+
+  it('matches only elements that are not upgraded and not hidden, with zero specificity', () => {
+    // 沒有 customElements 登錄的文件：其中的自訂元素標籤一律不是 :defined
+    const doc = document.implementation.createHTMLDocument();
+    for (const tag of ['aui-segmented', 'aui-breadcrumb', 'aui-footer']) {
+      const { selectorText } = pendingRule(tag);
+      const pending = doc.createElement(tag);
+      const hidden = doc.createElement(tag);
+      hidden.hidden = true;
+      expect(pending.matches(selectorText), tag).to.be.true;
+      expect(hidden.matches(selectorText), `${tag}[hidden]`).to.be.false;
+      // :where() 的權重為 0：使用端寫的 aui-xxx { … } 也會優先（與升級後的 :host 相同）
+      expect(selectorText.startsWith(':where('), tag).to.be.true;
+    }
+  });
+
+  it('keeps a footer at the bottom of a flex column before the upgrade, as after it', async () => {
+    const wrapper = await fixture<HTMLDivElement>(html`
+      <div style="display: flex; flex-direction: column; height: 400px">
+        <p style="margin: 0">Content</p>
+      </div>
+    `);
+    const footer = probe('aui-footer', wrapper);
+    footer.style.minHeight = '20px';
+    expect(footer.getBoundingClientRect().bottom).to.equal(wrapper.getBoundingClientRect().bottom);
+  });
+});

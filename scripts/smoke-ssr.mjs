@@ -4,6 +4,8 @@
 //    輸出的 HTML 帶有元件標籤、靜態 attribute 與 hydration 註記（ngh）。
 // 2. 以 Chromium 載入同一頁：Angular 沿用伺服器輸出的 DOM（hydration，而非重新渲染），
 //    元件完成升級，property 綁定、事件、表單雙向綁定與只在瀏覽器執行的 API 都正常，console 沒有錯誤。
+// 3. 延後 JS 載入，讓瀏覽器先排版伺服器輸出的 HTML：以 property 傳入內容的元件（Breadcrumb、Segmented）
+//    升級前後的高度相同，不推開下方內容（TASK-606，預留高度來自 styles.css）。
 //
 // Playwright 由測試專案自己的相依提供（版本與根目錄的 playwright 及 CI 映像相同，見 scripts/check-tool-versions.mjs），
 // 因此 CI 不需要安裝 workspace 的相依。
@@ -18,7 +20,19 @@ const SERVER_ENTRY = 'dist/server/server.mjs';
 const STARTUP_TIMEOUT_MS = 30_000;
 const STEP_TIMEOUT_MS = 15_000;
 /** 頁面上由伺服器輸出、hydration 後必須是同一個 DOM 節點的元件（見 smoke/angular-ssr/src/app/app.component.ts） */
-const SERVER_RENDERED_TAGS = ['aui-field', 'aui-input', 'aui-segmented', 'aui-button', 'aui-card'];
+const SERVER_RENDERED_TAGS = [
+  'aui-breadcrumb',
+  'aui-field',
+  'aui-input',
+  'aui-segmented',
+  'aui-button',
+  'aui-card',
+  'aui-footer',
+];
+/** 升級前由 styles.css 預留高度、升級後高度不變的元件 */
+const RESERVED_HEIGHT_TAGS = ['aui-breadcrumb', 'aui-segmented'];
+/** 延後 JS 的時間：足以讓瀏覽器先以伺服器輸出的 HTML 與 CSS 排版 */
+const SCRIPT_DELAY_MS = 1500;
 
 /** 取得一個目前可用的連接埠 */
 function freePort() {
@@ -234,6 +248,74 @@ async function checkHydration(project, url) {
 }
 
 /**
+ * 升級前後的版面：延後所有 JS，在元件升級前量一次高度，hydration 完成後再量一次。
+ * 只檢查以 property 傳入內容的元件：Input、Card 等元件升級前的高度不同，由使用端以 :not(:defined) 樣式處理
+ */
+async function checkLayoutStability(project, url) {
+  const require = createRequire(join(project, 'package.json'));
+  const playwright = await import(pathToFileURL(require.resolve('playwright')).href);
+  const { chromium } = playwright.default ?? playwright;
+  const failures = [];
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    await page.route('**/*.js', async (route) => {
+      await delay(SCRIPT_DELAY_MS);
+      await route.continue();
+    });
+    const measure = () =>
+      page.evaluate(
+        (tags) =>
+          Object.fromEntries(
+            tags.map((tag) => [tag, document.querySelector(tag)?.getBoundingClientRect().height]),
+          ),
+        RESERVED_HEIGHT_TAGS,
+      );
+
+    await page.goto(url, { waitUntil: 'commit' });
+    // styles.css 套用後（預留高度生效）、元件尚未註冊時量測；在同一次判斷中量，避免量測前元件剛好升級
+    const pending = await page.waitForFunction(
+      (tags) => {
+        const breadcrumb = document.querySelector('aui-breadcrumb');
+        if (!breadcrumb || customElements.get('aui-breadcrumb')) return null;
+        if (getComputedStyle(breadcrumb).display !== 'block') return null;
+        return Object.fromEntries(
+          tags.map((tag) => [tag, document.querySelector(tag)?.getBoundingClientRect().height]),
+        );
+      },
+      RESERVED_HEIGHT_TAGS,
+      { timeout: STEP_TIMEOUT_MS },
+    );
+    const before = await pending.jsonValue();
+    await page.waitForFunction(
+      (tags) =>
+        tags.every((tag) => document.querySelector(tag)?.shadowRoot?.childElementCount) &&
+        document.querySelector('aui-segmented').shadowRoot.querySelectorAll('[role="radio"]')
+          .length === 3,
+      RESERVED_HEIGHT_TAGS,
+      { timeout: STEP_TIMEOUT_MS },
+    );
+    const after = await measure();
+    for (const tag of RESERVED_HEIGHT_TAGS) {
+      if (!(Math.abs(before[tag] - after[tag]) <= 1)) {
+        failures.push(
+          `<${tag}> 升級前後高度不同：${before[tag]}px → ${after[tag]}px（styles.css 的預留高度）`,
+        );
+      }
+    }
+  } catch (error) {
+    failures.push(`升級前後的版面：${error.message.split('\n')[0]}`);
+  } finally {
+    // 仍在延遲中的請求不要在關閉瀏覽器後才繼續
+    for (const page of browser.contexts().flatMap((context) => context.pages())) {
+      await page.unrouteAll({ behavior: 'ignoreErrors' });
+    }
+    await browser.close();
+  }
+  return failures;
+}
+
+/**
  * 啟動 smoke/angular-ssr 建置出的 SSR 伺服器並檢查伺服器輸出與瀏覽器端的 hydration。
  * @param {string} project 已安裝並建置完成的測試專案目錄
  * @param {{ appMarker: string }} options appMarker：應用程式範本中的文字，出現在 HTML 中代表應用程式確實由伺服器渲染
@@ -250,6 +332,7 @@ export async function checkServerRendering(project, { appMarker }) {
     if (response.ok) {
       failures.push(...checkServerHtml(html, appMarker));
       failures.push(...(await checkHydration(project, url)));
+      failures.push(...(await checkLayoutStability(project, url)));
     } else {
       failures.push(`SSR 伺服器回應 ${response.status}`);
     }

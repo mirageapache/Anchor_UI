@@ -346,6 +346,25 @@ aui-card:not(:defined) {
 }
 ```
 
+- **以 property 傳入內容的元件**：Segmented 的 `options`、Breadcrumb 的 `items`、Footer 的 `columns` 只在瀏覽器端套用，元件升級前是空的。
+  `styles.css` 已為它們預留升級後的高度（Segmented 40px、Breadcrumb 一行、Footer 貼齊頁面底部），載入時下方內容不會被推開。
+  內容較多時以 CSS 變數調整：例如窄螢幕上會換成兩行的階層導覽設定 `--aui-breadcrumb-reserved-height: calc(2 * var(--text-sm) * var(--leading-normal))`，沒有 `items` 時（例如首頁）不要輸出 `<aui-breadcrumb>` 或設為 `0`，
+  頁尾下方還有內容時設定 `--aui-footer-reserved-height`（預設不預留）。只載入 `tokens.css` 的專案可以自行加上同樣的規則：
+
+```css
+:where(aui-segmented:not(:defined, [hidden])) {
+  display: inline-block;
+  min-height: 40px;
+  vertical-align: middle;
+}
+:where(aui-breadcrumb:not(:defined, [hidden])) {
+  display: block;
+  min-height: calc(var(--text-sm) * var(--leading-normal));
+}
+```
+
+Segmented 的寬度依選項而定無法預留：與它同一行的後續內容升級時仍會水平移動，建議讓它單獨一行或放在固定寬度的容器中。
+
 - **伺服器的 Host 檢查**：Angular 19.2 起，SSR 伺服器只接受 `angular.json` 的 `security.allowedHosts` 中列出的 Host，其他 Host 的請求會改為客戶端渲染（伺服器 log 出現 `Header "host" … is not allowed`），與元件庫無關。
 
 完整可執行的設定可參考 [`smoke/angular-ssr`](smoke/angular-ssr)（Angular 21、zoneless；CI 中以 tarball 安裝並檢查伺服器輸出與 hydration）。

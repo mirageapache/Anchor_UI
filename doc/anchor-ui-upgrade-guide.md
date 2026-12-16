@@ -143,6 +143,9 @@
   不是成功或失敗的結果請改設 `status="none"`；`2.0.0` 將把預設值改為 `none`，屆時需要成功樣式的地方請明確寫上 `status="success"`。
 - **`<aui-icon-button>` 新增 `error-label`**：操作失敗時播報的文字（預設「操作失敗」）。
 - **`<aui-tag>` 的字型可調整**：`--aui-tag-font-family`（預設為等寬字型 `--font-mono`），一般文字標籤可設為 `var(--font-ui)`。
+- **`styles.css` 為 SSR 預留元件升級前的高度**：`<aui-segmented>`、`<aui-breadcrumb>` 尚未升級（JS 載入前）時先佔住升級後的高度，
+  `<aui-footer>` 先貼齊頁面底部，載入時下方內容不會被推開。可用 `--aui-segmented-reserved-height`、`--aui-breadcrumb-reserved-height`、
+  `--aui-footer-reserved-height` 調整；只影響升級前的畫面，詳見 README「伺服器端渲染」。
 
 ### `1.1.0`
 
