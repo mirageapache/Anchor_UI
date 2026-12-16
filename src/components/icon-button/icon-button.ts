@@ -281,6 +281,12 @@ export class AuiIconButton extends LitElement implements PopupTrigger {
   successTooltip = '';
 
   /**
+   * 操作失敗（複製或下載失敗、`triggerFeedback('error')`）時播報給螢幕閱讀器的文字（預設「操作失敗」）
+   */
+  @property({ type: String, attribute: 'error-label' })
+  errorLabel = '';
+
+  /**
    * 氣泡提示顯示方位（預設 'top'）
    */
   @property({ type: String, attribute: 'tooltip-placement' })
@@ -615,7 +621,7 @@ export class AuiIconButton extends LitElement implements PopupTrigger {
       next === 'success'
         ? this.computeSuccessTooltip()
         : next === 'error'
-          ? localeStrings('iconButton', iconButtonStrings).error
+          ? this.errorLabel || localeStrings('iconButton', iconButtonStrings).error
           : '';
 
     if (previousStatus !== next) {

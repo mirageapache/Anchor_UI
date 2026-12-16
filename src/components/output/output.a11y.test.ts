@@ -54,11 +54,13 @@ describe('AuiOutput Accessibility (<aui-output>)', () => {
     ></aui-output>`,
     html`<aui-output label="Result" status="error" value="Invalid input"></aui-output>`,
     html`<aui-output label="Result" placeholder="Result will appear here"></aui-output>`,
+    html`<aui-output label="Result" status="none" value="42"></aui-output>`,
+    html`<aui-output label="Result" status="none" placeholder="Nothing yet"></aui-output>`,
   ];
 
   describe('axe-core automated WCAG audit', () => {
     for (const theme of ['light', 'dark'] as const) {
-      it(`passes axe audit for success, warning, error and empty states (${theme})`, async () => {
+      it(`passes axe audit for success, warning, error, neutral and empty states (${theme})`, async () => {
         if (theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
         try {
           for (const template of templates()) {
@@ -120,6 +122,14 @@ describe('AuiOutput Accessibility (<aui-output>)', () => {
         .join('');
       expect(announced).to.equal('錯誤：Invalid JSON');
       expect((await getAxNode(base(el))).role).to.equal('status');
+    });
+
+    it('announces only the result for a neutral output', async () => {
+      const el = await fixture<AuiOutput>(html`<aui-output status="none" value="42"></aui-output>`);
+      const announced = [...base(el).querySelectorAll<HTMLElement>('span:not([aria-hidden])')]
+        .map((span) => span.textContent!.trim())
+        .join('');
+      expect(announced).to.equal('42');
     });
   });
 });

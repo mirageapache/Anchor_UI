@@ -139,6 +139,11 @@
     以 JavaScript 讀取這些 property 會得到 `''` 而不是預設文字；需要目前顯示的文字時請讀渲染結果。
   - `copy-label`、`clear-label` 等會接上欄位標題的屬性，值不含 `{label}` 時沿用舊的組合方式，既有設定的結果不變。
 
+- **`<aui-output>` 新增中性狀態 `status="none"`**：灰底、不顯示圖示，螢幕閱讀器不念狀態前綴。預設值 `success` 會把一般結果讀成「成功：…」，
+  不是成功或失敗的結果請改設 `status="none"`；`2.0.0` 將把預設值改為 `none`，屆時需要成功樣式的地方請明確寫上 `status="success"`。
+- **`<aui-icon-button>` 新增 `error-label`**：操作失敗時播報的文字（預設「操作失敗」）。
+- **`<aui-tag>` 的字型可調整**：`--aui-tag-font-family`（預設為等寬字型 `--font-mono`），一般文字標籤可設為 `var(--font-ui)`。
+
 ### `1.1.0`
 
 Phase 5 的正式版，程式碼與 `1.1.0-beta.2` 相同。相對於 `1.0.0` 只有新增功能與錯誤修正，沒有不相容的變更。

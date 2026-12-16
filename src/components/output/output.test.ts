@@ -44,6 +44,26 @@ describe('AuiOutput (<aui-output>)', () => {
     expect(icon(el)!.innerHTML, 'error icon differs from success icon').to.not.equal(successIcon);
   });
 
+  it('renders a neutral result without icon or status prefix for status="none"', async () => {
+    const el = await fixture<AuiOutput>(html`<aui-output status="none" value="42"></aui-output>`);
+    expect(base(el).classList.contains('output--none')).to.be.true;
+    expect(icon(el)).to.be.null;
+    expect(srPrefix(el)).to.be.null;
+    expect(text(el).textContent).to.equal('42');
+
+    // 明確設定 status-label 時仍會念出
+    el.statusLabel = 'Result:';
+    await el.updateComplete;
+    expect(srPrefix(el)).to.equal('Result: ');
+
+    // 沒有內容時也維持中性外觀（不顯示成功的翠綠底）
+    el.value = '';
+    el.placeholder = 'Nothing yet';
+    await el.updateComplete;
+    expect(base(el).classList.contains('output--none')).to.be.true;
+    expect(base(el).classList.contains('output--empty')).to.be.true;
+  });
+
   it('renders a warning result with its own icon and prefix', async () => {
     const el = await fixture<AuiOutput>(html`<aui-output value="ok"></aui-output>`);
     const successIcon = icon(el)!.innerHTML;

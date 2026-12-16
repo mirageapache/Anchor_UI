@@ -26,6 +26,8 @@ import type { TagRemoveDetail, TagSize, TagVariant } from './tag.types.js';
  * @csspart suffix - 後綴內容包裝容器
  * @csspart remove-button - 移除按鈕（當 removable 為 true 時）
  *
+ * @cssprop [--aui-tag-font-family=var(--font-mono)] - 標籤文字的字型（一般文字標籤可設為 `var(--font-ui)`）
+ *
  * @fires {CustomEvent<TagRemoveDetail>} aui-remove - 當點擊移除按鈕時觸發，支援 bubbles 與 composed；元件不會移除自己，由監聽者處理
  */
 export class AuiTag extends LitElement {

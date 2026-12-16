@@ -368,7 +368,7 @@
 #### 字型應用準則
 
 1. **Inter**：用於所有標題、按鈕、導覽列、說明段落與表單標籤。
-2. **JetBrains Mono**：專門用於輸入框（Input）、輸出框（Output）、程式碼（Code/Pre）、分類標籤（Tag）與鍵盤鍵帽（Kbd）。
+2. **JetBrains Mono**：專門用於輸入框（Input）、輸出框（Output）、程式碼（Code/Pre）、分類標籤（Tag，一般文字標籤可用 `--aui-tag-font-family` 改為 Inter）與鍵盤鍵帽（Kbd）。
 3. **大小寫規範**：
    - 內文與描述採用句首大寫（Sentence case）。
    - 技術分類標籤（Tag）以小寫書寫（例：`json`, `uuid`, `wasm`）；專有名詞、代碼與狀態文字保留原本的大小寫（例：`US`, `HTTP 200`, `Verified`）。
@@ -895,7 +895,7 @@ JetBrains Mono 專屬等寬標籤，代表性的 IDE 語義色 Token 外觀：
 
 #### 1. 單行/區塊結果輸出框 (`.output`)
 
-帶有 4px 左側語意邊條，成功為翠綠、錯誤為珊瑚紅：
+帶有 4px 左側語意邊條，成功為翠綠、錯誤為珊瑚紅；不帶成功或失敗語意的一般結果用中性態（灰色，`<aui-output status="none">`，不顯示狀態圖示）：
 
 ```scss
 .output {
@@ -919,6 +919,12 @@ JetBrains Mono 專屬等寬標籤，代表性的 IDE 語義色 Token 外觀：
     border-color: var(--color-danger-border);
     border-left-color: var(--color-danger);
   }
+
+  &.is-neutral {
+    background: var(--color-surface);
+    border-color: var(--color-neutral-border);
+    border-left-color: var(--color-neutral);
+  }
 }
 
 .output-text {
@@ -937,6 +943,10 @@ JetBrains Mono 專屬等寬標籤，代表性的 IDE 語義色 Token 外觀：
 
   .is-error & {
     color: var(--color-danger-text);
+  }
+
+  .is-neutral & {
+    color: var(--color-text-primary);
   }
 }
 ```

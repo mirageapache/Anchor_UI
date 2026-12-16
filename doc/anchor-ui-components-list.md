@@ -33,12 +33,12 @@ _非獨立 UI 元件，但為所有元件實作之外觀基礎與依賴單一事
 2. **Icon Button（圖示操作按鈕）**
    - **自訂標籤**：`<aui-icon-button>`
    - **說明**：專為複製（Copy）、下載（Download）、關閉等動作設計的 32×32px 方形微型操作鈕。
-   - **狀態與能力**：具備 Active 成功回饋狀態（背景與圖示變換為 Success 翠綠色），內建無障礙 aria-label 提示。
+   - **狀態與能力**：具備 Active 成功回饋狀態（背景與圖示變換為 Success 翠綠色），內建無障礙 aria-label 提示；成功與失敗的播報文字可以 `success-tooltip`、`error-label` 覆寫。
 
 3. **Tag / Badge（標籤與徽章）**
    - **自訂標籤**：`<aui-tag>`
    - **說明**：採用 JetBrains Mono 等寬字體呈現的專業標籤，用於技術分類、版本、格式與狀態標記。
-   - **狀態與能力**：支援 7 種語意色彩變體（Brand/Blue、Success/Green、Warning/Amber、Purple、Danger/Red、Info、Neutral），具備半透明低飽和背景（Dim）與對應邊框。文字照原樣顯示，不轉換大小寫。
+   - **狀態與能力**：支援 7 種語意色彩變體（Brand/Blue、Success/Green、Warning/Amber、Purple、Danger/Red、Info、Neutral），具備半透明低飽和背景（Dim）與對應邊框。文字照原樣顯示，不轉換大小寫；字型可以 `--aui-tag-font-family` 改為一般字型。
 
 4. **Segmented Control（分段控制器 / 模式切換）**
    - **自訂標籤**：`<aui-segmented>`
@@ -58,7 +58,7 @@ _非獨立 UI 元件，但為所有元件實作之外觀基礎與依賴單一事
 7. **Output（結果輸出框）**
    - **自訂標籤**：`<aui-output>`
    - **說明**：用於展示運算或轉換結果的單行/區塊文字框，左側帶有 4px 語意垂直指示條。
-   - **狀態與能力**：支援成功態（翠綠底綠字）、警告態（淺琥珀底褐字）與錯誤態（淺紅底紅字），文字採等寬且具備安全折行與溢位處理。
+   - **狀態與能力**：支援成功態（翠綠底綠字）、警告態（淺琥珀底褐字）、錯誤態（淺紅底紅字）與中性態（`status="none"`，灰底、不顯示圖示與狀態前綴），文字採等寬且具備安全折行與溢位處理。
 
 ---
 

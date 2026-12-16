@@ -17,6 +17,15 @@ describeVisual('AuiOutput visual regression', [
     `,
   },
   {
+    name: 'output-neutral',
+    render: () => html`
+      <div class="visual-frame" style=${column}>
+        <aui-output status="none" value="1,024 bytes · 3 lines"></aui-output>
+        <aui-output status="none" placeholder="Result will appear here"></aui-output>
+      </div>
+    `,
+  },
+  {
     name: 'output-long-text',
     render: () => html`
       <div class="visual-frame" style=${column}>
