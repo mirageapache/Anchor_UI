@@ -29,7 +29,7 @@ const BASELINES = {
   header: 18043, // 已棄用；Page Header 的子類別，含相依的 Page Header、Favorite Btn（連同 Tooltip 與 @floating-ui/dom）與 Tag（原 17034）
   kbd: 1494, // TASK-306
   drawer: 5376, // TASK-402（與 Modal 共用 internal/modal-dialog 的範本與樣式；原 5150）
-  navbar: 6096, // TASK-403（含相依的 Kbd）
+  navbar: 7688, // TASK-603 slot、快捷鍵設定、三態主題（實測；TASK-403 時為 6096，含相依的 Kbd）
   footer: 3575, // TASK-404
   'code-view': 4541, // 複製時以原始文字為準（含摺疊中的行）、fold-label（原 3934）
   popover: 9951, // TASK-505（含 @floating-ui/dom）

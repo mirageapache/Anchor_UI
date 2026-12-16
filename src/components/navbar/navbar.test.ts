@@ -3,11 +3,12 @@ import { emulateMedia, sendKeys } from '@web/test-runner-commands';
 import './index.js';
 import '../drawer/index.js';
 import '../modal/index.js';
+import '../input/index.js';
 import type { AuiNavbar } from './navbar.js';
 import type { NavbarSearchDetail, NavbarThemeChangeDetail } from './navbar.types.js';
 import type { AuiDrawer } from '../drawer/drawer.js';
 import type { AuiModal } from '../modal/modal.js';
-import { getTheme, setTheme } from '../../theme.js';
+import { getTheme, getThemePreference, setTheme } from '../../theme.js';
 
 const part = (el: AuiNavbar, name: string) =>
   el.shadowRoot!.querySelector<HTMLElement>(`[part="${name}"]`);
@@ -257,6 +258,33 @@ describe('AuiNavbar (<aui-navbar>)', () => {
       expect(button().getAttribute('aria-expanded')).to.equal('false');
     });
 
+    it('accepts the drawer element itself through the menuDrawer property', async () => {
+      const wrapper = await fixture<HTMLDivElement>(html`
+        <div style="width: 500px">
+          <aui-navbar brand="Anchor UI"><a href="#a">A</a></aui-navbar>
+          <aui-drawer heading="Menu"><a href="#a">A</a></aui-drawer>
+        </div>
+      `);
+      const el = wrapper.querySelector<AuiNavbar>('aui-navbar')!;
+      const drawer = wrapper.querySelector<AuiDrawer>('aui-drawer')!;
+      el.menuDrawer = drawer;
+      await el.updateComplete;
+      const button = () => part(el, 'menu-button')!;
+      expect(button().getAttribute('aria-expanded')).to.equal('false');
+
+      const shown = oneEvent(drawer, 'aui-after-show');
+      button().click();
+      await shown;
+      await el.updateComplete;
+      expect(button().getAttribute('aria-expanded')).to.equal('true');
+
+      const hidden = oneEvent(drawer, 'aui-after-hide');
+      await drawer.hide();
+      await hidden;
+      await el.updateComplete;
+      expect(button().getAttribute('aria-expanded')).to.equal('false');
+    });
+
     it('re-syncs aria-expanded when the navbar is reinserted while the drawer is open', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
@@ -457,6 +485,116 @@ describe('AuiNavbar (<aui-navbar>)', () => {
       expect(count).to.equal(0);
     });
 
+    it('takes a custom shortcut and keycap text', async () => {
+      const el = await fixture<AuiNavbar>(
+        html`<aui-navbar brand="X" search-shortcut="mod+shift+f"></aui-navbar>`,
+      );
+      const button = part(el, 'search-button')!;
+      expect(button.getAttribute('aria-keyshortcuts')).to.equal(
+        apple ? 'Meta+Shift+F' : 'Control+Shift+F',
+      );
+      expect(el.shadowRoot!.querySelector('aui-kbd')!.textContent!.trim()).to.equal(
+        apple ? '⇧⌘F' : 'Ctrl Shift F',
+      );
+      let count = 0;
+      el.addEventListener('aui-search', () => count++);
+      await sendKeys({ press: shortcut });
+      expect(count, 'the default shortcut no longer applies').to.equal(0);
+      await sendKeys({ press: apple ? 'Meta+Shift+f' : 'Control+Shift+f' });
+      expect(count).to.equal(1);
+
+      el.searchShortcutLabel = 'Find';
+      await el.updateComplete;
+      expect(el.shadowRoot!.querySelector('aui-kbd')!.textContent!.trim()).to.equal('Find');
+    });
+
+    it('treats a malformed shortcut as no shortcut', async () => {
+      const el = await fixture<AuiNavbar>(
+        html`<aui-navbar brand="X" search-shortcut="hyper+k"></aui-navbar>`,
+      );
+      expect(part(el, 'search-button')!.hasAttribute('aria-keyshortcuts')).to.be.false;
+      expect(el.shadowRoot!.querySelector('aui-kbd')).to.be.null;
+    });
+
+    it('ignores a shortcut without modifiers while typing in a text field', async () => {
+      const wrapper = await fixture<HTMLDivElement>(html`
+        <div>
+          <aui-navbar brand="X" search-shortcut="/"></aui-navbar>
+          <input aria-label="Query" />
+          <button>Other</button>
+        </div>
+      `);
+      const el = wrapper.querySelector<AuiNavbar>('aui-navbar')!;
+      let count = 0;
+      el.addEventListener('aui-search', () => count++);
+      wrapper.querySelector('input')!.focus();
+      await sendKeys({ press: '/' });
+      expect(count, 'typed into the input').to.equal(0);
+      expect(wrapper.querySelector('input')!.value).to.equal('/');
+
+      wrapper.querySelector('button')!.focus();
+      await sendKeys({ press: '/' });
+      expect(count, 'outside text fields').to.equal(1);
+    });
+
+    it('ignores a shortcut without modifiers in contenteditable and inside shadow roots', async () => {
+      const wrapper = await fixture<HTMLDivElement>(html`
+        <div>
+          <aui-navbar brand="X" search-shortcut="/"></aui-navbar>
+          <div contenteditable="true" aria-label="Editor"></div>
+          <aui-input aria-label="Shadow input"></aui-input>
+        </div>
+      `);
+      const el = wrapper.querySelector<AuiNavbar>('aui-navbar')!;
+      let count = 0;
+      el.addEventListener('aui-search', () => count++);
+      wrapper.querySelector<HTMLElement>('[contenteditable]')!.focus();
+      await sendKeys({ press: '/' });
+      expect(count, 'contenteditable').to.equal(0);
+
+      const input = wrapper.querySelector('aui-input')!;
+      await input.updateComplete;
+      input.shadowRoot!.querySelector<HTMLInputElement>('input')!.focus();
+      await sendKeys({ press: '/' });
+      expect(count, 'input inside a shadow root').to.equal(0);
+    });
+
+    it('ignores auto-repeated key events while the shortcut is held', async () => {
+      const el = await fixture<AuiNavbar>(html`<aui-navbar brand="X"></aui-navbar>`);
+      let count = 0;
+      el.addEventListener('aui-search', () => count++);
+      const press = (repeat: boolean) =>
+        document.dispatchEvent(
+          new KeyboardEvent('keydown', {
+            key: 'k',
+            code: 'KeyK',
+            metaKey: apple,
+            ctrlKey: !apple,
+            repeat,
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+      press(false);
+      press(true);
+      press(true);
+      expect(count).to.equal(1);
+    });
+
+    it('replaces the built-in button with the search slot while keeping the shortcut', async () => {
+      const el = await fixture<AuiNavbar>(html`
+        <aui-navbar brand="X"><button slot="search">Command palette</button></aui-navbar>
+      `);
+      expect(part(el, 'search-button')?.checkVisibility() ?? false).to.be.false;
+      const slot = el.shadowRoot!.querySelector<HTMLSlotElement>('slot[name="search"]')!;
+      expect(slot.assignedElements().map((n) => n.textContent)).to.deep.equal(['Command palette']);
+      const searched = oneEvent(el, 'aui-search');
+      await sendKeys({ press: shortcut });
+      expect(((await searched) as CustomEvent<NavbarSearchDetail>).detail.source).to.equal(
+        'shortcut',
+      );
+    });
+
     it('ignores the shortcut while a modal outside the navbar is open', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div>
@@ -548,6 +686,113 @@ describe('AuiNavbar (<aui-navbar>)', () => {
         html`<aui-navbar brand="X" no-theme-toggle></aui-navbar>`,
       );
       expect(part(el, 'theme-toggle')).to.be.null;
+    });
+
+    it('reports the preference in aui-theme-change', async () => {
+      const el = await fixture<AuiNavbar>(html`<aui-navbar brand="X"></aui-navbar>`);
+      const changed = oneEvent(el, 'aui-theme-change');
+      part(el, 'theme-toggle')!.click();
+      const event = (await changed) as CustomEvent<NavbarThemeChangeDetail>;
+      expect(event.detail).to.deep.equal({ theme: 'dark', preference: 'dark' });
+    });
+
+    it('can be replaced through the theme slot', async () => {
+      const el = await fixture<AuiNavbar>(html`
+        <aui-navbar brand="X"><button slot="theme">User menu</button></aui-navbar>
+      `);
+      expect(part(el, 'theme-toggle')?.checkVisibility() ?? false).to.be.false;
+      const slot = el.shadowRoot!.querySelector<HTMLSlotElement>('slot[name="theme"]')!;
+      expect(slot.assignedElements().map((n) => n.textContent)).to.deep.equal(['User menu']);
+    });
+
+    describe('three-state (theme-system)', () => {
+      afterEach(async () => {
+        await emulateMedia({ colorScheme: 'light' });
+      });
+
+      const label = (el: AuiNavbar) => part(el, 'theme-toggle')!.getAttribute('aria-label');
+      const settle = async (el: AuiNavbar) => {
+        await new Promise((resolve) => setTimeout(resolve));
+        await el.updateComplete;
+      };
+
+      it('cycles light → dark → system → light as a named button', async () => {
+        await emulateMedia({ colorScheme: 'dark' });
+        const el = await fixture<AuiNavbar>(html`<aui-navbar brand="X" theme-system></aui-navbar>`);
+        const toggle = () => part(el, 'theme-toggle')!;
+        expect(toggle().hasAttribute('role')).to.be.false;
+        expect(toggle().hasAttribute('aria-checked')).to.be.false;
+        expect(label(el)).to.equal('主題：淺色');
+
+        const details: NavbarThemeChangeDetail[] = [];
+        el.addEventListener('aui-theme-change', (event) =>
+          details.push((event as CustomEvent<NavbarThemeChangeDetail>).detail),
+        );
+
+        toggle().click();
+        await settle(el);
+        expect(getThemePreference()).to.equal('dark');
+        expect(label(el)).to.equal('主題：深色');
+
+        toggle().click();
+        await settle(el);
+        expect(getThemePreference()).to.equal('system');
+        expect(getTheme(), 'system resolves to the emulated dark scheme').to.equal('dark');
+        expect(label(el)).to.equal('主題：跟隨系統');
+
+        toggle().click();
+        await settle(el);
+        expect(getThemePreference()).to.equal('light');
+        expect(details).to.deep.equal([
+          { theme: 'dark', preference: 'dark' },
+          { theme: 'dark', preference: 'system' },
+          { theme: 'light', preference: 'light' },
+        ]);
+      });
+
+      it('keeps showing system mode while the OS scheme changes', async () => {
+        await emulateMedia({ colorScheme: 'light' });
+        const el = await fixture<AuiNavbar>(html`<aui-navbar brand="X" theme-system></aui-navbar>`);
+        setTheme('system', { transition: false });
+        await settle(el);
+        await emulateMedia({ colorScheme: 'dark' });
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        await settle(el);
+        expect(getTheme()).to.equal('dark');
+        expect(label(el)).to.equal('主題：跟隨系統');
+      });
+
+      it('falls back to the default name when theme-mode-label is removed', async () => {
+        const el = await fixture<AuiNavbar>(
+          html`<aui-navbar brand="X" theme-system theme-mode-label="Theme: {mode}"></aui-navbar>`,
+        );
+        el.removeAttribute('theme-mode-label');
+        await el.updateComplete;
+        expect(label(el)).to.equal('主題：淺色');
+      });
+
+      it('follows a system preference set elsewhere and uses custom labels', async () => {
+        const el = await fixture<AuiNavbar>(html`
+          <aui-navbar
+            brand="X"
+            theme-system
+            theme-mode-label="Theme: {mode}"
+            theme-system-label="System"
+          ></aui-navbar>
+        `);
+        setTheme('system', { transition: false });
+        await settle(el);
+        expect(label(el)).to.equal('Theme: System');
+      });
+
+      it('lets a two-state switch leave system mode for the opposite fixed theme', async () => {
+        await emulateMedia({ colorScheme: 'dark' });
+        setTheme('system', { transition: false });
+        const el = await fixture<AuiNavbar>(html`<aui-navbar brand="X"></aui-navbar>`);
+        expect(part(el, 'theme-toggle')!.getAttribute('aria-checked')).to.equal('true');
+        part(el, 'theme-toggle')!.click();
+        expect(getThemePreference()).to.equal('light');
+      });
     });
   });
 });

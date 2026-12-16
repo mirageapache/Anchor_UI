@@ -111,6 +111,18 @@
 
 - **`.card-grid` 的最小欄寬與間距可調整**：`--aui-card-grid-min-column-width`（預設 `270px`）與 `--aui-card-grid-gap`（預設 `var(--space-md)`）。
 
+- **主題可跟隨系統**：`setTheme('system')` 依 `prefers-color-scheme` 套用淺色或深色，系統設定改變時隨之切換；
+  `getTheme()` 仍回傳實際套用的 `light` / `dark`，新增的 `getThemePreference()` 回傳 `system`。型別 `ThemePreference` 一併匯出。
+- **`<aui-navbar>` 可替換區塊與設定快捷鍵**：
+  - `search` / `theme` slot 可整塊替換內建的搜尋鈕與主題開關（替換搜尋鈕後快捷鍵仍會分派 `aui-search`，不需要時設定 `no-search-shortcut`）。
+  - `search-shortcut` 設定快捷鍵（預設 `mod+k`，`mod` 在 Apple 平台為 ⌘、其他平台為 Ctrl；也可以是 `/` 這類單鍵，在輸入框中不作用），
+    `search-shortcut-label` 覆寫鍵帽文字。
+  - `theme-system` 讓主題開關改為「淺色 → 深色 → 跟隨系統」的三態按鈕（不再是 switch），名稱由 `theme-mode-label`（預設「主題：{mode}」）
+    與 `theme-light-label` / `theme-dark-label` / `theme-system-label` 組成。
+  - `aui-theme-change` 的 `detail` 新增 `preference`（即將設定的偏好，三態時可能為 `system`）。在監聽器中 preventDefault 後自行切換時，
+    請改呼叫 `setTheme(event.detail.preference)`；自行建立 `NavbarThemeChangeDetail`（如測試的假事件）時需補上 `preference`。
+  - `menuDrawer` 除了元素 id，也可以直接傳入元素（只能以 property 設定）。
+
 ### `1.1.0`
 
 Phase 5 的正式版，程式碼與 `1.1.0-beta.2` 相同。相對於 `1.0.0` 只有新增功能與錯誤修正，沒有不相容的變更。

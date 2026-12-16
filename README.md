@@ -274,11 +274,13 @@ import '@anchor-ui/core/dropzone';
 import { setTheme, toggleTheme } from '@anchor-ui/core';
 
 setTheme('dark'); // 或 'light'
+setTheme('system'); // 跟隨作業系統的 prefers-color-scheme，系統設定改變時隨之切換
 toggleTheme();
 ```
 
 - `setTheme` / `getTheme` / `toggleTheme` 只由全量入口 `@anchor-ui/core` 匯出，引用它們會一併註冊所有元件。只想按需載入時，可直接設定 `document.documentElement.dataset.theme = 'dark'`（移除該屬性即回到淺色）。
-- `<aui-navbar>` 內建主題切換開關，會跟著 `<html data-theme>` 同步。
+- `getTheme()` 回傳實際套用的 `light` / `dark`；跟隨系統時 `getThemePreference()` 回傳 `system`（`<html>` 帶有 `data-theme-preference="system"`）。
+- `<aui-navbar>` 內建主題切換開關，會跟著 `<html data-theme>` 同步；加上 `theme-system` 時改為「淺色 → 深色 → 跟隨系統」的三態按鈕。
 
 ### 9. 監聽 `aui-` 自訂事件
 

@@ -54,9 +54,10 @@ const meta: Meta<NavbarStoryArgs> = {
 64px 站台頂部導覽列：品牌 Logo（含 Accent 圓點）、導覽選單（預設 slot）、快捷搜尋鈕（內嵌 \`⌘K\` / \`Ctrl K\` 鍵帽）與深淺主題切換開關。
 預設吸附於頂端（\`position="sticky"\`），頁面捲動後顯示陰影。響應式斷點以 Navbar 自身寬度判斷：寬度小於 768px 時隱藏導覽選單、改顯示漢堡選單鈕。
 
-- **漢堡選單**：設定 \`menu-drawer\` 為 \`<aui-drawer>\` 的 id 即可開啟抽屜並同步 \`aria-expanded\`；也可監聽可取消的 \`aui-menu-click\` 自行處理。
-- **搜尋**：點擊或按下快捷鍵時分派 \`aui-search\`，搜尋介面由使用端實作；\`no-search-shortcut\` 可停用快捷鍵。
-- **主題**：點擊開關時分派可取消的 \`aui-theme-change\`，未取消即以 \`setTheme()\` 切換。
+- **漢堡選單**：設定 \`menu-drawer\` 為 \`<aui-drawer>\` 的 id（或以 property 傳入元素）即可開啟抽屜並同步 \`aria-expanded\`；也可監聽可取消的 \`aui-menu-click\` 自行處理。
+- **搜尋**：點擊或按下快捷鍵時分派 \`aui-search\`，搜尋介面由使用端實作；\`search-shortcut\` 設定快捷鍵（預設 \`mod+k\`），\`no-search-shortcut\` 停用。
+- **主題**：點擊開關時分派可取消的 \`aui-theme-change\`，未取消即以 \`setTheme()\` 切換；\`theme-system\` 改為「淺色 → 深色 → 跟隨系統」的三態按鈕。
+- **替換區塊**：\`search\` / \`theme\` slot 可整塊替換內建的搜尋鈕與主題開關。
         `,
       },
     },
@@ -175,7 +176,7 @@ export const WithDrawer: Story = {
 export const CustomLogoAndActions: Story = {
   name: 'Custom logo & actions',
   render: () => html`
-    <aui-navbar brand="ToolBox" brand-href="#" no-search-shortcut>
+    <aui-navbar brand="Acme" brand-href="#" no-search-shortcut>
       <svg
         slot="logo"
         viewBox="0 0 24 24"
@@ -194,4 +195,33 @@ export const CustomLogoAndActions: Story = {
       <aui-button slot="actions" size="sm" variant="ghost">登入</aui-button>
     </aui-navbar>
   `,
+};
+
+/**
+ * 替換內建區塊與三態主題：`search` slot 放指令面板的觸發鈕（快捷鍵改為 `/`，仍分派 `aui-search`），
+ * `theme-system` 讓主題按鈕依序切換淺色、深色與跟隨系統。
+ */
+export const SlotsAndSystemTheme: Story = {
+  name: 'Slots & system theme',
+  render: () => html`
+    <aui-navbar brand="Acme" brand-href="#" search-shortcut="/" theme-system>
+      ${navLinks()}
+      <aui-button slot="search" size="sm" variant="secondary">
+        指令面板 <aui-kbd size="sm">/</aui-kbd>
+      </aui-button>
+    </aui-navbar>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const navbar = query(canvasElement, 'aui-navbar');
+    const toggle = inShadow(navbar, '[part="theme-toggle"]');
+
+    await step('search slot 取代內建搜尋鈕', async () => {
+      await expect(inShadow(navbar, '[part="search-button"]').checkVisibility()).toBe(false);
+    });
+
+    await step('三態主題按鈕的名稱包含目前模式', async () => {
+      await expect(toggle.getAttribute('aria-label')).toMatch(/^主題：/);
+      await expect(toggle.hasAttribute('role')).toBe(false);
+    });
+  },
 };

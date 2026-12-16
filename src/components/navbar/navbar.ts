@@ -2,12 +2,25 @@ import { LitElement, html, nothing, svg, type PropertyValues, type SVGTemplateRe
 import { property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import { getTheme, setTheme, type Theme } from '../../theme.js';
+import {
+  getTheme,
+  getThemePreference,
+  setTheme,
+  type Theme,
+  type ThemePreference,
+} from '../../theme.js';
 import { safeHref } from '../../internal/safe-href.js';
 import { hasLightContent, LightContentController } from '../../internal/slot.js';
 import { getTopModalLayer } from '../../internal/top-layer.js';
 import '../kbd/index.js';
 import { navbarStyles } from './navbar.styles.js';
+import {
+  ariaKeyShortcut,
+  isPlainShortcut,
+  matchShortcut,
+  parseShortcut,
+  shortcutLabel,
+} from './shortcut.js';
 import type {
   NavbarPosition,
   NavbarSearchDetail,
@@ -25,6 +38,36 @@ function isApplePlatform(): boolean {
   if (typeof navigator === 'undefined') return false;
   const nav = navigator as Navigator & { userAgentData?: { platform?: string } };
   return /mac|iphone|ipad|ipod/i.test(nav.userAgentData?.platform || nav.platform || '');
+}
+
+/** 作業系統目前的配色（跟隨系統時會套用的主題） */
+function systemTheme(): Theme {
+  return typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches
+    ? 'dark'
+    : 'light';
+}
+
+/** 事件是否來自可輸入文字的元素（沒有修飾鍵的快捷鍵在這些元素中不作用） */
+function fromEditable(event: Event): boolean {
+  const target = event.composedPath()[0];
+  if (!(target instanceof HTMLElement)) return false;
+  return (
+    target.isContentEditable ||
+    target instanceof HTMLTextAreaElement ||
+    target instanceof HTMLSelectElement ||
+    (target instanceof HTMLInputElement &&
+      ![
+        'button',
+        'checkbox',
+        'radio',
+        'reset',
+        'submit',
+        'image',
+        'file',
+        'range',
+        'color',
+      ].includes(target.type))
+  );
 }
 
 /** ancestor 是否包含 node（穿透 Shadow DOM：從 node 沿 parentNode 與 Shadow Root 的 host 往上找） */
@@ -55,25 +98,39 @@ const menuIcon = svg`<path d="M4 6h16M4 12h16M4 18h16"></path>`;
 const searchIcon = svg`<circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.35-4.35"></path>`;
 const sunIcon = svg`<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>`;
 const moonIcon = svg`<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>`;
+const systemIcon = svg`<rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8M12 17v4"></path>`;
+
+/** 三態主題開關的切換順序 */
+const NEXT_PREFERENCE: Record<ThemePreference, ThemePreference> = {
+  light: 'dark',
+  dark: 'system',
+  system: 'light',
+};
 
 /**
  * Anchor UI — Navbar 元件 (`<aui-navbar>`)
  *
  * 站台頂部導覽列（64px）：品牌 Logo（含 Accent 圓點）、導覽選單、快捷搜尋鈕（內嵌 `⌘K` 鍵帽）
- * 與深淺主題切換開關。預設吸附於頂端（`position`），視窗捲動後顯示陰影（只偵測視窗捲動：
+ * 與主題切換開關；搜尋鈕與主題開關可用 `search` / `theme` slot 整塊替換。預設吸附於頂端（`position`），視窗捲動後顯示陰影（只偵測視窗捲動：
  * 放在自訂的捲動容器中時不會出現陰影）。外層為 `<header>`（banner landmark），一個頁面只應放一個。
  * 不綁定頁面版型、撐滿容器寬度；響應式斷點以 Navbar 自身寬度（container query）判斷，而非視窗寬度。
  *
  * - **窄版（寬度 < 768px）**：導覽選單隱藏，改顯示漢堡選單鈕（44×44px 觸控目標）；搜尋鈕只顯示圖示。
  * - **漢堡選單**：有導覽選單內容時於窄版顯示；設定 `menu-drawer` 而沒有導覽選單內容時，寬版也會顯示
  *   （抽屜是唯一的選單）。點擊時分派可取消的 `aui-menu-click`；設定 `menu-drawer`（與 Navbar 位於同一份文件
- *   或同一個 Shadow Root 的元素 id，通常為 `<aui-drawer>`，任何具備 `show()` 的元素皆可）時，未取消即開啟該元素，
+ *   或同一個 Shadow Root 的元素 id，或以 property 傳入元素本身；通常為 `<aui-drawer>`，任何具備 `show()` 的元素皆可）時，
+ *   未取消即開啟該元素，
  *   並依其 `aui-after-show` / `aui-after-hide` 同步 `aria-expanded`。抽屜為模態，開啟期間 Navbar 為 inert，
  *   關閉由抽屜自身的關閉鈕、ESC 或遮罩處理。
- * - **搜尋**：點擊搜尋鈕或按下快捷鍵（Apple 平台 ⌘K、其他平台 Ctrl+K）時分派 `aui-search`；
- *   搜尋介面由使用端實作。有其他 modal 開啟時（Navbar 被 inert）快捷鍵不作用。
+ * - **搜尋**：點擊搜尋鈕或按下快捷鍵（`search-shortcut`，預設 Apple 平台 ⌘K、其他平台 Ctrl+K）時分派 `aui-search`；
+ *   搜尋介面由使用端實作。有其他 modal 開啟時（Navbar 被 inert）快捷鍵不作用；沒有修飾鍵的快捷鍵（如 `/`）
+ *   在輸入框中不作用。以 `search` slot 替換搜尋鈕時快捷鍵仍會分派 `aui-search`，不需要時請設定 `no-search-shortcut`；
+ *   替換的按鈕請自行加上 `aria-keyshortcuts`。
  * - **主題**：開關反映 `<html data-theme>`（其他地方切換時同步更新）；點擊時分派可取消的 `aui-theme-change`，
- *   未取消即以 `setTheme()` 切換。要自行處理（例如保存偏好）時可在監聽器中 preventDefault 後自行呼叫 `setTheme()`。
+ *   未取消即以 `setTheme()` 切換。要自行處理（例如保存偏好）時可在監聽器中 preventDefault 後自行呼叫
+ *   `setTheme(event.detail.preference)`（用 `detail.theme` 會把「跟隨系統」變成固定主題）。
+ *   設定 `theme-system` 時開關改為依序切換「淺色 → 深色 → 跟隨系統」的按鈕（三態無法以 switch 表達），
+ *   名稱為 `theme-mode-label` 代入目前的模式。
  *
  * 內部組合 `<aui-kbd>`（搜尋鈕的鍵帽），載入本元件時會一併註冊。
  *
@@ -82,6 +139,8 @@ const moonIcon = svg`<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"><
  * @slot - 導覽選單（通常為多個 `<a>`），位於 `<nav>` 內；窄版時隱藏
  * @slot logo - 品牌標誌（如 `<img>` 或 `<svg>`），放在品牌方塊內；未提供時顯示 `brand` 的第一個字
  * @slot actions - 右側的其他操作，位於搜尋鈕與主題開關之間
+ * @slot search - 替換內建的搜尋鈕（如指令面板的觸發鈕）
+ * @slot theme - 替換內建的主題開關（如使用者選單）
  *
  * @csspart base - 外層 `<header>`
  * @csspart inner - 內容容器（最大寬度 `--layout-max-width`）
@@ -96,7 +155,7 @@ const moonIcon = svg`<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"><
  *
  * @fires {CustomEvent<null>} aui-menu-click - 點擊漢堡選單鈕時觸發（可被 preventDefault 取消開啟 `menu-drawer`）
  * @fires {CustomEvent<NavbarSearchDetail>} aui-search - 點擊搜尋鈕或按下快捷鍵時觸發，`detail.source` 為 `click` 或 `shortcut`
- * @fires {CustomEvent<NavbarThemeChangeDetail>} aui-theme-change - 點擊主題開關時觸發（可被 preventDefault 取消切換），`detail.theme` 為即將切換到的主題
+ * @fires {CustomEvent<NavbarThemeChangeDetail>} aui-theme-change - 點擊主題開關時觸發（可被 preventDefault 取消切換），`detail.theme` 為即將套用的主題，`detail.preference` 為即將設定的偏好（可能為 `system`）
  */
 export class AuiNavbar extends LitElement {
   static override styles = navbarStyles;
@@ -116,9 +175,9 @@ export class AuiNavbar extends LitElement {
   @property({ type: String, reflect: true })
   position: NavbarPosition = 'sticky';
 
-  /** 漢堡選單要開啟的抽屜 id（與 Navbar 位於同一份文件或同一個 Shadow Root） */
+  /** 漢堡選單要開啟的抽屜：元素 id（與 Navbar 位於同一份文件或同一個 Shadow Root），或以 property 傳入元素本身 */
   @property({ type: String, attribute: 'menu-drawer' })
-  menuDrawer = '';
+  menuDrawer: string | HTMLElement = '';
 
   /** 是否不顯示漢堡選單鈕 */
   @property({ type: Boolean, attribute: 'no-menu-button' })
@@ -128,9 +187,20 @@ export class AuiNavbar extends LitElement {
   @property({ type: Boolean, attribute: 'no-search' })
   noSearch = false;
 
-  /** 是否停用搜尋快捷鍵（⌘K / Ctrl+K） */
+  /** 是否停用搜尋快捷鍵 */
   @property({ type: Boolean, attribute: 'no-search-shortcut' })
   noSearchShortcut = false;
+
+  /**
+   * 搜尋快捷鍵：以 `+` 連接修飾鍵與一個按鍵，例如 `mod+k`（預設）、`ctrl+shift+f`、`/`。
+   * `mod` 在 Apple 平台為 ⌘、其他平台為 Ctrl；其他修飾鍵為 `ctrl`、`meta`、`alt`、`shift`。格式不正確時視為沒有快捷鍵
+   */
+  @property({ type: String, attribute: 'search-shortcut' })
+  searchShortcut = 'mod+k';
+
+  /** 搜尋鈕鍵帽的文字；未設定時依快捷鍵與平台產生（如 `⌘K`、`Ctrl K`） */
+  @property({ type: String, attribute: 'search-shortcut-label' })
+  searchShortcutLabel = '';
 
   /** 是否不顯示主題切換開關 */
   @property({ type: Boolean, attribute: 'no-theme-toggle' })
@@ -152,9 +222,33 @@ export class AuiNavbar extends LitElement {
   @property({ type: String, attribute: 'theme-label' })
   themeLabel = '深色模式';
 
+  /** 主題開關是否加入「跟隨系統」，改為依序切換淺色、深色、跟隨系統的三態按鈕 */
+  @property({ type: Boolean, attribute: 'theme-system' })
+  themeSystem = false;
+
+  /** 三態主題按鈕的無障礙名稱，`{mode}` 代入目前模式的名稱 */
+  @property({ type: String, attribute: 'theme-mode-label' })
+  themeModeLabel = '主題：{mode}';
+
+  /** 「淺色」模式的名稱（三態主題按鈕） */
+  @property({ type: String, attribute: 'theme-light-label' })
+  themeLightLabel = '淺色';
+
+  /** 「深色」模式的名稱（三態主題按鈕） */
+  @property({ type: String, attribute: 'theme-dark-label' })
+  themeDarkLabel = '深色';
+
+  /** 「跟隨系統」模式的名稱（三態主題按鈕） */
+  @property({ type: String, attribute: 'theme-system-label' })
+  themeSystemLabel = '跟隨系統';
+
   /** 目前頁面的主題（跟隨 `<html data-theme>`） */
   @state()
   private theme: Theme = 'light';
+
+  /** 目前頁面的主題偏好（跟隨 `<html data-theme-preference>`） */
+  @state()
+  private preference: ThemePreference = 'light';
 
   /** 頁面是否已捲動（顯示陰影） */
   @state()
@@ -186,7 +280,7 @@ export class AuiNavbar extends LitElement {
       this.themeObserver ??= new MutationObserver(this.syncTheme);
       this.themeObserver.observe(document.documentElement, {
         attributes: true,
-        attributeFilter: ['data-theme'],
+        attributeFilter: ['data-theme', 'data-theme-preference'],
       });
     }
     this.handleScroll();
@@ -216,15 +310,18 @@ export class AuiNavbar extends LitElement {
     }
   }
 
-  /** 依 id 在 Navbar 所在的文件（或 Shadow Root）中尋找抽屜 */
+  /** 傳入的元素，或依 id 在 Navbar 所在的文件（或 Shadow Root）中尋找的抽屜 */
   private resolveMenuDrawer(): MenuDrawer | null {
-    if (!this.menuDrawer || !this.isConnected) return null;
+    const target = this.menuDrawer;
+    if (!target || !this.isConnected) return null;
+    if (typeof target !== 'string') return target as MenuDrawer;
     const root = this.getRootNode() as Document | ShadowRoot;
-    return (root.getElementById?.(this.menuDrawer) as MenuDrawer | null) ?? null;
+    return (root.getElementById?.(target) as MenuDrawer | null) ?? null;
   }
 
   private syncTheme = () => {
     this.theme = getTheme();
+    this.preference = getThemePreference();
   };
 
   private handleScroll = () => {
@@ -273,15 +370,20 @@ export class AuiNavbar extends LitElement {
   };
 
   private handleShortcut = (event: KeyboardEvent) => {
-    if (this.noSearch || this.noSearchShortcut || event.defaultPrevented || event.isComposing) {
+    // 按住不放時的重複事件不重複開啟搜尋
+    if (
+      this.noSearch ||
+      this.noSearchShortcut ||
+      event.defaultPrevented ||
+      event.isComposing ||
+      event.repeat
+    ) {
       return;
     }
-    const modifier = this.apple ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey;
-    if (!modifier || event.altKey || event.shiftKey) return;
-    // 以 key 判斷（Dvorak 等配置下 K 不在 KeyK 的位置）；非拉丁字母的鍵盤配置（注音、西里爾字母等）
-    // 按下同一顆鍵時 key 不是英文字母，才退回以實體鍵位判斷
-    const key = event.key?.toLowerCase() ?? '';
-    if (key !== 'k' && (/^[a-z]$/.test(key) || event.code !== 'KeyK')) return;
+    const shortcut = parseShortcut(this.searchShortcut, this.apple);
+    if (!shortcut || !matchShortcut(event, shortcut)) return;
+    // 沒有修飾鍵的快捷鍵（如 /）在輸入框中是一般的輸入
+    if (isPlainShortcut(shortcut) && fromEditable(event)) return;
     // 其他 modal 開啟時 Navbar 被 inert，不應回應快捷鍵（Navbar 位於該 modal 內時除外）
     const topModal = getTopModalLayer();
     if (topModal && !composedContains(topModal, this)) return;
@@ -290,16 +392,24 @@ export class AuiNavbar extends LitElement {
   };
 
   private handleThemeToggle = () => {
-    const theme: Theme = this.theme === 'dark' ? 'light' : 'dark';
+    let preference: ThemePreference;
+    let theme: Theme;
+    if (this.themeSystem) {
+      preference = NEXT_PREFERENCE[this.preference];
+      theme = preference === 'system' ? systemTheme() : preference;
+    } else {
+      theme = this.theme === 'dark' ? 'light' : 'dark';
+      preference = theme;
+    }
     const proceed = this.dispatchEvent(
       new CustomEvent<NavbarThemeChangeDetail>('aui-theme-change', {
-        detail: { theme },
+        detail: { theme, preference },
         bubbles: true,
         composed: true,
         cancelable: true,
       }),
     );
-    if (proceed) setTheme(theme);
+    if (proceed) setTheme(preference);
   };
 
   private renderBrand() {
@@ -322,25 +432,60 @@ export class AuiNavbar extends LitElement {
 
   private renderSearch() {
     if (this.noSearch) return nothing;
-    const shortcut = !this.noSearchShortcut;
+    const shortcut = this.noSearchShortcut ? null : parseShortcut(this.searchShortcut, this.apple);
     return html`
       <button
         class="navbar__search"
         part="search-button"
         type="button"
         aria-label=${this.searchLabel}
-        aria-keyshortcuts=${ifDefined(shortcut ? (this.apple ? 'Meta+K' : 'Control+K') : undefined)}
+        aria-keyshortcuts=${ifDefined(shortcut ? ariaKeyShortcut(shortcut) : undefined)}
         @click=${this.handleSearchClick}
       >
         ${icon(searchIcon)}
         <span class="navbar__search-text">${this.searchLabel}</span>
         ${
           shortcut
-            ? html`<aui-kbd class="navbar__kbd" size="sm">${this.apple ? '⌘K' : 'Ctrl K'}</aui-kbd>`
+            ? html`<aui-kbd class="navbar__kbd" size="sm"
+                >${this.searchShortcutLabel || shortcutLabel(shortcut, this.apple)}</aui-kbd
+              >`
             : nothing
         }
       </button>
     `;
+  }
+
+  private renderThemeToggle() {
+    if (this.noThemeToggle) return nothing;
+    if (this.themeSystem) {
+      const mode = {
+        light: this.themeLightLabel,
+        dark: this.themeDarkLabel,
+        system: this.themeSystemLabel,
+      }[this.preference];
+      const modeIcon = { light: sunIcon, dark: moonIcon, system: systemIcon }[this.preference];
+      return html`<button
+        class="navbar__icon-button"
+        part="theme-toggle"
+        type="button"
+        aria-label=${(this.themeModeLabel || '主題：{mode}').replaceAll('{mode}', mode)}
+        @click=${this.handleThemeToggle}
+      >
+        ${icon(modeIcon)}
+      </button>`;
+    }
+    const dark = this.theme === 'dark';
+    return html`<button
+      class="navbar__icon-button"
+      part="theme-toggle"
+      type="button"
+      role="switch"
+      aria-checked=${String(dark)}
+      aria-label=${this.themeLabel}
+      @click=${this.handleThemeToggle}
+    >
+      ${icon(dark ? moonIcon : sunIcon)}
+    </button>`;
   }
 
   override render() {
@@ -348,7 +493,6 @@ export class AuiNavbar extends LitElement {
     const showMenuButton = !this.noMenuButton && (hasNav || Boolean(this.menuDrawer));
     // 沒有導覽選單內容、只有 menu-drawer 時，抽屜是唯一的選單：寬版也顯示漢堡鈕
     const menuAlways = !hasNav && Boolean(this.menuDrawer);
-    const dark = this.theme === 'dark';
 
     // 外層使用 <header>：Navbar 是全站頁首，對應 banner landmark
     return html`
@@ -377,23 +521,9 @@ export class AuiNavbar extends LitElement {
             <slot></slot>
           </nav>
           <div class="navbar__actions" part="actions">
-            ${this.renderSearch()}
+            <slot name="search">${this.renderSearch()}</slot>
             <slot name="actions"></slot>
-            ${
-              this.noThemeToggle
-                ? nothing
-                : html`<button
-                    class="navbar__icon-button"
-                    part="theme-toggle"
-                    type="button"
-                    role="switch"
-                    aria-checked=${String(dark)}
-                    aria-label=${this.themeLabel}
-                    @click=${this.handleThemeToggle}
-                  >
-                    ${icon(dark ? moonIcon : sunIcon)}
-                  </button>`
-            }
+            <slot name="theme">${this.renderThemeToggle()}</slot>
           </div>
         </div>
       </header>
