@@ -18,7 +18,7 @@
   --color-base: #ffffff; // 輸入框、程式區塊底色
   --color-bg: #f8fafc; // 全站頁面背景 (Slate-50)
   --color-surface: #f1f5f9; // 側欄、分段控制器軌道、次要容器 (Slate-100)
-  --color-surface-plus: #ffffff; // 工具卡片背景 (浮凸一階)
+  --color-surface-plus: #ffffff; // 卡片背景 (浮凸一階)
   --color-border: #e2e8f0; // 分隔線、一般邊框 (Slate-200)
   --color-ghost-border: #cbd5e1; // Ghost 按鈕邊框 (Slate-300，確保清晰度)
   --color-output-bg: #f0fdf4; // 成功輸出框淺綠底色 (Emerald-50)
@@ -81,7 +81,7 @@
   --color-info-dim: color-mix(in srgb, var(--color-info) 12%, transparent);
   --color-info-border: color-mix(in srgb, var(--color-info) 25%, transparent);
 
-  /* 5. Purple (Violet): WASM、進階演算法、特化工具標示 */
+  /* 5. Purple (Violet): WASM、進階演算法、特化功能標示 */
   --color-purple: #8b5cf6; // Violet 500: 主狀態色
   --color-purple-hover: #7c3aed; // Violet 600: 懸停態 (加深)
   --color-purple-light: #a78bfa; // Violet 400: 次級裝飾、淺態
