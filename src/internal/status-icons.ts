@@ -2,7 +2,7 @@ import { html, svg, type SVGTemplateResult, type TemplateResult } from 'lit';
 
 /**
  * 語意狀態圖示（Output、Toast 共用）：24×24、描邊、顏色繼承 currentColor。
- * 圖示僅為視覺輔助，使用端須加上 aria-hidden，並以 STATUS_TEXT 提供文字讓狀態不只依賴圖示與顏色。
+ * 圖示僅為視覺輔助，使用端須加上 aria-hidden，並以訊息表的狀態文字（src/locale.ts 的 `status`）讓狀態不只依賴圖示與顏色。
  */
 export type StatusIconName = 'success' | 'warning' | 'error' | 'info';
 
@@ -42,12 +42,4 @@ export const STATUS_ICONS: Record<StatusIconName, TemplateResult> = {
     <line x1="12" y1="16" x2="12" y2="12"></line>
     <line x1="12" y1="8" x2="12.01" y2="8"></line>
   `),
-};
-
-/** 狀態的文字（螢幕閱讀器前綴等） */
-export const STATUS_TEXT: Record<StatusIconName, string> = {
-  success: '成功',
-  warning: '警告',
-  error: '錯誤',
-  info: '資訊',
 };

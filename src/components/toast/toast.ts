@@ -1,10 +1,12 @@
 import { LitElement, html, nothing } from 'lit';
+import { formatMessage, localeStrings, LocaleController } from '../../internal/locale.js';
+import { statusStrings, toastStrings } from '../../locales/zh-tw.js';
 import { property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { keyed } from 'lit/directives/keyed.js';
 import { toastStyles } from './toast.styles.js';
 import { spinnerIcon, spinnerStyles } from '../../internal/spinner.js';
-import { STATUS_ICONS, STATUS_TEXT } from '../../internal/status-icons.js';
+import { STATUS_ICONS } from '../../internal/status-icons.js';
 import type { ToastVariant } from './toast.types.js';
 
 const VARIANTS = new Set<ToastVariant>(['success', 'error', 'warning', 'info', 'loading']);
@@ -36,6 +38,12 @@ const VARIANTS = new Set<ToastVariant>(['success', 'error', 'warning', 'info', '
  */
 export class AuiToast extends LitElement {
   static override styles = [spinnerStyles, toastStyles];
+
+  constructor() {
+    super();
+    // 依 <html lang> 與 registerLocale() 更新內建文字
+    new LocaleController(this);
+  }
 
   /**
    * 狀態
@@ -103,9 +111,10 @@ export class AuiToast extends LitElement {
 
   private renderContent(variant: ToastVariant) {
     if (!this.announced) return nothing;
-    const statusText = variant === 'loading' ? '載入中' : STATUS_TEXT[variant];
+    const strings = { status: localeStrings('status', statusStrings) };
+    const status = formatMessage(strings.status.prefix, { status: strings.status[variant] });
     return html`
-      <span class="sr-only">${statusText}：</span>
+      <span class="sr-only">${status}</span>
       ${this.heading ? html`<div part="title" class="toast__title">${this.heading}</div>` : nothing}
       <div part="message" class="toast__message">${this.message}<slot></slot></div>
     `;
@@ -147,7 +156,7 @@ export class AuiToast extends LitElement {
                   part="close-button"
                   class="toast__close"
                   type="button"
-                  aria-label="關閉通知"
+                  aria-label=${localeStrings('toast', toastStrings).close}
                   @click=${this.handleClose}
                 >
                   <svg

@@ -1,4 +1,6 @@
 import { LitElement, html, nothing } from 'lit';
+import { localeStrings, LocaleController } from '../../internal/locale.js';
+import { breadcrumbStrings } from '../../locales/zh-tw.js';
 import { property } from 'lit/decorators.js';
 import { safeHref } from '../../internal/safe-href.js';
 import { breadcrumbStyles } from './breadcrumb.styles.js';
@@ -35,13 +37,19 @@ const isItem = (value: unknown): value is BreadcrumbItem =>
 export class AuiBreadcrumb extends LitElement {
   static override styles = breadcrumbStyles;
 
+  constructor() {
+    super();
+    // 依 <html lang> 與 registerLocale() 更新內建文字
+    new LocaleController(this);
+  }
+
   /** 各層的文字與連結，依序從網站首頁到目前頁面（最後一層） */
   @property({ attribute: false })
   items: BreadcrumbItem[] = [];
 
-  /** 導覽區的無障礙名稱 */
+  /** 導覽區的無障礙名稱；未設定時使用訊息表（預設「麵包屑」） */
   @property({ type: String })
-  label = '麵包屑';
+  label?: string;
 
   /** 層級之間的分隔符號（不會被輔助科技讀出） */
   @property({ type: String })
@@ -78,7 +86,7 @@ export class AuiBreadcrumb extends LitElement {
       return html`<li class="breadcrumb__item" part="item">${prefix}${level}</li>`;
     });
     // prettier-ignore
-    return html`<nav part="base" aria-label=${this.label}><ol class="breadcrumb__list" part="list">${levels}</ol></nav>`;
+    return html`<nav part="base" aria-label=${this.label ?? localeStrings('breadcrumb', breadcrumbStrings).label}><ol class="breadcrumb__list" part="list">${levels}</ol></nav>`;
   }
 }
 

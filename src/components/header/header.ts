@@ -82,7 +82,7 @@ export class AuiHeader extends AuiPageHeader {
    * @deprecated 隨 `favoritable` 一併棄用
    */
   @property({ type: String, attribute: 'favorite-label' })
-  favoriteLabel = '我的最愛';
+  favoriteLabel?: string;
 
   protected override renderTagsExtra() {
     return this.hot
@@ -98,7 +98,7 @@ export class AuiHeader extends AuiPageHeader {
           class="header__fav"
           part="favorite-button"
           size="lg"
-          label=${this.favoriteLabel}
+          .label=${this.favoriteLabel}
           .favorite=${live(this.favorite)}
           @aui-change=${this.handleFavoriteChange}
         ></aui-favorite-btn>`

@@ -1,4 +1,6 @@
 import { LitElement, html, nothing } from 'lit';
+import { localeStrings, legacyTemplate, LocaleController } from '../../internal/locale.js';
+import { footerStrings } from '../../locales/zh-tw.js';
 import { property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
@@ -70,20 +72,25 @@ export class AuiFooter extends LitElement {
   @property({ type: Number, attribute: 'heading-level' })
   headingLevel: FooterHeadingLevel = 2;
 
-  /** 多欄導覽的無障礙名稱 */
+  /** 多欄導覽的無障礙名稱；未設定時使用訊息表（預設「網站導覽」） */
   @property({ type: String, attribute: 'columns-label' })
-  columnsLabel = '網站導覽';
+  columnsLabel?: string;
 
-  /** 次要選單的無障礙名稱 */
+  /** 次要選單的無障礙名稱；未設定時使用訊息表（預設「頁尾連結」） */
   @property({ type: String, attribute: 'links-label' })
-  linksLabel = '頁尾連結';
+  linksLabel?: string;
 
-  /** 外部連結提供給輔助科技的提示 */
+  /**
+   * 外部連結提供給輔助科技的提示；可含 `{label}`（連結文字）調整語序，不含時接在連結文字之後。
+   * 未設定時使用訊息表（預設「{label}（另開新視窗）」）
+   */
   @property({ type: String, attribute: 'external-label' })
-  externalLabel = '（另開新視窗）';
+  externalLabel?: string;
 
   constructor() {
     super();
+    // 依 <html lang> 與 registerLocale() 更新內建文字
+    new LocaleController(this);
     // light DOM 變動時重新渲染，讓各區塊的顯示狀態保持最新
     new LightContentController(this);
   }
@@ -103,11 +110,20 @@ export class AuiFooter extends LitElement {
   private renderLink(link: FooterLink) {
     // 資料可能來自使用端無法完全信任的來源：不安全的協定不輸出 href
     const href = ifDefined(safeHref(link.href));
-    return link.external
-      ? html`<a href=${href} target="_blank" rel="noopener noreferrer"
-          >${link.label}<span class="sr-only">${this.externalLabel}</span></a
-        >`
-      : html`<a href=${href}>${link.label}</a>`;
+    if (!link.external) return html`<a href=${href}>${link.label}</a>`;
+    // 提示依樣板放在連結文字之前或之後，只給輔助科技（例如英文的「{label} (opens in a new tab)」）
+    const template = legacyTemplate(
+      this.externalLabel ?? localeStrings('footer', footerStrings).external,
+      'label',
+      'suffix',
+    );
+    const [before, ...rest] = template.split('{label}');
+    const after = rest.join('{label}');
+    return html`<a href=${href} target="_blank" rel="noopener noreferrer"
+      >${before ? html`<span class="sr-only">${before}</span>` : nothing}${link.label}${
+        after ? html`<span class="sr-only">${after}</span>` : nothing
+      }</a
+    >`;
   }
 
   /**
@@ -126,7 +142,11 @@ export class AuiFooter extends LitElement {
     if (!columns.length) return nothing;
     const level = normalizeHeadingLevel(this.headingLevel, 2);
     return html`
-      <nav class="footer__columns" part="columns" aria-label=${this.columnsLabel}>
+      <nav
+        class="footer__columns"
+        part="columns"
+        aria-label=${this.columnsLabel ?? localeStrings('footer', footerStrings).columnsLabel}
+      >
         ${columns.map(
           (column, i) => html`
             <div class="footer__column" part="column">
@@ -191,7 +211,7 @@ export class AuiFooter extends LitElement {
             <nav
               class="footer__links"
               part="links"
-              aria-label=${this.linksLabel}
+              aria-label=${this.linksLabel ?? localeStrings('footer', footerStrings).linksLabel}
               ?hidden=${!hasLinks}
             >
               <slot name="links"></slot>

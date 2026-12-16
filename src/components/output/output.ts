@@ -1,10 +1,12 @@
 import { LitElement, html, nothing } from 'lit';
+import { formatMessage, localeStrings, LocaleController } from '../../internal/locale.js';
+import { statusStrings } from '../../locales/zh-tw.js';
 import { property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { outputStyles } from './output.styles.js';
 import type { OutputStatus } from './output.types.js';
-import { STATUS_ICONS, STATUS_TEXT } from '../../internal/status-icons.js';
+import { STATUS_ICONS } from '../../internal/status-icons.js';
 
 /** 有效的狀態；其他值（例如 HTML 屬性寫錯）視為 success */
 const OUTPUT_STATUSES = new Set<OutputStatus>(['success', 'warning', 'error']);
@@ -28,6 +30,12 @@ const OUTPUT_STATUSES = new Set<OutputStatus>(['success', 'warning', 'error']);
  */
 export class AuiOutput extends LitElement {
   static override styles = outputStyles;
+
+  constructor() {
+    super();
+    // 依 <html lang> 與 registerLocale() 更新內建文字
+    new LocaleController(this);
+  }
 
   /**
    * 結果文字（保留換行與空白）
@@ -66,6 +74,12 @@ export class AuiOutput extends LitElement {
   @property({ type: String })
   description = '';
 
+  /** 螢幕閱讀器讀到的狀態前綴（訊息表的樣板，例如「成功：」） */
+  private statusPrefix(status: OutputStatus): string {
+    const strings = { status: localeStrings('status', statusStrings) };
+    return formatMessage(strings.status.prefix, { status: strings.status[status] });
+  }
+
   override render() {
     const hasValue = this.value !== '';
     const status: OutputStatus = OUTPUT_STATUSES.has(this.status) ? this.status : 'success';
@@ -90,7 +104,7 @@ export class AuiOutput extends LitElement {
                     ${STATUS_ICONS[status]}
                   </span>
                   <span class="sr-only"
-                    >${this.statusLabel ? `${this.statusLabel} ` : `${STATUS_TEXT[status]}：`}</span
+                    >${this.statusLabel ? `${this.statusLabel} ` : this.statusPrefix(status)}</span
                   >
                 `
               : nothing

@@ -1,4 +1,6 @@
 import { LitElement, html } from 'lit';
+import { localeStrings, LocaleController } from '../../internal/locale.js';
+import { favoriteButtonStrings } from '../../locales/zh-tw.js';
 import { property, query } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { favoriteBtnStyles } from './favorite-btn.styles.js';
@@ -14,8 +16,6 @@ const BOUNCE_KEYFRAMES: Keyframe[] = [
   { transform: 'scale(1)' },
 ];
 const BOUNCE_DURATION_MS = 320;
-
-const DEFAULT_LABEL = '我的最愛';
 
 /** 有效的尺寸；其他值（例如 HTML 屬性寫錯）視為 md */
 const FAVORITE_BTN_SIZES = new Set<FavoriteBtnSize>(['sm', 'md', 'lg']);
@@ -66,7 +66,7 @@ export class AuiFavoriteBtn extends LitElement {
 
   /** 無障礙名稱；描述按鈕控制的對象，不隨收藏狀態改變。空字串時使用預設名稱。未設定 `tooltip` 時也作為提示文字 */
   @property({ type: String })
-  label = DEFAULT_LABEL;
+  label = '';
 
   /** 提示文字；空字串時沿用 `label`。與名稱相同時不會再作為按鈕的描述，螢幕閱讀器不會念兩次 */
   @property({ type: String })
@@ -91,6 +91,8 @@ export class AuiFavoriteBtn extends LitElement {
 
   constructor() {
     super();
+    // 依 <html lang> 與 registerLocale() 更新內建文字
+    new LocaleController(this);
     // 監聽 host 而不是內部按鈕：el.click() 與使用端對 host 分派的點擊也能切換（與 <aui-button> 一致）
     this.addEventListener('click', this.handleClick);
   }
@@ -130,7 +132,7 @@ export class AuiFavoriteBtn extends LitElement {
   override render() {
     const size = FAVORITE_BTN_SIZES.has(this.size) ? this.size : 'md';
     // 沒有名稱的圖示按鈕無法被辨識，label 為空時退回預設名稱
-    const label = this.label || DEFAULT_LABEL;
+    const label = this.label || localeStrings('favoriteButton', favoriteButtonStrings).label;
     const tooltip = this.tooltip || label;
 
     // 提示由 <aui-tooltip> 顯示，不使用按鈕的 title 屬性或 SVG 的 <title>：兩者都會出現瀏覽器原生提示，

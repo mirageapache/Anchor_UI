@@ -1,4 +1,7 @@
 import { LitElement, html, type TemplateResult } from 'lit';
+import { localeStrings, LocaleController } from '../../internal/locale.js';
+import { iconButtonStrings } from '../../locales/zh-tw.js';
+import type { AuiLocaleStrings } from '../../locale.js';
 import { property, state, query } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
@@ -30,9 +33,12 @@ import type { AuiTooltip } from '../tooltip/tooltip.js';
 import '../tooltip/index.js';
 
 /* ─── 內建 Preset：圖示與預設文字的單一對照表 (Crisp 24x24 Vector SVGs) ─── */
-const PRESETS: Record<IconButtonPreset, { label: string; icon: TemplateResult }> = {
+const PRESETS: Record<
+  IconButtonPreset,
+  { labelKey: keyof AuiLocaleStrings['iconButton']; icon: TemplateResult }
+> = {
   copy: {
-    label: '複製',
+    labelKey: 'copy',
     icon: html`
       <svg
         viewBox="0 0 24 24"
@@ -48,7 +54,7 @@ const PRESETS: Record<IconButtonPreset, { label: string; icon: TemplateResult }>
     `,
   },
   download: {
-    label: '下載',
+    labelKey: 'download',
     icon: html`
       <svg
         viewBox="0 0 24 24"
@@ -65,7 +71,7 @@ const PRESETS: Record<IconButtonPreset, { label: string; icon: TemplateResult }>
     `,
   },
   check: {
-    label: '確認',
+    labelKey: 'confirm',
     icon: html`
       <svg
         viewBox="0 0 24 24"
@@ -80,7 +86,7 @@ const PRESETS: Record<IconButtonPreset, { label: string; icon: TemplateResult }>
     `,
   },
   close: {
-    label: '關閉',
+    labelKey: 'close',
     icon: html`
       <svg
         viewBox="0 0 24 24"
@@ -96,7 +102,7 @@ const PRESETS: Record<IconButtonPreset, { label: string; icon: TemplateResult }>
     `,
   },
   refresh: {
-    label: '重新整理',
+    labelKey: 'refresh',
     icon: html`
       <svg
         viewBox="0 0 24 24"
@@ -111,7 +117,7 @@ const PRESETS: Record<IconButtonPreset, { label: string; icon: TemplateResult }>
     `,
   },
   external: {
-    label: '另開新視窗',
+    labelKey: 'external',
     icon: html`
       <svg
         viewBox="0 0 24 24"
@@ -128,7 +134,7 @@ const PRESETS: Record<IconButtonPreset, { label: string; icon: TemplateResult }>
     `,
   },
   more: {
-    label: '更多選項',
+    labelKey: 'more',
     icon: html`
       <svg
         viewBox="0 0 24 24"
@@ -146,11 +152,12 @@ const PRESETS: Record<IconButtonPreset, { label: string; icon: TemplateResult }>
   },
 };
 
-/** 各動作成功時的預設提示文字 */
-const SUCCESS_LABELS: Partial<Record<IconButtonAction, string>> = {
-  copy: '已複製！',
-  download: '已下載！',
-};
+/** 各動作成功時的預設提示文字（訊息表的鍵） */
+const SUCCESS_LABEL_KEYS: Partial<Record<IconButtonAction, keyof AuiLocaleStrings['iconButton']>> =
+  {
+    copy: 'copied',
+    download: 'downloaded',
+  };
 
 /** 允許由元件直接開啟的下載網址協定 */
 const SAFE_DOWNLOAD_PROTOCOLS = new Set(['http:', 'https:', 'blob:', 'data:']);
@@ -342,6 +349,8 @@ export class AuiIconButton extends LitElement implements PopupTrigger {
 
   constructor() {
     super();
+    // 依 <html lang> 與 registerLocale() 更新內建文字
+    new LocaleController(this);
     this.addEventListener('click', this.handleHostClick, { capture: true });
   }
 
@@ -377,14 +386,20 @@ export class AuiIconButton extends LitElement implements PopupTrigger {
    * 計算成功狀態提示文字
    */
   private computeSuccessTooltip(): string {
-    return this.successTooltip || SUCCESS_LABELS[this.computeEffectiveAction()] || '操作成功！';
+    const strings = localeStrings('iconButton', iconButtonStrings);
+    const key = SUCCESS_LABEL_KEYS[this.computeEffectiveAction()];
+    return this.successTooltip || (key ? strings[key] : strings.success);
   }
 
   /**
    * 計算閒置狀態之提示文字
    */
   private computeIdleTooltip(): string {
-    return this.tooltip || (this.preset ? PRESETS[this.preset]?.label : '') || '';
+    const preset = this.preset ? PRESETS[this.preset] : undefined;
+    return (
+      this.tooltip ||
+      (preset ? localeStrings('iconButton', iconButtonStrings)[preset.labelKey] : '')
+    );
   }
 
   /**
@@ -392,7 +407,11 @@ export class AuiIconButton extends LitElement implements PopupTrigger {
    * 名稱不隨成功／錯誤狀態改變：狀態只透過 live region 播報，避免重複播報。
    */
   private computeAriaLabel(): string {
-    return this.label || this.computeIdleTooltip() || '按鈕';
+    return (
+      this.label ||
+      this.computeIdleTooltip() ||
+      localeStrings('iconButton', iconButtonStrings).fallbackName
+    );
   }
 
   /**
@@ -593,7 +612,11 @@ export class AuiIconButton extends LitElement implements PopupTrigger {
     const previousStatus = this.status;
     this.status = next;
     this.announcement =
-      next === 'success' ? this.computeSuccessTooltip() : next === 'error' ? '操作失敗' : '';
+      next === 'success'
+        ? this.computeSuccessTooltip()
+        : next === 'error'
+          ? localeStrings('iconButton', iconButtonStrings).error
+          : '';
 
     if (previousStatus !== next) {
       this.dispatchEvent(

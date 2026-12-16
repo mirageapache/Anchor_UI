@@ -54,6 +54,9 @@ export default defineConfig({
       entry: {
         index: resolve(import.meta.dirname, 'src/index.ts'),
         ...componentEntries,
+        // 不註冊元件的入口：內建文字訊息表（TASK-604），只用個別元件入口的專案也能註冊語言
+        locale: resolve(import.meta.dirname, 'src/locale.ts'),
+        'locales/en': resolve(import.meta.dirname, 'src/locales/en.ts'),
       },
       name: 'AnchorUI',
       formats: ['es'],

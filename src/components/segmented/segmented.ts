@@ -1,4 +1,6 @@
 import { LitElement, html, nothing, type PropertyValues } from 'lit';
+import { getRegisteredString, LocaleController } from '../../internal/locale.js';
+import { segmentedStrings } from '../../locales/zh-tw.js';
 import { property, queryAll, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
@@ -14,9 +16,13 @@ function radioValueMissingMessage(): string {
     const radio = document.createElement('input');
     radio.type = 'radio';
     radio.required = true;
-    valueMissingMessage = radio.validationMessage || '請選擇其中一個選項。';
+    valueMissingMessage = radio.validationMessage;
   }
-  return valueMissingMessage;
+  // 以 registerLocale() 註冊的文字優先；否則使用瀏覽器依其介面語言提供的原生訊息，最後才是預設的繁體中文
+  return (
+    getRegisteredString('segmented', 'required') ??
+    (valueMissingMessage || segmentedStrings.required)
+  );
 }
 
 /** 選項須為物件（null、字串等項目無法渲染，直接略過） */
@@ -63,6 +69,12 @@ export class AuiSegmented extends LitElement {
 
   /** 表單參與（ElementInternals 或隱藏 input 退回方案） */
   private readonly formControl = new FormControlController(this, () => this.formResetCallback());
+
+  constructor() {
+    super();
+    // 驗證訊息依 <html lang> 與 registerLocale() 更新（重新渲染後 updated() 會同步 validity）
+    new LocaleController(this);
+  }
 
   private currentValue = '';
 

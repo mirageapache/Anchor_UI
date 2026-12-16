@@ -1,4 +1,6 @@
 import { LitElement, html, nothing, type PropertyValues } from 'lit';
+import { localeStrings, LocaleController } from './locale.js';
+import { dialogStrings } from '../locales/zh-tw.js';
 import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
@@ -71,6 +73,11 @@ function isComposedDescendant(node: Node, ancestor: Node): boolean {
  * 點擊 dialog 本身（面板以外的區域）即為點擊遮罩。
  */
 export abstract class ModalDialogElement extends LitElement {
+  constructor() {
+    super();
+    // 依 <html lang> 與 registerLocale() 更新內建文字
+    new LocaleController(this);
+  }
   @query('dialog')
   private dialog!: HTMLDialogElement;
 
@@ -122,10 +129,10 @@ export abstract class ModalDialogElement extends LitElement {
   noCloseButton = false;
 
   /**
-   * 頁首關閉鈕的無障礙名稱
+   * 頁首關閉鈕的無障礙名稱；未設定時使用訊息表（預設「關閉」）
    */
   @property({ type: String, attribute: 'close-label' })
-  closeLabel = '關閉';
+  closeLabel?: string;
 
   /** 退場動畫中（套用 --leaving 樣式）；進場的起始狀態由 CSS @starting-style 定義 */
   @state()
@@ -521,7 +528,7 @@ export abstract class ModalDialogElement extends LitElement {
         part="close-button"
         class=${className}
         type="button"
-        aria-label=${this.closeLabel || '關閉'}
+        aria-label=${this.closeLabel || localeStrings('dialog', dialogStrings).close}
         @click=${this.handleCloseButton}
       >
         <svg

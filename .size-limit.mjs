@@ -13,28 +13,28 @@ const BASELINES = {
   index: 65270, // Phase 6 Page Header（實測；61866 為 Phase 5 結束時，其間 1.1.0 的修正一併計入）；Phase 5 Popover、Menu、Breadcrumb（Menu 後為 61213；Popover 後為 59752；之前為 56004：Phase 4 Drawer、Navbar、Footer、Code View；Footer 後為 53238；Navbar 後為 51400；Drawer 後為 47682；Phase 3 的 6 款元件與 Toast 位置設定後為 45950；Phase 2 結束時 35507，Phase 1 為 20838）
   button: 3634, // 作為 Popover 等彈出式元件的觸發元素（內部按鈕的 aria-expanded 等，實測 3462 → 3634；原基準 3189）
   'icon-button': 16933, // 含相依的 Tooltip 與 @floating-ui/dom；作為彈出式元件的觸發元素（原 16704）
-  tag: 3390,
+  tag: 4121, // TASK-604 訊息表與 LocaleController（原 3390）
   tooltip: 10807, // 含 @floating-ui/dom（約 6 KB）
   input: 4087, // 驗證被擋下後的錯誤狀態、密碼不保存狀態（先前累積到 +10% 上限邊緣；原 3622）
-  field: 18058, // 含相依的 Icon Button、Tooltip 與 @floating-ui/dom
-  output: 2501,
-  segmented: 4097, // 強制色彩樣式與修飾鍵判斷（先前累積到 +10% 上限邊緣；原 3722）
-  modal: 5276, // 範本與樣式改由 internal/modal-dialog 產生（單一入口 +228，全量入口因共用而 -527；原 5021）
-  alert: 12574, // 含相依的 Modal、Button 與 Input（Modal 範本共用後 +309；Input 的 Enter 送出、Button 的表單動作與 fieldset 停用後 +1124；原 11141）
-  toast: 6437, // 新增 placement（六種位置與對應的堆疊、動畫方向；原 5750）
+  field: 19600, // 含相依的 Icon Button、Tooltip 與 @floating-ui/dom；TASK-604 訊息表與 LocaleController（原 18058）
+  output: 3173, // TASK-604 訊息表與 LocaleController（原 2501）
+  segmented: 4689, // 強制色彩樣式與修飾鍵判斷（先前累積到 +10% 上限邊緣；原 3722）；TASK-604 訊息表與 LocaleController（原 4097）
+  modal: 5802, // 範本與樣式改由 internal/modal-dialog 產生（單一入口 +228，全量入口因共用而 -527；原 5021）；TASK-604 訊息表與 LocaleController（原 5276）
+  alert: 14054, // 含相依的 Modal、Button 與 Input（Modal 範本共用後 +309；Input 的 Enter 送出、Button 的表單動作與 fieldset 停用後 +1124；原 11141）；TASK-604 訊息表與 LocaleController（原 12574）
+  toast: 7111, // 新增 placement（六種位置與對應的堆疊、動畫方向；原 5750）；TASK-604 訊息表與 LocaleController（原 6437）
   card: 4037, // TASK-602 featured、badge slot、stretched link（實測；TASK-301 時為 3384）
   accordion: 2665, // TASK-302
-  dropzone: 4616, // TASK-303
-  'favorite-btn': 12693, // 提示改用內建的 Tooltip，含相依的 Tooltip 與 @floating-ui/dom（原 2423）
+  dropzone: 5305, // TASK-303；TASK-604 訊息表與 LocaleController（原 4616）
+  'favorite-btn': 13662, // 提示改用內建的 Tooltip，含相依的 Tooltip 與 @floating-ui/dom（原 2423）；TASK-604 訊息表與 LocaleController（原 12693）
   header: 18043, // 已棄用；Page Header 的子類別，含相依的 Page Header、Favorite Btn（連同 Tooltip 與 @floating-ui/dom）與 Tag（原 17034）
   kbd: 1494, // TASK-306
-  drawer: 5376, // TASK-402（與 Modal 共用 internal/modal-dialog 的範本與樣式；原 5150）
-  navbar: 7688, // TASK-603 slot、快捷鍵設定、三態主題（實測；TASK-403 時為 6096，含相依的 Kbd）
-  footer: 3575, // TASK-404
-  'code-view': 4541, // 複製時以原始文字為準（含摺疊中的行）、fold-label（原 3934）
+  drawer: 5948, // TASK-402（與 Modal 共用 internal/modal-dialog 的範本與樣式；原 5150）；TASK-604 訊息表與 LocaleController（原 5376）
+  navbar: 8258, // TASK-603 slot、快捷鍵設定、三態主題（實測；TASK-403 時為 6096，含相依的 Kbd）；TASK-604 訊息表與 LocaleController（原 7688）
+  footer: 4310, // TASK-404；TASK-604 訊息表與 LocaleController（原 3575）
+  'code-view': 5084, // 複製時以原始文字為準（含摺疊中的行）、fold-label（原 3934）；TASK-604 訊息表與 LocaleController（原 4541）
   popover: 9951, // TASK-505（含 @floating-ui/dom）
   menu: 11532, // TASK-506（含相依的 Popover 與 @floating-ui/dom）
-  breadcrumb: 1669, // TASK-507
+  breadcrumb: 2308, // TASK-507；TASK-604 訊息表與 LocaleController（原 1669）
   'page-header': 2693, // TASK-601（不依賴其他元件）
 };
 

@@ -1,4 +1,11 @@
 import { LitElement, html, nothing, type PropertyValues } from 'lit';
+import {
+  formatMessage,
+  localeStrings,
+  legacyTemplate,
+  LocaleController,
+} from '../../internal/locale.js';
+import { fieldStrings } from '../../locales/zh-tw.js';
 import { property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
@@ -66,6 +73,12 @@ const isInput = (control: FieldControl | null): control is AuiInput =>
 export class AuiField extends LitElement {
   static override styles = fieldStyles;
 
+  constructor() {
+    super();
+    // 依 <html lang> 與 registerLocale() 更新內建文字
+    new LocaleController(this);
+  }
+
   /**
    * 欄位標題（同時作為控制項的無障礙名稱）
    */
@@ -92,22 +105,24 @@ export class AuiField extends LitElement {
   clearable = false;
 
   /**
-   * 複製鈕的名稱；會接上欄位的標題（如「複製 輸出」）
+   * 複製鈕的名稱；可含 `{label}`（欄位標題）調整語序，不含時接在標題之前（如「複製 輸出」）。
+   * 未設定時使用訊息表（預設「複製 {label}」）
    */
   @property({ type: String, attribute: 'copy-label' })
-  copyLabel = '複製';
+  copyLabel?: string;
 
   /**
-   * 複製成功後短暫顯示的提示文字
+   * 複製成功後短暫顯示的提示文字；未設定時使用訊息表（預設「已複製！」）
    */
   @property({ type: String, attribute: 'copied-label' })
-  copiedLabel = '已複製！';
+  copiedLabel?: string;
 
   /**
-   * 清除鈕的名稱與提示文字；名稱會接上欄位的標題（如「清除 關鍵字」）
+   * 清除鈕的提示文字，名稱為它接上欄位的標題（如「清除 關鍵字」）。
+   * 未設定時使用訊息表（提示「清除」、名稱「清除 {label}」）
    */
   @property({ type: String, attribute: 'clear-label' })
-  clearLabel = '清除';
+  clearLabel?: string;
 
   /** 目前關聯的控制項 */
   @state()
@@ -251,7 +266,13 @@ export class AuiField extends LitElement {
     const hiddenFromAt = this.control ? 'true' : undefined;
     const hasHead =
       Boolean(this.label) || this.copyable || this.clearable || this.hasSlottedActions;
-    const target = this.label ? ` ${this.label}` : '';
+    const strings = localeStrings('field', fieldStrings);
+    // 名稱以樣板組成（{label} 為欄位標題），讓其他語言可以調整語序；沒有標題時去掉多餘的空白
+    const named = (template: string) => formatMessage(template, { label: this.label ?? '' }).trim();
+    const copyName = named(legacyTemplate(this.copyLabel || strings.copy, 'label', 'prefix', ' '));
+    const clearName = named(
+      legacyTemplate(this.clearLabel || strings.clearName, 'label', 'prefix', ' '),
+    );
 
     return html`
       <div part="head" class=${classMap({ field__head: true, 'field__head--empty': !hasHead })}>
@@ -277,8 +298,8 @@ export class AuiField extends LitElement {
                     part="copy-button"
                     preset="copy"
                     action="custom"
-                    label=${`${this.copyLabel || '複製'}${target}`}
-                    success-tooltip=${this.copiedLabel || '已複製！'}
+                    label=${copyName}
+                    success-tooltip=${this.copiedLabel || strings.copied}
                     @click=${this.handleCopy}
                   ></aui-icon-button>
                 `
@@ -290,8 +311,8 @@ export class AuiField extends LitElement {
                   <aui-icon-button
                     part="clear-button"
                     preset="close"
-                    tooltip=${this.clearLabel || '清除'}
-                    label=${`${this.clearLabel || '清除'}${target}`}
+                    tooltip=${this.clearLabel || strings.clear}
+                    label=${clearName}
                     ?disabled=${this.clearDisabled}
                     @click=${this.handleClear}
                   ></aui-icon-button>

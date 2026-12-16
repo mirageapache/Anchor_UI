@@ -1,4 +1,6 @@
 import { adoptStyles } from 'lit';
+import { localeStrings, subscribeLocale } from '../../internal/locale.js';
+import { toastStrings } from '../../locales/zh-tw.js';
 import type { AuiToast } from './toast.js';
 import { toastViewportStyles } from './toast.styles.js';
 import type {
@@ -345,7 +347,11 @@ class ToastManager {
     const viewport = document.createElement('div');
     viewport.setAttribute('popover', 'manual');
     viewport.setAttribute('role', 'region');
-    viewport.setAttribute('aria-label', '通知');
+    // 通知區域的名稱跟著 <html lang> 與 registerLocale() 更新（viewport 是整頁唯一、常駐的元素，不需取消訂閱）
+    const updateLabel = () =>
+      viewport.setAttribute('aria-label', localeStrings('toast', toastStrings).region);
+    updateLabel();
+    subscribeLocale(updateLabel);
     viewport.setAttribute('data-aui-toast-viewport', '');
     viewport.setAttribute('data-placement', this.placement);
     const root = viewport.attachShadow({ mode: 'open' });

@@ -93,8 +93,22 @@ export function ariaKeyShortcut(shortcut: Shortcut): string {
   return parts.join('+');
 }
 
+/** 非 Apple 平台的修飾鍵名稱 */
+export interface ModifierNames {
+  ctrl: string;
+  meta: string;
+  alt: string;
+  shift: string;
+}
+
+const MODIFIER_NAMES: ModifierNames = { ctrl: 'Ctrl', meta: 'Win', alt: 'Alt', shift: 'Shift' };
+
 /** 鍵帽文字：Apple 平台以符號連寫（`⌘K`），其他平台以空白分隔（`Ctrl K`） */
-export function shortcutLabel(shortcut: Shortcut, apple: boolean): string {
+export function shortcutLabel(
+  shortcut: Shortcut,
+  apple: boolean,
+  names: ModifierNames = MODIFIER_NAMES,
+): string {
   const showShift = shortcut.shift && !isSymbol(shortcut.key);
   const key = shortcut.key.toUpperCase();
   if (apple) {
@@ -107,10 +121,10 @@ export function shortcutLabel(shortcut: Shortcut, apple: boolean): string {
     ].join('');
   }
   const parts: string[] = [];
-  if (shortcut.ctrl) parts.push('Ctrl');
-  if (shortcut.meta) parts.push('Win');
-  if (shortcut.alt) parts.push('Alt');
-  if (showShift) parts.push('Shift');
+  if (shortcut.ctrl) parts.push(names.ctrl);
+  if (shortcut.meta) parts.push(names.meta);
+  if (shortcut.alt) parts.push(names.alt);
+  if (showShift) parts.push(names.shift);
   parts.push(key);
   return parts.join(' ');
 }

@@ -137,6 +137,16 @@
       "import": "./dist/components/tooltip/index.js",
       "default": "./dist/components/tooltip/index.js"
     },
+    "./locale": {
+      "types": "./dist/locale.d.ts",
+      "import": "./dist/locale.js",
+      "default": "./dist/locale.js"
+    },
+    "./locales/en": {
+      "types": "./dist/locales/en.d.ts",
+      "import": "./dist/locales/en.js",
+      "default": "./dist/locales/en.js"
+    },
     "./vue": {
       "types": "./dist/frameworks/vue.d.ts"
     },

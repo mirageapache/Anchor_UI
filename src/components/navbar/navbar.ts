@@ -1,4 +1,6 @@
 import { LitElement, html, nothing, svg, type PropertyValues, type SVGTemplateResult } from 'lit';
+import { formatMessage, localeStrings, LocaleController } from '../../internal/locale.js';
+import { navbarStrings } from '../../locales/zh-tw.js';
 import { property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
@@ -20,6 +22,7 @@ import {
   matchShortcut,
   parseShortcut,
   shortcutLabel,
+  type Shortcut,
 } from './shortcut.js';
 import type {
   NavbarPosition,
@@ -206,41 +209,41 @@ export class AuiNavbar extends LitElement {
   @property({ type: Boolean, attribute: 'no-theme-toggle' })
   noThemeToggle = false;
 
-  /** 搜尋鈕的文字（同時為其無障礙名稱） */
+  /** 搜尋鈕的文字（同時為其無障礙名稱）；未設定時使用訊息表（預設「搜尋」） */
   @property({ type: String, attribute: 'search-label' })
-  searchLabel = '搜尋';
+  searchLabel?: string;
 
-  /** 導覽選單的無障礙名稱 */
+  /** 導覽選單的無障礙名稱；未設定時使用訊息表（預設「主要導覽」） */
   @property({ type: String, attribute: 'nav-label' })
-  navLabel = '主要導覽';
+  navLabel?: string;
 
-  /** 漢堡選單鈕的無障礙名稱 */
+  /** 漢堡選單鈕的無障礙名稱；未設定時使用訊息表（預設「開啟選單」） */
   @property({ type: String, attribute: 'menu-label' })
-  menuLabel = '開啟選單';
+  menuLabel?: string;
 
-  /** 主題切換開關的無障礙名稱（開關開啟代表深色模式） */
+  /** 主題切換開關的無障礙名稱（開關開啟代表深色模式）；未設定時使用訊息表（預設「深色模式」） */
   @property({ type: String, attribute: 'theme-label' })
-  themeLabel = '深色模式';
+  themeLabel?: string;
 
   /** 主題開關是否加入「跟隨系統」，改為依序切換淺色、深色、跟隨系統的三態按鈕 */
   @property({ type: Boolean, attribute: 'theme-system' })
   themeSystem = false;
 
-  /** 三態主題按鈕的無障礙名稱，`{mode}` 代入目前模式的名稱 */
+  /** 三態主題按鈕的無障礙名稱，`{mode}` 代入目前模式的名稱；未設定時使用訊息表（預設「主題：{mode}」） */
   @property({ type: String, attribute: 'theme-mode-label' })
-  themeModeLabel = '主題：{mode}';
+  themeModeLabel?: string;
 
-  /** 「淺色」模式的名稱（三態主題按鈕） */
+  /** 「淺色」模式的名稱（三態主題按鈕）；未設定時使用訊息表 */
   @property({ type: String, attribute: 'theme-light-label' })
-  themeLightLabel = '淺色';
+  themeLightLabel?: string;
 
-  /** 「深色」模式的名稱（三態主題按鈕） */
+  /** 「深色」模式的名稱（三態主題按鈕）；未設定時使用訊息表 */
   @property({ type: String, attribute: 'theme-dark-label' })
-  themeDarkLabel = '深色';
+  themeDarkLabel?: string;
 
-  /** 「跟隨系統」模式的名稱（三態主題按鈕） */
+  /** 「跟隨系統」模式的名稱（三態主題按鈕）；未設定時使用訊息表 */
   @property({ type: String, attribute: 'theme-system-label' })
-  themeSystemLabel = '跟隨系統';
+  themeSystemLabel?: string;
 
   /** 目前頁面的主題（跟隨 `<html data-theme>`） */
   @state()
@@ -269,6 +272,8 @@ export class AuiNavbar extends LitElement {
 
   constructor() {
     super();
+    // 依 <html lang> 與 registerLocale() 更新內建文字
+    new LocaleController(this);
     // light DOM 變動時重新渲染，讓導覽選單與 Logo 的顯示狀態保持最新
     new LightContentController(this);
   }
@@ -430,24 +435,35 @@ export class AuiNavbar extends LitElement {
       : html`<span class="navbar__brand" part="brand">${content}</span>`;
   }
 
+  private renderShortcutLabel(shortcut: Shortcut): string {
+    const strings = localeStrings('navbar', navbarStrings);
+    return shortcutLabel(shortcut, this.apple, {
+      ctrl: strings.keyCtrl,
+      meta: strings.keyMeta,
+      alt: strings.keyAlt,
+      shift: strings.keyShift,
+    });
+  }
+
   private renderSearch() {
     if (this.noSearch) return nothing;
+    const searchLabel = this.searchLabel ?? localeStrings('navbar', navbarStrings).search;
     const shortcut = this.noSearchShortcut ? null : parseShortcut(this.searchShortcut, this.apple);
     return html`
       <button
         class="navbar__search"
         part="search-button"
         type="button"
-        aria-label=${this.searchLabel}
+        aria-label=${searchLabel}
         aria-keyshortcuts=${ifDefined(shortcut ? ariaKeyShortcut(shortcut) : undefined)}
         @click=${this.handleSearchClick}
       >
         ${icon(searchIcon)}
-        <span class="navbar__search-text">${this.searchLabel}</span>
+        <span class="navbar__search-text">${searchLabel}</span>
         ${
           shortcut
             ? html`<aui-kbd class="navbar__kbd" size="sm"
-                >${this.searchShortcutLabel || shortcutLabel(shortcut, this.apple)}</aui-kbd
+                >${this.searchShortcutLabel || this.renderShortcutLabel(shortcut)}</aui-kbd
               >`
             : nothing
         }
@@ -457,18 +473,19 @@ export class AuiNavbar extends LitElement {
 
   private renderThemeToggle() {
     if (this.noThemeToggle) return nothing;
+    const strings = localeStrings('navbar', navbarStrings);
     if (this.themeSystem) {
       const mode = {
-        light: this.themeLightLabel,
-        dark: this.themeDarkLabel,
-        system: this.themeSystemLabel,
+        light: this.themeLightLabel ?? strings.themeLight,
+        dark: this.themeDarkLabel ?? strings.themeDark,
+        system: this.themeSystemLabel ?? strings.themeSystem,
       }[this.preference];
       const modeIcon = { light: sunIcon, dark: moonIcon, system: systemIcon }[this.preference];
       return html`<button
         class="navbar__icon-button"
         part="theme-toggle"
         type="button"
-        aria-label=${(this.themeModeLabel || '主題：{mode}').replaceAll('{mode}', mode)}
+        aria-label=${formatMessage(this.themeModeLabel || strings.themeMode, { mode })}
         @click=${this.handleThemeToggle}
       >
         ${icon(modeIcon)}
@@ -481,7 +498,7 @@ export class AuiNavbar extends LitElement {
       type="button"
       role="switch"
       aria-checked=${String(dark)}
-      aria-label=${this.themeLabel}
+      aria-label=${this.themeLabel ?? strings.theme}
       @click=${this.handleThemeToggle}
     >
       ${icon(dark ? moonIcon : sunIcon)}
@@ -508,7 +525,7 @@ export class AuiNavbar extends LitElement {
                   })}
                   part="menu-button"
                   type="button"
-                  aria-label=${this.menuLabel}
+                  aria-label=${this.menuLabel ?? localeStrings('navbar', navbarStrings).menu}
                   aria-expanded=${ifDefined(this.menuDrawer ? String(this.menuExpanded) : undefined)}
                   @click=${this.handleMenuClick}
                 >
@@ -517,7 +534,12 @@ export class AuiNavbar extends LitElement {
               : nothing
           }
           ${this.renderBrand()}
-          <nav class="navbar__nav" part="nav" aria-label=${this.navLabel} ?hidden=${!hasNav}>
+          <nav
+            class="navbar__nav"
+            part="nav"
+            aria-label=${this.navLabel ?? localeStrings('navbar', navbarStrings).navLabel}
+            ?hidden=${!hasNav}
+          >
             <slot></slot>
           </nav>
           <div class="navbar__actions" part="actions">

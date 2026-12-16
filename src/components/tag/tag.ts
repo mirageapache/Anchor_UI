@@ -1,4 +1,6 @@
 import { LitElement, html, nothing } from 'lit';
+import { localeStrings, LocaleController } from '../../internal/locale.js';
+import { tagStrings } from '../../locales/zh-tw.js';
 import { property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { tagStyles } from './tag.styles.js';
@@ -28,6 +30,12 @@ import type { TagRemoveDetail, TagSize, TagVariant } from './tag.types.js';
  */
 export class AuiTag extends LitElement {
   static override styles = tagStyles;
+
+  constructor() {
+    super();
+    // 依 <html lang> 與 registerLocale() 更新內建文字
+    new LocaleController(this);
+  }
 
   /**
    * 語意色彩變體：7 種核心語意色，另有相容別名
@@ -68,10 +76,10 @@ export class AuiTag extends LitElement {
   interactive = false;
 
   /**
-   * 移除按鈕的無障礙語意標籤
+   * 移除按鈕的無障礙語意標籤；未設定時使用訊息表（預設「移除標籤」）
    */
   @property({ type: String, attribute: 'remove-label' })
-  removeLabel = '移除標籤';
+  removeLabel?: string;
 
   /**
    * 互動語意（role="button" / tabindex）放在 shadow 內的 action 元素而非 host，
@@ -146,7 +154,7 @@ export class AuiTag extends LitElement {
                   type="button"
                   class="tag__remove"
                   part="remove-button"
-                  aria-label=${this.removeLabel}
+                  aria-label=${this.removeLabel ?? localeStrings('tag', tagStrings).remove}
                   @click=${this.handleRemoveClick}
                 >
                   <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">

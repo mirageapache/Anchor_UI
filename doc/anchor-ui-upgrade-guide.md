@@ -123,6 +123,22 @@
     請改呼叫 `setTheme(event.detail.preference)`；自行建立 `NavbarThemeChangeDetail`（如測試的假事件）時需補上 `preference`。
   - `menuDrawer` 除了元素 id，也可以直接傳入元素（只能以 property 設定）。
 
+- **內建文字可替換並支援多語系**：新增 `registerLocale(lang, strings)`（`@anchor-ui/core/locale`，全量入口也有匯出）與完整的英文訊息表
+  `@anchor-ui/core/locales/en`。元件依 `<html lang>` 選用註冊的文字，切換 `lang` 時已顯示的元件隨之更新；元件屬性設定時仍然優先。
+  含 `{name}` 的文字是樣板（例如 `field.copy: 'Copy {label}'`），詳見 README「內建文字與多語系」。
+
+  ```ts
+  import { registerLocale } from '@anchor-ui/core/locale';
+  import { en } from '@anchor-ui/core/locales/en';
+
+  registerLocale('en', en);
+  ```
+
+  - 文字屬性（`close-label`、`search-label`、`confirm-text` 等）的預設值改為未設定（多數為 `undefined`，`<aui-favorite-btn>` 的 `label` 為空字串），
+    畫面上的文字改由訊息表提供，沒有註冊時與先前相同；屬性設為空字串時的結果也與先前相同。
+    以 JavaScript 讀取這些 property 會得到 `''` 而不是預設文字；需要目前顯示的文字時請讀渲染結果。
+  - `copy-label`、`clear-label` 等會接上欄位標題的屬性，值不含 `{label}` 時沿用舊的組合方式，既有設定的結果不變。
+
 ### `1.1.0`
 
 Phase 5 的正式版，程式碼與 `1.1.0-beta.2` 相同。相對於 `1.0.0` 只有新增功能與錯誤修正，沒有不相容的變更。
