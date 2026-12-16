@@ -170,8 +170,9 @@ const toolPage = () => html`
             heading="JWT Decoder"
             description="檢視 JSON Web Token 的 header、payload 與簽章。"
             href="#jwt"
-            hot
+            featured
           >
+            <aui-tag slot="badge" variant="warning">HOT</aui-tag>
             <aui-tag slot="tags" variant="info">jwt</aui-tag>
           </aui-card>
         </li>

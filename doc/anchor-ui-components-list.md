@@ -181,7 +181,7 @@ _來源為 `1.0.0-beta` 的整合測試回饋；排程與驗收條件見 [`ancho
 |  9   | **Toast Notification**   | `<aui-toast>`, `ToastService` |     Overlay     | 可設定位置（預設右下角）的堆疊全域通知，5 種語意狀態與 TS 單例調用 API。                           |
 |  10  | **Modal**                | `<aui-modal>`                 |     Overlay     | 通用彈窗外框容器（大/中/小尺寸），具備 Header/Body/Footer 插槽供自訂業務功能，似 Bootstrap Modal。 |
 |  11  | **Alert**                | `<aui-alert>`, `AlertService` |     Overlay     | 提示與確認彈窗（SweetAlert2 風格），專注於語意圖示、標題、訊息與確認/取消。                        |
-|  12  | **Card**                 | `<aui-card>`                  |    Molecule     | 卡片，自適應 Grid、Hover 微浮凸與 HOT 邊框。                                                       |
+|  12  | **Card**                 | `<aui-card>`                  |    Molecule     | 卡片，自適應 Grid、Hover 微浮凸、精選外框與徽章 slot。                                             |
 |  13  | **Accordion**            | `<aui-accordion>`             |    Molecule     | 基於 `<details>` 封裝的收折說明與 FAQ 區塊。                                                       |
 |  14  | **FileUpload Dropzone**  | `<aui-dropzone>`              |    Molecule     | 虛線框拖放上傳區，Dragover 琥珀金背景與邊框染色提示。                                              |
 |  15  | **Favorite Toggle**      | `<aui-favorite-btn>`          |    Molecule     | 星號收藏按鈕，微縮放彈跳動態與實心琥珀金高亮。                                                     |

@@ -92,6 +92,11 @@ function checkServerHtml(html, appMarker) {
   expect(/<aui-button[^>]*\svariant="primary"/.test(html), '<aui-button> 缺少 variant="primary"');
   expect(/<aui-field[^>]*\slabel="Name"/.test(html), '<aui-field> 缺少 label="Name"');
   expect(/<aui-card[^>]*\sheading="Card"/.test(html), '<aui-card> 缺少 heading="Card"');
+  // Card 的 heading slot 中的連結在 light DOM，伺服器輸出（與搜尋引擎）看得到
+  expect(
+    /<a(?=[^>]*\sslot="heading")(?=[^>]*\shref="\/docs")[^>]*>Docs<\/a>/.test(html),
+    '<aui-card> 的 heading slot 連結沒有出現在 HTML 中',
+  );
   // setTheme() 放在 afterNextRender，伺服器端不會執行
   expect(
     !/<html[^>]*data-theme/.test(html),
@@ -181,6 +186,15 @@ async function checkHydration(project, url) {
         () =>
           document.querySelector('aui-card')?.shadowRoot?.querySelector('[part="heading"]')
             ?.tagName === 'H2',
+        null,
+        { timeout: STEP_TIMEOUT_MS },
+      ),
+    );
+
+    await step('Card 的 heading slot 連結延伸到整張卡片', () =>
+      page.waitForFunction(
+        () =>
+          !!document.querySelector('#linked-card')?.shadowRoot?.querySelector('.card--stretched'),
         null,
         { timeout: STEP_TIMEOUT_MS },
       ),

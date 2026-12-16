@@ -82,6 +82,35 @@
   - 型別 `HeaderHeadingLevel` 改名為 `PageHeaderHeadingLevel`（舊名稱保留為別名）。
   - 載入 `@anchor-ui/core/header` 時會一併註冊 `<aui-page-header>`。
 
+- **`<aui-card>` 新增 `featured` 與 `badge` slot，`hot` / `hot-label` 棄用**：`featured` 只提供琥珀色外框，徽章改以 `badge` slot 放入任何內容。
+  `hot` 仍可使用（等同 `featured` 加上 HOT 徽標；`badge` slot 有內容時以 slot 為準），`2.0.0` 移除。改寫方式：
+
+  ```html
+  <!-- 舊寫法 -->
+  <aui-card heading="JWT Decoder" href="/jwt" hot></aui-card>
+
+  <!-- 新寫法 -->
+  <aui-card heading="JWT Decoder" href="/jwt" featured>
+    <aui-tag slot="badge" variant="warning">HOT</aui-tag>
+  </aui-card>
+  ```
+
+  - Card 不會註冊 `<aui-tag>`：只載入 `@anchor-ui/core/card` 時請另外載入 `@anchor-ui/core/tag`。徽章外觀改由 Tag 決定，與舊的 HOT 徽標略有不同。
+  - `hot-label="熱門"` 改為把文字放進徽章（`<aui-tag slot="badge">熱門</aui-tag>`）。
+
+- **`<aui-card>` 的連結可放在 light DOM**：在 `heading` slot 直接放入 `<a href>`，點擊範圍會延伸到整張卡片（stretched link），
+  伺服器輸出與搜尋引擎看得到這個連結，卡片內也可以放按鈕（加上 `position: relative; z-index: 1`）。既有的 `href` 屬性不變；兩種做法請擇一。
+  取捨：卡片上的文字無法以滑鼠選取；連結名稱只有連結文字（不含徽章）；頁面的全域連結樣式會套用在名稱上。
+  另外卡片外層改為 `position: relative`，放入卡片的絕對定位內容會以卡片為定位基準。
+
+  ```html
+  <aui-card description="…">
+    <a slot="heading" href="/articles/42">文章標題</a>
+  </aui-card>
+  ```
+
+- **`.card-grid` 的最小欄寬與間距可調整**：`--aui-card-grid-min-column-width`（預設 `270px`）與 `--aui-card-grid-gap`（預設 `var(--space-md)`）。
+
 ### `1.1.0`
 
 Phase 5 的正式版，程式碼與 `1.1.0-beta.2` 相同。相對於 `1.0.0` 只有新增功能與錯誤修正，沒有不相容的變更。

@@ -22,7 +22,7 @@ const BASELINES = {
   modal: 5276, // 範本與樣式改由 internal/modal-dialog 產生（單一入口 +228，全量入口因共用而 -527；原 5021）
   alert: 12574, // 含相依的 Modal、Button 與 Input（Modal 範本共用後 +309；Input 的 Enter 送出、Button 的表單動作與 fieldset 停用後 +1124；原 11141）
   toast: 6437, // 新增 placement（六種位置與對應的堆疊、動畫方向；原 5750）
-  card: 3384, // TASK-301
+  card: 4037, // TASK-602 featured、badge slot、stretched link（實測；TASK-301 時為 3384）
   accordion: 2665, // TASK-302
   dropzone: 4616, // TASK-303
   'favorite-btn': 12693, // 提示改用內建的 Tooltip，含相依的 Tooltip 與 @floating-ui/dom（原 2423）

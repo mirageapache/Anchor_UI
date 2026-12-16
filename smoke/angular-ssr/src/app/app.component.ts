@@ -28,6 +28,10 @@ import type { SegmentedOption } from '@anchor-ui/core/segmented';
       <!-- 靜態 attribute 會出現在伺服器輸出的 HTML；[variant] 這類 property 綁定只會在瀏覽器套用 -->
       <aui-button variant="primary" (click)="notify()">Notify</aui-button>
       <aui-card heading="Card" description="Server rendered" [headingLevel]="2"></aui-card>
+      <!-- 連結放在 light DOM：伺服器輸出的 HTML 看得到，升級後點擊範圍延伸到整張卡片 -->
+      <aui-card id="linked-card" description="Light DOM link">
+        <a slot="heading" href="/docs">Docs</a>
+      </aui-card>
     </main>
   `,
 })
