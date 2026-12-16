@@ -1,12 +1,13 @@
 /**
  * Anchor UI — Header Types
  */
+import type { PageHeaderHeadingLevel } from '../page-header/page-header.types.js';
 
 /**
  * 主標題的標題層級（對應 `<h1>` ~ `<h6>`）。
- * 公開型別不可引用 src/internal（其型別不隨套件發布），因此在此獨立定義。
+ * @deprecated 改用 `PageHeaderHeadingLevel`
  */
-export type HeaderHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
+export type HeaderHeadingLevel = PageHeaderHeadingLevel;
 
 /** `aui-favorite-change` 事件資料 */
 export interface HeaderFavoriteChangeDetail {

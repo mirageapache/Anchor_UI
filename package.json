@@ -107,6 +107,11 @@
       "import": "./dist/components/output/index.js",
       "default": "./dist/components/output/index.js"
     },
+    "./page-header": {
+      "types": "./dist/components/page-header/index.d.ts",
+      "import": "./dist/components/page-header/index.js",
+      "default": "./dist/components/page-header/index.js"
+    },
     "./popover": {
       "types": "./dist/components/popover/index.d.ts",
       "import": "./dist/components/popover/index.js",
@@ -186,6 +191,8 @@
     "./dist/components/navbar/navbar.js",
     "./dist/components/output/index.js",
     "./dist/components/output/output.js",
+    "./dist/components/page-header/index.js",
+    "./dist/components/page-header/page-header.js",
     "./dist/components/popover/index.js",
     "./dist/components/popover/popover.js",
     "./dist/components/segmented/index.js",

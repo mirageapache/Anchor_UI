@@ -48,6 +48,40 @@
 
 ## 三、各版本注意事項
 
+### 下一版（尚未發布）
+
+> 發布時改為實際版號。
+
+新增功能，沒有不相容的變更：
+
+- **新元件 `<aui-page-header>`（頁面標題區），`<aui-header>` 棄用**：Page Header 只負責標題與簡述的版面，其他內容都以 slot 放入，不依賴其他元件。
+  slot 有 `breadcrumb`、`tags`、`prefix`（標題左側，如返回鈕）、`heading`、`suffix`（緊接標題之後，如徽章）、`actions`、預設 slot（簡述）與 `footer`（如分頁）。
+  `<aui-header>` 改為 Page Header 的子類別，同樣具備這些 slot，現有寫法不需修改，但 `2.0.0` 將移除（連同 `@anchor-ui/core/header` 入口）。改寫方式：
+
+  ```html
+  <!-- 舊寫法 -->
+  <aui-header heading="JSON Formatter" hot favoritable @aui-favorite-change="…"></aui-header>
+
+  <!-- 新寫法：自行載入 tag 與 favorite-btn，收藏狀態綁在收藏鈕的 favorite 上，並監聽它的 aui-change -->
+  <aui-page-header heading="JSON Formatter">
+    <aui-tag slot="tags" variant="warning">HOT</aui-tag>
+    <aui-favorite-btn
+      slot="suffix"
+      size="lg"
+      label="我的最愛"
+      :favorite="isFavorite"
+      @aui-change="…"
+    ></aui-favorite-btn>
+  </aui-page-header>
+  ```
+
+  - `aui-favorite-change` 的 `detail.favorite` 與收藏鈕 `aui-change` 的 `detail.favorite` 相同。
+  - `<aui-header>` 會攔下收藏鈕的 `aui-change`、只對外發出 `aui-favorite-change`；改寫後 `aui-change` 會冒泡到 Page Header 之外，
+    外層若有監聽 `aui-change` 的程式（例如表單的變更追蹤），請以 `event.target` 區分來源。
+  - `<aui-header>` 的子元素若原本就帶有 `slot="prefix"`、`slot="suffix"` 或 `slot="footer"`，過去不會顯示，升級後會出現在對應位置。
+  - 型別 `HeaderHeadingLevel` 改名為 `PageHeaderHeadingLevel`（舊名稱保留為別名）。
+  - 載入 `@anchor-ui/core/header` 時會一併註冊 `<aui-page-header>`。
+
 ### `1.1.0`
 
 Phase 5 的正式版，程式碼與 `1.1.0-beta.2` 相同。相對於 `1.0.0` 只有新增功能與錯誤修正，沒有不相容的變更。

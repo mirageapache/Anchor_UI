@@ -18,6 +18,7 @@ export * from './dropzone/index.js';
 export * from './favorite-btn/index.js';
 export * from './footer/index.js';
 export * from './header/index.js';
+export * from './page-header/index.js';
 export * from './kbd/index.js';
 export * from './popover/index.js';
 export * from './menu/index.js';

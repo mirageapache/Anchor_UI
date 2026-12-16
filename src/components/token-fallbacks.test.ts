@@ -20,6 +20,7 @@ import { AuiModal } from './modal/modal.js';
 import { AuiNavbar } from './navbar/navbar.js';
 import { AuiOutput } from './output/output.js';
 import { AuiPopover } from './popover/popover.js';
+import { AuiPageHeader } from './page-header/page-header.js';
 import { AuiSegmented } from './segmented/segmented.js';
 import { AuiTag } from './tag/tag.js';
 import { AuiToast } from './toast/toast.js';
@@ -133,6 +134,7 @@ describe('Design token fallbacks', () => {
     'aui-dropzone': AuiDropzone,
     'aui-favorite-btn': AuiFavoriteBtn,
     'aui-header': AuiHeader,
+    'aui-page-header': AuiPageHeader,
     'aui-kbd': AuiKbd,
     'aui-breadcrumb': AuiBreadcrumb,
     'aui-popover': AuiPopover,
