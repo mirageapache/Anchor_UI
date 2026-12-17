@@ -11,8 +11,9 @@ export const segmentedStyles = css`
   }
 
   /* ─── 膠囊軌道 ─── */
+  /* 區塊層級的 flex（host 為 inline-block，寬度仍依選項收縮）：不形成行框，高度不受外層字級與行高影響 */
   .segmented {
-    display: inline-flex;
+    display: flex;
     gap: 2px;
     box-sizing: border-box;
     max-width: 100%;

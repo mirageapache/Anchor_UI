@@ -30,7 +30,7 @@ const spacingItems = [
 const radiusItems = [
   { token: '--radius-sm', val: '6px', use: '標籤 Tag、圖示小按鈕、Tooltip' },
   { token: '--radius-md', val: '8px', use: '標準按鈕 (.btn)、輸入框 (.input)、Toast' },
-  { token: '--radius-lg', val: '12px', use: '工具卡片 (.card)、分段控制器外框' },
+  { token: '--radius-lg', val: '12px', use: '卡片 (.card)、分段控制器外框' },
   { token: '--radius-xl', val: '16px', use: '彈窗對話框 (.alert)、指令面板' },
   { token: '--radius-pill', val: '9999px', use: '圓形圖標、頭像、全角按鈕' },
 ];

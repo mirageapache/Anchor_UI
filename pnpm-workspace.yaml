@@ -19,7 +19,13 @@ allowBuilds:
   # @custom-elements-manifest/analyzer 經 find-dependencies 使用；原生程式由平台專屬的可選依賴提供，不需執行其 postinstall
   'rs-module-lexer': false
 
-# 整個 workspace 鎖定 TypeScript 5.8：examples/angular 使用的 @angular/compiler-cli 19.2
-# 其 peerDependencies 要求 typescript ">=5.5 <5.9"。升級 Angular 後可一併解除此限制。
+# 整個 workspace 鎖定 TypeScript 5.9：examples/angular 使用的 @angular/compiler-cli 21.2
+# 其 peerDependencies 要求 typescript ">=5.9 <6.1"；升級 Angular 主要版本時一併確認此範圍。
 overrides:
-  typescript: '~5.8.2'
+  typescript: '~5.9.2'
+
+# @angular/build 21 宣告了可選的 peer vitest ^4（給 Angular CLI 的 unit-test builder 用）。
+# examples/angular 以 AnalogJS 的 Vite 設定執行 vitest 5，不使用該 builder。
+peerDependencyRules:
+  allowedVersions:
+    '@angular/build>vitest': '5'

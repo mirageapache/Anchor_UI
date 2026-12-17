@@ -75,8 +75,14 @@ try {
 
 // 命令式 API 在伺服器端的行為：SSR 時同一段程式（如 Angular 的 ngOnInit）會在伺服器與瀏覽器各執行一次。
 // setTheme / ToastService 在伺服器端不做任何事（由瀏覽器端那一次實際執行）；
-// AlertService 需要使用者回應，伺服器端以明確的錯誤 reject（不拋出 ReferenceError、不保持 pending）
+// AlertService 需要使用者回應，伺服器端以明確的錯誤 reject（不拋出 ReferenceError、不保持 pending）；
+// registerLocale 常寫在應用程式的進入點，伺服器端也會執行（沒有 <html lang> 可讀，不得拋錯）
 const SERVER_API_CHECKS = {
+  async registerLocale({ registerLocale }) {
+    const { en } = await import('@anchor-ui/core/locales/en');
+    registerLocale('en', en);
+    registerLocale('en-GB', { dialog: { close: 'Close' } });
+  },
   'setTheme / getTheme / toggleTheme'({ setTheme, getTheme, toggleTheme }) {
     setTheme('dark');
     toggleTheme();

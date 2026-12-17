@@ -161,7 +161,14 @@ const cases: Case[] = [
   {
     tag: 'aui-header',
     template: html`<aui-header heading="Header" description="Body"></aui-header>`,
-    inner: (host) => host.shadowRoot!.querySelector<HTMLElement>('.header__title')!,
+    inner: (host) => host.shadowRoot!.querySelector<HTMLElement>('.page-header__title')!,
+    property: 'color',
+    token: '--color-text-primary',
+  },
+  {
+    tag: 'aui-page-header',
+    template: html`<aui-page-header heading="Page header" description="Body"></aui-page-header>`,
+    inner: (host) => host.shadowRoot!.querySelector<HTMLElement>('.page-header__title')!,
     property: 'color',
     token: '--color-text-primary',
   },
@@ -239,7 +246,7 @@ describe('Phase 1 acceptance: Shadow DOM encapsulation & theming', () => {
         const hostile = document.createElement('style');
         hostile.textContent = `
           button, span, div, input, .btn, .btn--primary, .tag, .tag--brand, .tooltip__popup,
-          .icon-btn, .icon-btn--ghost, .control, .field__label, .output, .output--error, .segmented, .option, .modal__panel, .alert__title, .toast, .card, .accordion, .dropzone, .fav-btn, .header__title, .kbd {
+          .icon-btn, .icon-btn--ghost, .control, .field__label, .output, .output--error, .segmented, .option, .modal__panel, .alert__title, .toast, .card, .accordion, .dropzone, .fav-btn, .page-header__title, .kbd {
             color: rgb(255, 0, 0) !important;
             background-color: rgb(255, 0, 0) !important;
           }

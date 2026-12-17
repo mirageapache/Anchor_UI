@@ -17,7 +17,10 @@ export const tagStyles = css`
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
-    font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, 'SF Mono', 'Menlo', monospace);
+    font-family: var(
+      --aui-tag-font-family,
+      var(--font-mono, 'JetBrains Mono', ui-monospace, 'SF Mono', 'Menlo', monospace)
+    );
     font-weight: var(--weight-medium, 500);
     line-height: var(--leading-none, 1);
     letter-spacing: 0.02em;

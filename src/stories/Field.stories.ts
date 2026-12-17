@@ -105,7 +105,7 @@ export const CustomActions: Story = {
       <div style="max-width: 480px;">
         <aui-field label="UUID" copyable>
           <aui-button slot="actions" size="sm" variant="ghost" @click=${generate}>產生</aui-button>
-          <aui-output placeholder="按下「產生」建立 UUID"></aui-output>
+          <aui-output status="none" placeholder="按下「產生」建立 UUID"></aui-output>
         </aui-field>
       </div>
     `;

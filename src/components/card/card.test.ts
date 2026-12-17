@@ -1,5 +1,5 @@
 import { expect, fixture, html } from '@open-wc/testing';
-import { emulateMedia, resetMouse, sendMouse } from '@web/test-runner-commands';
+import { emulateMedia, resetMouse, sendKeys, sendMouse } from '@web/test-runner-commands';
 import './index.js';
 import type { AuiCard } from './card.js';
 
@@ -21,6 +21,7 @@ describe('AuiCard (<aui-card>)', () => {
         html`<aui-card heading="JSON Formatter" description="Format JSON"></aui-card>`,
       );
       expect(el.hot).to.be.false;
+      expect(el.featured).to.be.false;
       expect(el.headingLevel).to.equal(3);
       expect(el.lines).to.equal(2);
 
@@ -30,6 +31,7 @@ describe('AuiCard (<aui-card>)', () => {
       expect(part(el, 'heading').textContent?.trim()).to.equal('JSON Formatter');
       expect(part(el, 'description').textContent?.trim()).to.equal('Format JSON');
       expect(part(el, 'hot-badge')).to.be.null;
+      expect(part(el, 'badge').hidden).to.be.true;
     });
 
     it('renders the whole card as a link when href is set', async () => {
@@ -121,20 +123,70 @@ describe('AuiCard (<aui-card>)', () => {
     });
   });
 
-  describe('HOT variant', () => {
-    it('shows a text badge and a distinct border colour', async () => {
+  describe('featured and badge', () => {
+    it('gives featured cards a distinct border colour without a badge', async () => {
       const el = await fixture<AuiCard>(html`
         <div>
           <aui-card heading="Plain"></aui-card>
+          <aui-card heading="Featured" featured></aui-card>
+        </div>
+      `).then((wrapper) => wrapper.querySelectorAll('aui-card'));
+      const [plain, featured] = [...el] as AuiCard[];
+
+      expect(featured.hasAttribute('featured')).to.be.true;
+      expect(part(featured, 'badge').hidden).to.be.true;
+      expect(getComputedStyle(base(featured)).borderTopColor).to.not.equal(
+        getComputedStyle(base(plain)).borderTopColor,
+      );
+    });
+
+    it('updates the border when featured changes after the first render', async () => {
+      const el = await fixture<AuiCard>(html`<aui-card heading="Item"></aui-card>`);
+      const plain = getComputedStyle(base(el)).borderTopColor;
+      el.featured = true;
+      await el.updateComplete;
+      expect(el.hasAttribute('featured')).to.be.true;
+      expect(getComputedStyle(base(el)).borderTopColor).to.not.equal(plain);
+    });
+
+    it('shows slotted badge content next to the heading', async () => {
+      const el = await fixture<AuiCard>(html`
+        <aui-card heading="Item"><span slot="badge">New</span></aui-card>
+      `);
+      const badge = part(el, 'badge');
+      expect(badge.hidden).to.be.false;
+      expect(badge.parentElement === part(el, 'header'), 'badge sits in the header').to.be.true;
+      const slot = badge.querySelector<HTMLSlotElement>('slot[name="badge"]')!;
+      expect(slot.assignedElements().map((n) => n.textContent)).to.deep.equal(['New']);
+      // 徽章不會強制精選外框
+      expect(base(el).classList.contains('card--featured')).to.be.false;
+    });
+
+    it('hides the badge container again when the slotted badge is removed', async () => {
+      const el = await fixture<AuiCard>(html`
+        <aui-card heading="Item"><span slot="badge">New</span></aui-card>
+      `);
+      el.querySelector('[slot="badge"]')!.remove();
+      await settle(el);
+      expect(part(el, 'badge').hidden).to.be.true;
+    });
+  });
+
+  describe('HOT variant (deprecated)', () => {
+    it('equals featured plus a text badge', async () => {
+      const el = await fixture<AuiCard>(html`
+        <div>
+          <aui-card heading="Featured" featured></aui-card>
           <aui-card heading="Hot" hot></aui-card>
         </div>
       `).then((wrapper) => wrapper.querySelectorAll('aui-card'));
-      const [plain, hot] = [...el] as AuiCard[];
+      const [featured, hot] = [...el] as AuiCard[];
 
       expect(hot.hasAttribute('hot')).to.be.true;
+      expect(part(hot, 'badge').hidden).to.be.false;
       expect(part(hot, 'hot-badge').textContent?.trim()).to.equal('HOT');
-      expect(getComputedStyle(base(hot)).borderTopColor).to.not.equal(
-        getComputedStyle(base(plain)).borderTopColor,
+      expect(getComputedStyle(base(hot)).borderTopColor).to.equal(
+        getComputedStyle(base(featured)).borderTopColor,
       );
     });
 
@@ -143,6 +195,154 @@ describe('AuiCard (<aui-card>)', () => {
         html`<aui-card heading="Hot" hot hot-label="熱門"></aui-card>`,
       );
       expect(part(el, 'hot-badge').textContent?.trim()).to.equal('熱門');
+    });
+
+    it('lets slotted badge content replace the HOT badge', async () => {
+      const el = await fixture<AuiCard>(html`
+        <aui-card heading="Hot" hot><span slot="badge">Top</span></aui-card>
+      `);
+      const slot = part(el, 'badge').querySelector<HTMLSlotElement>('slot')!;
+      expect(slot.assignedElements().map((n) => n.textContent)).to.deep.equal(['Top']);
+      // HOT 徽標是 slot 的預設內容：有放入徽章時不渲染
+      expect(part(el, 'hot-badge').checkVisibility()).to.be.false;
+    });
+  });
+
+  describe('stretched link (link in the heading slot)', () => {
+    it('makes the whole card clickable through the slotted link', async () => {
+      const el = await fixture<AuiCard>(html`
+        <aui-card description="A long enough description to give the card some height">
+          <a slot="heading" href="#stretched">Item</a>
+        </aui-card>
+      `);
+      const link = el.querySelector('a')!;
+      expect(base(el).tagName).to.equal('DIV');
+      expect(base(el).classList.contains('card--stretched')).to.be.true;
+
+      // 卡片右下角（遠離連結文字）也會命中連結
+      const rect = base(el).getBoundingClientRect();
+      const hit = document.elementFromPoint(rect.right - 4, rect.bottom - 4);
+      expect(hit === link, 'corner hits the slotted link').to.be.true;
+      // 連結仍在 heading 內，保留標題語意
+      expect(link.assignedSlot?.closest('[part="heading"]')).to.not.be.null;
+    });
+
+    it('lets positioned interactive content sit above the stretched area', async () => {
+      const el = await fixture<AuiCard>(html`
+        <aui-card>
+          <a slot="heading" href="#stretched">Item</a>
+          <button slot="tags" style="position: relative; z-index: 1">Action</button>
+        </aui-card>
+      `);
+      const button = el.querySelector('button')!;
+      const rect = button.getBoundingClientRect();
+      const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+      expect(hit === button, 'button stays clickable').to.be.true;
+    });
+
+    it('applies the link hover style when the pointer is anywhere on the card', async () => {
+      const el = await fixture<AuiCard>(html`
+        <aui-card description="Description"><a slot="heading" href="#s">Item</a></aui-card>
+      `);
+      base(el).style.transition = 'none';
+      const rect = base(el).getBoundingClientRect();
+      await sendMouse({
+        type: 'move',
+        position: [Math.round(rect.right - 6), Math.round(rect.bottom - 6)],
+      });
+      try {
+        expect(base(el).matches(':hover'), 'card is hovered').to.be.true;
+        expect(getComputedStyle(base(el)).transform).to.not.equal('none');
+        expect(getComputedStyle(el.querySelector('a')!).textDecorationLine).to.equal('none');
+      } finally {
+        await resetMouse();
+      }
+    });
+
+    it('draws the focus ring around the whole card for keyboard focus', async () => {
+      const el = await fixture<AuiCard>(html`
+        <aui-card><a slot="heading" href="#s">Item</a></aui-card>
+      `);
+      const link = el.querySelector('a')!;
+      // 以鍵盤 Tab 進入，讓 :focus-visible 成立
+      const before = document.createElement('button');
+      el.before(before);
+      before.focus();
+      await sendKeys({ press: 'Tab' });
+      expect(document.activeElement === link, 'link focused').to.be.true;
+      const ring = getComputedStyle(link, '::after');
+      expect(ring.outlineStyle).to.equal('solid');
+      expect(ring.position).to.equal('absolute');
+      before.remove();
+    });
+
+    it('keeps page-wide focus styles off the link text (the ring is on the whole card)', async () => {
+      const style = document.createElement('style');
+      style.textContent = ':focus-visible { outline: 3px solid red; box-shadow: 0 0 0 4px red; }';
+      document.head.append(style);
+      try {
+        const el = await fixture<AuiCard>(html`
+          <aui-card><a slot="heading" href="#s">Item</a></aui-card>
+        `);
+        const link = el.querySelector('a')!;
+        const before = document.createElement('button');
+        el.before(before);
+        before.focus();
+        await sendKeys({ press: 'Tab' });
+        expect(document.activeElement === link, 'link focused').to.be.true;
+        expect(getComputedStyle(link).outlineStyle).to.equal('none');
+        expect(getComputedStyle(link).boxShadow).to.equal('none');
+        before.remove();
+      } finally {
+        style.remove();
+      }
+    });
+
+    it('keeps interactive content in the icon slot clickable with z-index', async () => {
+      const el = await fixture<AuiCard>(html`
+        <aui-card>
+          <button slot="icon" style="position: relative; z-index: 1">★</button>
+          <a slot="heading" href="#stretched">Item</a>
+        </aui-card>
+      `);
+      const button = el.querySelector('button')!;
+      const rect = button.getBoundingClientRect();
+      const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+      expect(hit === button, 'icon button stays clickable').to.be.true;
+    });
+
+    it('forwards host.focus() to the slotted link', async () => {
+      const el = await fixture<AuiCard>(html`
+        <aui-card><a slot="heading" href="#s">Item</a></aui-card>
+      `);
+      el.focus();
+      expect(document.activeElement === el.querySelector('a'), 'slotted link focused').to.be.true;
+    });
+
+    it('does not stretch when href already makes the card a link', async () => {
+      const el = await fixture<AuiCard>(html`
+        <aui-card href="/card"><a slot="heading" href="#s">Item</a></aui-card>
+      `);
+      expect(base(el).tagName).to.equal('A');
+      expect(base(el).classList.contains('card--stretched')).to.be.false;
+      expect(getComputedStyle(el.querySelector('a')!, '::after').content).to.equal('none');
+    });
+
+    it('follows links added or removed after the first render', async () => {
+      const el = await fixture<AuiCard>(html`<aui-card heading="Item"></aui-card>`);
+      expect(base(el).classList.contains('card--stretched')).to.be.false;
+
+      const link = document.createElement('a');
+      link.slot = 'heading';
+      link.href = '#late';
+      link.textContent = 'Item';
+      el.append(link);
+      await settle(el);
+      expect(base(el).classList.contains('card--stretched')).to.be.true;
+
+      link.removeAttribute('href');
+      await settle(el);
+      expect(base(el).classList.contains('card--stretched')).to.be.false;
     });
   });
 
@@ -403,11 +603,11 @@ describe('AuiCard (<aui-card>)', () => {
       expect(getComputedStyle(base(el)).transform).to.equal('none');
     });
 
-    it('keeps an amber border on hovered HOT cards instead of the brand colour', async () => {
+    it('keeps an amber border on hovered featured cards instead of the brand colour', async () => {
       const wrapper = await fixture<HTMLDivElement>(html`
         <div style="display: grid; gap: 40px">
           <aui-card heading="Plain" href="/a"></aui-card>
-          <aui-card heading="Hot" href="/b" hot></aui-card>
+          <aui-card heading="Featured" href="/b" featured></aui-card>
         </div>
       `);
       const [plain, hot] = [...wrapper.querySelectorAll('aui-card')] as AuiCard[];
@@ -416,7 +616,7 @@ describe('AuiCard (<aui-card>)', () => {
       await hover(plain);
       const brandBorder = getComputedStyle(base(plain)).borderTopColor;
       await hover(hot);
-      expect(base(hot).matches(':hover'), 'pointer is over the HOT card').to.be.true;
+      expect(base(hot).matches(':hover'), 'pointer is over the featured card').to.be.true;
       const hotBorder = getComputedStyle(base(hot)).borderTopColor;
       expect(hotBorder).to.not.equal(brandBorder);
       expect(hotBorder).to.equal('rgb(245, 158, 11)');
@@ -507,6 +707,15 @@ describe('AuiCard (<aui-card>)', () => {
       );
       expect(a.top).to.equal(b.top);
       expect(a.height).to.be.closeTo(b.height, 0.5);
+    });
+
+    it('takes the minimum column width and gap from CSS custom properties', async () => {
+      const el = await grid(900);
+      el.style.setProperty('--aui-card-grid-min-column-width', '200px');
+      el.style.setProperty('--aui-card-grid-gap', '20px');
+      // 200n + 20(n - 1) ≤ 900 → 4 欄
+      expect(columnCount(el)).to.equal(4);
+      expect(getComputedStyle(el).columnGap).to.equal('20px');
     });
 
     it('reflows when the container is resized', async () => {

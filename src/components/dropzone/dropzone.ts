@@ -1,4 +1,11 @@
 import { LitElement, html, nothing, type PropertyValues } from 'lit';
+import {
+  formatMessage,
+  localeStrings,
+  legacyTemplate,
+  LocaleController,
+} from '../../internal/locale.js';
+import { dropzoneStrings } from '../../locales/zh-tw.js';
 import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
@@ -122,25 +129,31 @@ export class AuiDropzone extends LitElement {
   @property({ type: Boolean, reflect: true })
   disabled = false;
 
-  /** 主要提示文字 */
+  /** 主要提示文字；未設定時使用訊息表（預設「拖放檔案到此處，或點擊選擇檔案」） */
   @property({ type: String })
-  heading = '拖放檔案到此處，或點擊選擇檔案';
+  heading?: string;
 
   /** 輔助提示文字；未設定且有 `accept` 時自動顯示格式提示 */
   @property({ type: String })
   hint = '';
 
-  /** 自動產生的格式提示前綴 */
+  /**
+   * 自動產生的格式提示；可含 `{formats}`（`accept` 的格式清單），不含時接在清單之前。
+   * 未設定時使用訊息表（預設「支援格式：{formats}」）
+   */
   @property({ type: String, attribute: 'accept-label' })
-  acceptLabel = '支援格式：';
+  acceptLabel?: string;
 
-  /** 檔案格式不符（或為資料夾）時的錯誤訊息前綴（後接檔名） */
+  /**
+   * 檔案格式不符（或為資料夾）時的錯誤訊息；可含 `{name}`（檔名清單），不含時接在檔名之前。
+   * 未設定時使用訊息表（預設「不支援的檔案格式：{name}」）
+   */
   @property({ type: String, attribute: 'invalid-type-message' })
-  invalidTypeMessage = '不支援的檔案格式：';
+  invalidTypeMessage?: string;
 
-  /** 未設定 `multiple` 卻提供多個檔案時的錯誤訊息 */
+  /** 未設定 `multiple` 卻提供多個檔案時的錯誤訊息；未設定時使用訊息表 */
   @property({ type: String, attribute: 'too-many-message' })
-  tooManyMessage = '一次只能選擇一個檔案，已使用第一個檔案';
+  tooManyMessage?: string;
 
   /** 拖曳的檔案是否正懸浮於上方 */
   @state() private dragging = false;
@@ -159,6 +172,8 @@ export class AuiDropzone extends LitElement {
 
   constructor() {
     super();
+    // 依 <html lang> 與 registerLocale() 更新內建文字
+    new LocaleController(this);
     // light DOM 變動時重新渲染，讓「是否有自訂提示文字」的判斷保持最新
     new LightContentController(this);
   }
@@ -297,25 +312,38 @@ export class AuiDropzone extends LitElement {
   }
 
   private describeRejections(rejections: DropzoneRejection[]): string {
+    const strings = localeStrings('dropzone', dropzoneStrings);
     const messages: string[] = [];
     const unsupported = rejections.filter(({ reason }) => reason !== 'count');
     if (unsupported.length > 0) {
       // 只列出前幾個檔名：一次放入大量不符的檔案時，訊息（也是按鈕的描述與 alert 的播報內容）不會變成一整面文字
       const names = unsupported.slice(0, MAX_LISTED_NAMES).map(({ file }) => file.name);
       const rest = unsupported.length - names.length;
-      messages.push(
-        this.invalidTypeMessage + names.join('、') + (rest > 0 ? ` …（+${rest}）` : ''),
+      const list =
+        names.join(strings.listSeparator) +
+        (rest > 0 ? formatMessage(strings.more, { count: rest }) : '');
+      const template = legacyTemplate(
+        this.invalidTypeMessage ?? strings.invalidType,
+        'name',
+        'prefix',
       );
+      messages.push(formatMessage(template, { name: list }));
     }
     if (rejections.some(({ reason }) => reason === 'count')) {
-      messages.push(this.tooManyMessage);
+      messages.push(this.tooManyMessage ?? strings.tooMany);
     }
     return messages.join(' ');
   }
 
   override render() {
     const tokens = parseAccept(this.accept);
-    const hint = this.hint || (tokens.length > 0 ? this.acceptLabel + tokens.join('、') : '');
+    const strings = localeStrings('dropzone', dropzoneStrings);
+    const acceptTemplate = legacyTemplate(this.acceptLabel ?? strings.accept, 'formats', 'prefix');
+    const hint =
+      this.hint ||
+      (tokens.length > 0
+        ? formatMessage(acceptTemplate, { formats: tokens.join(strings.listSeparator) })
+        : '');
     const hasHint = !!hint || hasLightContent(this, 'hint');
 
     // 拖放事件掛在外層容器而不是 <button>：停用的表單控制項在部分瀏覽器不會收到事件，
@@ -357,7 +385,7 @@ export class AuiDropzone extends LitElement {
           </span>
           <span class="dropzone__heading" part="heading" id="heading">
             <!-- 不使用 slot 的 fallback：host 內的換行空白也會被指派到預設 slot，使 fallback 不顯示 -->
-            <slot></slot>${hasLightContent(this) ? nothing : this.heading}
+            <slot></slot>${hasLightContent(this) ? nothing : (this.heading ?? strings.heading)}
           </span>
           <span class="dropzone__hint" part="hint" id="hint" ?hidden=${!hasHint}>
             <slot name="hint">${hint}</slot>

@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { provideZoneChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AppComponent } from '../src/app/app.component';
 
@@ -47,7 +48,7 @@ async function clickOption(el: AuiSegmented, index: number): Promise<void> {
   el.shadowRoot!.querySelectorAll<HTMLButtonElement>('.option')[index].click();
 }
 
-describe('Angular 19 + Anchor UI Integration Test Suite (TASK-108)', () => {
+describe('Angular 21 + Anchor UI Integration Test Suite (TASK-108)', () => {
   let fixture: ComponentFixture<AppComponent>;
   let component: AppComponent;
   let compiled: HTMLElement;
@@ -55,6 +56,8 @@ describe('Angular 19 + Anchor UI Integration Test Suite (TASK-108)', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AppComponent],
+      // 與 main.ts 相同：以 zone.js 變更偵測執行（Angular 21 的 TestBed 預設為 zoneless）
+      providers: [provideZoneChangeDetection({ eventCoalescing: true })],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AppComponent);
@@ -128,7 +131,7 @@ describe('Angular 19 + Anchor UI Integration Test Suite (TASK-108)', () => {
     it('submits surrounding form with native Angular submit event', () => {
       const form = compiled.querySelector<HTMLFormElement>('form')!;
 
-      component.inputValue = 'Custom Angular 19 Payload';
+      component.inputValue = 'Custom Angular 21 Payload';
       fixture.detectChanges();
 
       form.dispatchEvent(new Event('submit'));
@@ -136,8 +139,8 @@ describe('Angular 19 + Anchor UI Integration Test Suite (TASK-108)', () => {
 
       const resultText = compiled.querySelector<HTMLParagraphElement>('#form-result-text');
       expect(resultText).not.toBeNull();
-      expect(resultText?.textContent).toContain('Custom Angular 19 Payload');
-      expect(component.lastSubmittedValue).toBe('Custom Angular 19 Payload');
+      expect(resultText?.textContent).toContain('Custom Angular 21 Payload');
+      expect(component.lastSubmittedValue).toBe('Custom Angular 21 Payload');
     });
 
     it('submits the Angular form when <aui-button type="submit"> is clicked', async () => {

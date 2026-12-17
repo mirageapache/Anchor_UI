@@ -112,7 +112,7 @@ export const RegistrationForm: Story = {
           <aui-input name="notes" multiline rows="2"></aui-input>
         </aui-field>
         <aui-field label="預覽" copyable>
-          <aui-output id="preview" placeholder="填寫後顯示摘要"></aui-output>
+          <aui-output id="preview" status="none" placeholder="填寫後顯示摘要"></aui-output>
         </aui-field>
         <div style="display: flex; gap: 8px; justify-content: flex-end;">
           <aui-button id="reset" type="reset" variant="ghost">重設</aui-button>

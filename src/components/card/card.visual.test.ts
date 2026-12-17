@@ -1,4 +1,5 @@
 import { html } from '@open-wc/testing';
+import { sendKeys } from '@web/test-runner-commands';
 import { describeVisual } from '../../test-utils/visual.js';
 import '../tag/index.js';
 import './index.js';
@@ -81,5 +82,27 @@ describeVisual('AuiCard visual regression', [
         </aui-card>
       </div>
     `,
+  },
+  {
+    // 精選外框、badge slot 與 heading slot 中的連結（stretched link，第二張為鍵盤焦點）
+    name: 'card-featured-badge',
+    render: () => html`
+      <div class="visual-frame" style=${grid(620)}>
+        <aui-card description="Noise cancelling with 30-hour battery life" featured>
+          <a slot="heading" href="#product">Headphones Pro</a>
+          <aui-tag slot="badge" variant="warning">-30%</aui-tag>
+          <aui-tag slot="tags" variant="brand">audio</aui-tag>
+        </aui-card>
+        <aui-card description="Articles about web components">
+          <a slot="heading" href="#blog">Engineering blog</a>
+          <aui-tag slot="badge" variant="success">New</aui-tag>
+        </aui-card>
+      </div>
+    `,
+    setup: async (frame) => {
+      // 以鍵盤 Tab 移到第二張卡片的連結，讓 :focus-visible 成立
+      frame.querySelector('a')!.focus();
+      await sendKeys({ press: 'Tab' });
+    },
   },
 ]);

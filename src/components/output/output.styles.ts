@@ -1,5 +1,9 @@
 import { css } from 'lit';
 
+// 中性狀態（.output--none）：灰色邊條、一般文字色。沒有內容時的提示文字用 --color-text-secondary：
+// 深色主題的 --color-output-placeholder 是翠綠色，不適合灰底；--color-text-muted 在 --color-surface 上只有 4.34:1。
+// （說明寫在 css 樣板外，避免中文註解隨元件出貨）
+
 export const outputStyles = css`
   :host {
     display: block;
@@ -37,6 +41,12 @@ export const outputStyles = css`
     border-left-color: var(--color-danger, #ef4444);
   }
 
+  .output--none {
+    background: var(--color-surface, #f1f5f9);
+    border-color: var(--color-neutral-border, color-mix(in srgb, #64748b 22%, transparent));
+    border-left-color: var(--color-neutral, #64748b);
+  }
+
   /* 圖示與文字：圖示對齊第一行文字，多行時不會垂直置中到整段中間 */
   .output__body {
     display: flex;
@@ -59,8 +69,16 @@ export const outputStyles = css`
     color: var(--color-danger-text, #b91c1c);
   }
 
+  .output--none .output__body {
+    color: var(--color-text-primary, #0f172a);
+  }
+
   .output--empty .output__body {
     color: var(--color-output-placeholder, #64748b);
+  }
+
+  .output--none.output--empty .output__body {
+    color: var(--color-text-secondary, #475569);
   }
 
   /* 狀態圖示：讓成功／錯誤不只依賴顏色傳達（WCAG 1.4.1） */

@@ -60,3 +60,5 @@ import '@anchor-ui/core';
 - **預設為 true 的選項**：在 HTML 中以 `close-on-escape="false"` 的形式關閉。
 - **主題**：`setTheme('dark')` / `toggleTheme()`（由全量入口 `@anchor-ui/core` 匯出），或直接設定
   `document.documentElement.dataset.theme = 'dark'`。
+- **內建文字與多語系**：內建文字預設為繁體中文。`registerLocale('en', en)`（`@anchor-ui/core/locale` 與
+  `@anchor-ui/core/locales/en`）註冊後，元件依 `<html lang>` 選用；元件的文字屬性設定時優先。

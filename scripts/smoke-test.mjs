@@ -93,6 +93,8 @@ function exportTargets(value) {
 function writeTypeCoverage(project) {
   const entries = [
     '@anchor-ui/core',
+    '@anchor-ui/core/locale',
+    '@anchor-ui/core/locales/en',
     ...listComponents(root).map((name) => `@anchor-ui/core/${name}`),
   ];
   const lines = [

@@ -64,7 +64,7 @@ export const Default: Story = {
   },
 };
 
-/** 放進工具頁標頭的 breadcrumb slot */
+/** 放進頁面標題區的 breadcrumb slot */
 export const InHeader: Story = {
   render: () => html`
     <div style="max-width: 640px;">

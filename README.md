@@ -32,13 +32,15 @@ Anchor UI 是一套以 **Web Component（[Lit](https://lit.dev/)）** 實作的�
 
 每個元件都可從個別入口按需載入（`import '@anchor-ui/core/<入口>'`），用法與 API 表（屬性、事件、slot、CSS part）見[線上文件](https://mirageapache.github.io/Anchor_UI/)各元件的 Docs 頁。
 
-| 分類 | 元件                                                         | 標籤                                                                                           | 入口                                                                   |
-| ---- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| 基礎 | 按鈕、圖示按鈕、標籤、鍵帽                                   | `aui-button`、`aui-icon-button`、`aui-tag`、`aui-kbd`                                          | `button`、`icon-button`、`tag`、`kbd`                                  |
-| 表單 | 輸入框、欄位、分段控制器、輸出框                             | `aui-input`、`aui-field`、`aui-segmented`、`aui-output`                                        | `input`、`field`、`segmented`、`output`                                |
-| 浮層 | 提示氣泡、彈出面板、下拉選單、通知、彈窗、確認對話框         | `aui-tooltip`、`aui-popover`、`aui-menu`、`aui-toast`、`aui-modal`、`aui-alert`                | `tooltip`、`popover`、`menu`、`toast`、`modal`、`alert`                |
-| 複合 | 卡片、摺疊面板、檔案拖放區、收藏鈕、工具頁標頭、程式碼檢視區 | `aui-card`、`aui-accordion`、`aui-dropzone`、`aui-favorite-btn`、`aui-header`、`aui-code-view` | `card`、`accordion`、`dropzone`、`favorite-btn`、`header`、`code-view` |
-| 導覽 | 側邊抽屜、頂部導覽列、頁尾、麵包屑導覽                       | `aui-drawer`、`aui-navbar`、`aui-footer`、`aui-breadcrumb`                                     | `drawer`、`navbar`、`footer`、`breadcrumb`                             |
+| 分類 | 元件                                                         | 標籤                                                                                                | 入口                                                                        |
+| ---- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| 基礎 | 按鈕、圖示按鈕、標籤、鍵帽                                   | `aui-button`、`aui-icon-button`、`aui-tag`、`aui-kbd`                                               | `button`、`icon-button`、`tag`、`kbd`                                       |
+| 表單 | 輸入框、欄位、分段控制器、輸出框                             | `aui-input`、`aui-field`、`aui-segmented`、`aui-output`                                             | `input`、`field`、`segmented`、`output`                                     |
+| 浮層 | 提示氣泡、彈出面板、下拉選單、通知、彈窗、確認對話框         | `aui-tooltip`、`aui-popover`、`aui-menu`、`aui-toast`、`aui-modal`、`aui-alert`                     | `tooltip`、`popover`、`menu`、`toast`、`modal`、`alert`                     |
+| 複合 | 卡片、摺疊面板、檔案拖放區、收藏鈕、頁面標題區、程式碼檢視區 | `aui-card`、`aui-accordion`、`aui-dropzone`、`aui-favorite-btn`、`aui-page-header`、`aui-code-view` | `card`、`accordion`、`dropzone`、`favorite-btn`、`page-header`、`code-view` |
+| 導覽 | 側邊抽屜、頂部導覽列、頁尾、麵包屑導覽                       | `aui-drawer`、`aui-navbar`、`aui-footer`、`aui-breadcrumb`                                          | `drawer`、`navbar`、`footer`、`breadcrumb`                                  |
+
+`aui-header`（`header`）自 `1.2.0` 起棄用，請改用 `aui-page-header`，`2.0.0` 將移除。
 
 Toast 與 Alert 另有以程式呼叫的服務：`ToastService`（`@anchor-ui/core/toast`）、`AlertService`（`@anchor-ui/core/alert`）。
 
@@ -244,7 +246,7 @@ import '@anchor-ui/core/dropzone';
 - **JSX 型別**：在宣告檔（如 `src/env.d.ts`）開頭加入 `/// <reference types="@anchor-ui/core/react" />`，`tsc` 會檢查屬性值與事件處理器的 `detail` 型別（需要 `@types/react` 19，`moduleResolution` 為 `bundler`、`node16` 或 `nodenext`）。注意 TypeScript 不檢查含連字號的 JSX 屬性名稱：拼錯的事件（`onaui-fle-drop`）或 kebab-case 的屬性不會報錯，屬性請用 camelCase。
 - **React 18 以前**：所有屬性都寫成 attribute，陣列與物件會被轉成字串（如 `"[object Object]"`），`disabled={false}` 會寫成 `disabled="false"` 而被視為 true；JSX 也無法監聽 `aui-` 事件。請升級至 React 19；無法升級時，以 [`@lit/react`](https://www.npmjs.com/package/@lit/react) 的 `createComponent` 包裝元件（屬性設為 property、事件對應為 React 的 props），或以 `ref` 取得元素後自行設定 property 並 `addEventListener`。
 
-完整可執行的設定可參考 [`examples/vue3`](examples/vue3)、[`examples/angular`](examples/angular) 與 [`examples/react`](examples/react)；Angular SSR 見[伺服器端渲染](#10-伺服器端渲染angular-ssr)。
+完整可執行的設定可參考 [`examples/vue3`](examples/vue3)、[`examples/angular`](examples/angular) 與 [`examples/react`](examples/react)；Angular SSR 見[伺服器端渲染](#11-伺服器端渲染angular-ssr)。
 
 ### 7. 綁定表單元件
 
@@ -272,13 +274,35 @@ import '@anchor-ui/core/dropzone';
 import { setTheme, toggleTheme } from '@anchor-ui/core';
 
 setTheme('dark'); // 或 'light'
+setTheme('system'); // 跟隨作業系統的 prefers-color-scheme，系統設定改變時隨之切換
 toggleTheme();
 ```
 
 - `setTheme` / `getTheme` / `toggleTheme` 只由全量入口 `@anchor-ui/core` 匯出，引用它們會一併註冊所有元件。只想按需載入時，可直接設定 `document.documentElement.dataset.theme = 'dark'`（移除該屬性即回到淺色）。
-- `<aui-navbar>` 內建主題切換開關，會跟著 `<html data-theme>` 同步。
+- `getTheme()` 回傳實際套用的 `light` / `dark`；跟隨系統時 `getThemePreference()` 回傳 `system`（`<html>` 帶有 `data-theme-preference="system"`）。
+- `<aui-navbar>` 內建主題切換開關，會跟著 `<html data-theme>` 同步；加上 `theme-system` 時改為「淺色 → 深色 → 跟隨系統」的三態按鈕。
 
-### 9. 監聽 `aui-` 自訂事件
+### 9. 內建文字與多語系
+
+元件內建的文字（按鈕名稱、提示、螢幕閱讀器讀到的狀態與說明）預設為繁體中文。以 `registerLocale(lang, strings)` 註冊其他語言的文字後，元件依 `<html lang>` 選用；切換 `lang` 或之後才註冊時，已顯示的元件會隨之更新。
+
+```ts
+import { registerLocale } from '@anchor-ui/core/locale'; // 不註冊任何元件；全量入口 @anchor-ui/core 也有匯出
+import { en } from '@anchor-ui/core/locales/en'; // 內附的完整英文訊息表
+
+registerLocale('en', en);
+registerLocale('ja', { dialog: { close: '閉じる' }, field: { copy: '{label}をコピー' } }); // 可只提供部分
+
+document.documentElement.lang = 'en';
+```
+
+- **選用順序**：元件屬性（如 `close-label`、`search-label`）> `<html lang>` 完全相符的語言 > 主要語言（註冊 `en` 也適用於 `en-US`）> 預設的繁體中文。語言標籤不分大小寫，缺少（或值為 `undefined`）的鍵值逐一回到預設值。Segmented 的必填訊息沒有註冊時使用瀏覽器的原生訊息。
+- **樣板**：含 `{name}` 的文字會代入內容，可依語言調整語序，例如 `field.copy: 'Copy {label}'`、`footer.external: '{label} (opens in a new tab)'`。不含 `{name}` 時比照舊版的屬性接在內容之前或之後（見下一點），內容不會遺失。完整的鍵值與說明見 `AuiLocaleStrings` 型別，預設值為唯讀的 `DEFAULT_LOCALE_STRINGS`（要改文字請用 `registerLocale()`）。
+- **舊版的文字屬性**：`copy-label`、`clear-label` 等屬性不含 `{label}` 時，沿用舊版把屬性值接在欄位標題之前的寫法，既有設定的結果不變；含 `{label}` 時當作樣板。屬性設為空字串時的結果也與舊版相同（例如 `accept-label=""` 仍不顯示前綴，`close-label=""` 仍回到預設名稱）。
+- **快捷鍵鍵帽**：非 Apple 平台的修飾鍵名稱（`navbar.keyCtrl` 等，例如德文鍵盤的 `Strg`）也在訊息表中；Apple 平台使用 ⌃ ⌥ ⇧ ⌘ 符號。
+- 同一頁面只會使用一種語言（`<html lang>`）；元件本身的 `lang` 屬性不影響內建文字。伺服器端渲染時沒有 `<html lang>` 可讀，Shadow DOM 內的文字也不在伺服器端輸出，`registerLocale()` 在伺服器端呼叫不會出錯。
+
+### 10. 監聽 `aui-` 自訂事件
 
 元件的自訂事件皆以 `aui-` 開頭，會冒泡並穿出 Shadow DOM（`bubbles` + `composed`），方便在外層統一監聽。代價是**內層元件的同名事件也會傳到外層**：例如 Modal 內容中的 Tooltip（包含 `<aui-icon-button>`、`<aui-field>` 複製鈕的提示）或巢狀 Modal 關閉時，外層 Modal 的 `aui-hide` 監聽器同樣會收到，且這些事件不一定帶有 `detail.reason`。只處理元件自身的事件時，請先比對事件來源：
 
@@ -289,7 +313,7 @@ modal.addEventListener('aui-hide', (event) => {
 });
 ```
 
-### 10. 伺服器端渲染（Angular SSR）
+### 11. 伺服器端渲染（Angular SSR）
 
 伺服器端只輸出元件的標籤、attribute 與標籤內的文字，瀏覽器載入元件庫後才升級為完整的元件（建立 Shadow DOM、套用樣式）；Angular 的 hydration 會沿用伺服器輸出的 DOM。元件內部（Shadow DOM）不在伺服器端渲染，因此 JS 載入前的畫面與搜尋引擎只看得到標籤內的文字。
 
@@ -321,6 +345,25 @@ aui-card:not(:defined) {
   visibility: hidden;
 }
 ```
+
+- **以 property 傳入內容的元件**：Segmented 的 `options`、Breadcrumb 的 `items`、Footer 的 `columns` 只在瀏覽器端套用，元件升級前是空的。
+  `styles.css` 已為它們預留升級後的高度（Segmented 40px、Breadcrumb 一行、Footer 貼齊頁面底部），載入時下方內容不會被推開。
+  內容較多時以 CSS 變數調整：例如窄螢幕上會換成兩行的階層導覽設定 `--aui-breadcrumb-reserved-height: calc(2 * var(--text-sm) * var(--leading-normal))`，沒有 `items` 時（例如首頁）不要輸出 `<aui-breadcrumb>` 或設為 `0`，
+  頁尾下方還有內容時設定 `--aui-footer-reserved-height`（預設不預留）。只載入 `tokens.css` 的專案可以自行加上同樣的規則：
+
+```css
+:where(aui-segmented:not(:defined, [hidden])) {
+  display: inline-block;
+  min-height: 40px;
+  vertical-align: middle;
+}
+:where(aui-breadcrumb:not(:defined, [hidden])) {
+  display: block;
+  min-height: calc(var(--text-sm) * var(--leading-normal));
+}
+```
+
+Segmented 的寬度依選項而定無法預留：與它同一行的後續內容升級時仍會水平移動，建議讓它單獨一行或放在固定寬度的容器中。
 
 - **伺服器的 Host 檢查**：Angular 19.2 起，SSR 伺服器只接受 `angular.json` 的 `security.allowedHosts` 中列出的 Host，其他 Host 的請求會改為客戶端渲染（伺服器 log 出現 `Header "host" … is not allowed`），與元件庫無關。
 

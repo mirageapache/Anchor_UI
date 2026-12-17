@@ -12,20 +12,20 @@
   },
   "dependencies": {
     "@anchor-ui/core": "workspace:*",
-    "@angular/common": "^19.2.0",
-    "@angular/compiler": "^19.2.0",
-    "@angular/core": "^19.2.0",
-    "@angular/forms": "^19.2.0",
-    "@angular/platform-browser": "^19.2.0",
-    "@angular/platform-browser-dynamic": "^19.2.0",
+    "@angular/common": "^21.2.0",
+    "@angular/compiler": "^21.2.0",
+    "@angular/core": "^21.2.0",
+    "@angular/forms": "^21.2.0",
+    "@angular/platform-browser": "^21.2.0",
     "rxjs": "~7.8.0",
     "zone.js": "~0.16.3"
   },
   "devDependencies": {
-    "@analogjs/vite-plugin-angular": "^2.9.8",
-    "@angular/build": "^19.2.0",
+    "@analogjs/vite-plugin-angular": "^3.1.0",
+    "@angular/build": "^21.2.0",
+    "@angular/compiler-cli": "^21.2.0",
     "happy-dom": "^21.0.4",
-    "typescript": "~5.8.2",
+    "typescript": "~5.9.2",
     "vite": "^8.4.1",
     "vitest": "^5.1.2"
   }

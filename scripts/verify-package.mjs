@@ -29,7 +29,7 @@ const ALLOWED_COMPONENT_DEPS = {
   'favorite-btn': ['tooltip'],
   field: ['icon-button'],
   alert: ['button', 'input', 'modal'],
-  header: ['favorite-btn', 'tag'],
+  header: ['page-header', 'favorite-btn', 'tag'],
   navbar: ['kbd'],
   menu: ['popover'],
 };

@@ -29,7 +29,7 @@ describeVisual('AuiBreadcrumb visual regression', [
     `,
   },
   {
-    // 放進工具頁標頭的 breadcrumb slot
+    // 放進頁面標題區的 breadcrumb slot
     name: 'breadcrumb-in-header',
     render: () => html`
       <div class="visual-frame" style="width: 480px;">

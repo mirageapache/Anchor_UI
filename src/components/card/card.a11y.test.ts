@@ -150,6 +150,26 @@ describe('AuiCard Accessibility (<aui-card>)', () => {
       expect(node.name).to.equal('Only a description');
     });
 
+    it('includes the slotted badge in the link name', async () => {
+      const el = await fixture<AuiCard>(html`
+        <aui-card heading="Item" href="/item"><span slot="badge">New</span></aui-card>
+      `);
+      const node = await getAxNode(base(el));
+      expect(node.name).to.equal('Item New');
+    });
+
+    it('names a stretched link by its own text and keeps it inside the heading', async () => {
+      const el = await fixture<AuiCard>(html`
+        <aui-card description="Description">
+          <a slot="heading" href="/item">Item</a>
+        </aui-card>
+      `);
+      const node = await getAxNode(el.querySelector('a')!);
+      expect(node.role).to.equal('link');
+      expect(node.name).to.equal('Item');
+      await expect(el).to.be.accessible();
+    });
+
     it('includes the HOT badge in the link name so the state is not conveyed by colour alone', async () => {
       const el = await fixture<AuiCard>(
         html`<aui-card heading="UUID" href="/uuid" hot></aui-card>`,

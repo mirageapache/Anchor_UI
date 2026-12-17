@@ -1,4 +1,6 @@
 import { LitElement, html, nothing, svg, type PropertyValues, type SVGTemplateResult } from 'lit';
+import { localeStrings, LocaleController, statusPrefix } from '../../internal/locale.js';
+import { alertStrings, statusStrings } from '../../locales/zh-tw.js';
 import { property, query } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { alertStyles } from './alert.styles.js';
@@ -29,20 +31,12 @@ const GLYPHS: Record<AlertIcon, SVGTemplateResult> = {
   info: svg`<path class="alert__glyph" pathLength="1" d="M26 14 V15 M26 22 V38"></path>`,
 };
 
-/** 圖示狀態的文字（無障礙名稱使用），讓狀態不只依賴圖示與顏色 */
-const ICON_TEXT: Record<AlertIcon, string> = {
-  success: '成功',
-  error: '錯誤',
-  warning: '警告',
-  info: '資訊',
-};
-
-/** 沒有標題與圖示時的無障礙名稱 */
-const MODE_NAME: Record<AlertMode, string> = {
-  alert: '提示',
-  confirm: '確認',
-  prompt: '輸入',
-};
+/** 沒有標題與圖示時的無障礙名稱（訊息表的鍵） */
+const MODE_NAME_KEY = {
+  alert: 'alertName',
+  confirm: 'confirmName',
+  prompt: 'promptName',
+} as const satisfies Record<AlertMode, string>;
 
 type Decision =
   { confirmed: true; value: string } | { confirmed: false; reason: AlertCancelReason };
@@ -125,16 +119,16 @@ export class AuiAlert extends LitElement {
   message = '';
 
   /**
-   * 確定鈕文字
+   * 確定鈕文字；未設定時使用訊息表（預設「確定」）
    */
   @property({ type: String, attribute: 'confirm-text' })
-  confirmText = '確定';
+  confirmText?: string;
 
   /**
-   * 取消鈕文字（confirm 與 prompt 模式）
+   * 取消鈕文字（confirm 與 prompt 模式）；未設定時使用訊息表（預設「取消」）
    */
   @property({ type: String, attribute: 'cancel-text' })
-  cancelText = '取消';
+  cancelText?: string;
 
   /**
    * 破壞性操作：確定鈕改為危險樣式，初始焦點落在取消鈕
@@ -183,6 +177,8 @@ export class AuiAlert extends LitElement {
 
   constructor() {
     super();
+    // 依 <html lang> 與 registerLocale() 更新內建文字
+    new LocaleController(this);
     this.addEventListener('aui-hide', this.handleModalHide);
     this.addEventListener('aui-after-hide', this.handleModalAfterHide);
   }
@@ -412,9 +408,14 @@ export class AuiAlert extends LitElement {
 
   /** 無障礙名稱：標題（有圖示時前綴狀態，如「錯誤：刪除失敗」），否則為圖示狀態或模式名稱 */
   private get accessibleName(): string {
-    const iconText = this.icon ? ICON_TEXT[this.icon] : '';
-    if (this.heading) return iconText ? `${iconText}：${this.heading}` : this.heading;
-    return iconText || MODE_NAME[this.mode];
+    const status = localeStrings('status', statusStrings);
+    // 圖示狀態的文字讓狀態不只依賴圖示與顏色
+    if (this.heading) {
+      return this.icon ? statusPrefix(status, this.icon) + this.heading : this.heading;
+    }
+    return this.icon
+      ? status[this.icon]
+      : localeStrings('alert', alertStrings)[MODE_NAME_KEY[this.mode]];
   }
 
   private renderIcon() {
@@ -470,7 +471,7 @@ export class AuiAlert extends LitElement {
                   class="alert__input"
                   .value=${this.inputValue}
                   .placeholder=${this.inputPlaceholder}
-                  .label=${this.inputLabel || this.heading || MODE_NAME.prompt}
+                  .label=${this.inputLabel || this.heading || localeStrings('alert', alertStrings).promptName}
                   autofocus
                 ></aui-input>
               `
@@ -485,7 +486,7 @@ export class AuiAlert extends LitElement {
                     variant="ghost"
                     ?autofocus=${cancelFocus}
                     @click=${this.handleCancelClick}
-                    >${this.cancelText}</aui-button
+                    >${this.cancelText ?? localeStrings('alert', alertStrings).cancel}</aui-button
                   >
                 `
               : nothing
@@ -495,7 +496,7 @@ export class AuiAlert extends LitElement {
             variant=${this.destructive ? 'danger' : 'primary'}
             ?autofocus=${confirmFocus}
             @click=${this.handleConfirmClick}
-            >${this.confirmText}</aui-button
+            >${this.confirmText ?? localeStrings('alert', alertStrings).confirm}</aui-button
           >
         </div>
       </aui-modal>

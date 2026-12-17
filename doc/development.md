@@ -30,7 +30,7 @@ Anchor_UI/
 │   ├── anchor-ui-spec.md        # 架構規格規劃
 │   ├── design-system.md         # 樣式系統與 Design Tokens 字典
 │   ├── anchor-ui-components-list.md # 共用元件規格清單
-│   ├── anchor-ui-development-schedule.md # Phase 0 ~ 5 開發排程
+│   ├── anchor-ui-development-schedule.md # Phase 0 ~ 6 開發排程
 │   ├── anchor-ui-release-guide.md # 發布流程（release-please）
 │   ├── anchor-ui-upgrade-guide.md # 升級遷移手冊（給使用端）
 │   └── development.md           # 本文件
@@ -38,9 +38,11 @@ Anchor_UI/
 ├── smoke/                       # 以 tarball 安裝的跨框架冒煙測試專案（含 Angular SSR）
 ├── src/
 │   ├── tokens/                  # Design Tokens (色彩、文字、間距、圓角、動態)
-│   ├── base/                    # 全域基底 (Reset、Focus 環、Utilities)
+│   ├── base/                    # 全域基底 (Reset、Focus 環、Utilities、升級前的版面預留)
 │   ├── components/              # Web Components 元件實作（每個資料夾一個元件）
 │   ├── internal/                # 元件共用的內部模組（不對外匯出）
+│   ├── locales/                 # 內建文字訊息表（預設繁體中文、英文）
+│   ├── locale.ts                # registerLocale() 與 AuiLocaleStrings（@anchor-ui/core/locale 入口）
 │   ├── stories/                 # Storybook 視覺展示頁
 │   ├── env.d.ts                 # 型別環境宣告
 │   ├── index.ts                 # 套件主入口
@@ -103,15 +105,15 @@ pnpm verify:package
 
 **建置與產物檢查**
 
-| 指令                  | 說明                                                                                                                                                                                                     |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm build`          | 編譯至 `dist/`：全量入口 `index.js`、各元件入口 `components/<name>/index.js`、型別定義、`styles.css`、`tokens.css`，以及由 `custom-elements.json` 產生的框架範本型別 `frameworks/vue.d.ts`、`react.d.ts` |
-| `pnpm verify:package` | 驗證建置產物的 `exports`／`sideEffects`、型別宣告、Tree-shaking 與發布內容（需先 build）                                                                                                                 |
-| `pnpm verify:ssr`     | 在 Node 載入每個入口並呼叫 `setTheme`／`ToastService`／`AlertService`，確認伺服器端渲染（SSR）時的行為（需先 build）                                                                                     |
-| `pnpm size`           | 以 size-limit 檢查各元件入口的 gzip 體積是否超出預算（需先 build，設定見 `.size-limit.mjs`）                                                                                                             |
-| `pnpm sync:package`   | 依 `src/components` 重新產生 `package.json` 中元件的 `exports` 與 `sideEffects`（新增或移除元件後執行）                                                                                                  |
-| `pnpm check:versions` | 檢查 Playwright 映像與套件版本（含 `smoke/` 專案）、pnpm 版本（`packageManager`）是否一致                                                                                                                |
-| `pnpm audit:runtime`  | 檢查發布套件的 runtime 相依是否有 High / Critical 漏洞                                                                                                                                                   |
+| 指令                  | 說明                                                                                                                                                                                                                                                          |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm build`          | 編譯至 `dist/`：全量入口 `index.js`、各元件入口 `components/<name>/index.js`、不註冊元件的訊息表入口 `locale.js`、`locales/en.js`、型別定義、`styles.css`、`tokens.css`，以及由 `custom-elements.json` 產生的框架範本型別 `frameworks/vue.d.ts`、`react.d.ts` |
+| `pnpm verify:package` | 驗證建置產物的 `exports`／`sideEffects`、型別宣告、Tree-shaking 與發布內容（需先 build）                                                                                                                                                                      |
+| `pnpm verify:ssr`     | 在 Node 載入每個入口並呼叫 `setTheme`／`ToastService`／`AlertService`／`registerLocale`，確認伺服器端渲染（SSR）時的行為（需先 build）                                                                                                                        |
+| `pnpm size`           | 以 size-limit 檢查各元件入口的 gzip 體積是否超出預算（需先 build，設定見 `.size-limit.mjs`）                                                                                                                                                                  |
+| `pnpm sync:package`   | 依 `src/components` 重新產生 `package.json` 中元件的 `exports` 與 `sideEffects`（新增或移除元件後執行）                                                                                                                                                       |
+| `pnpm check:versions` | 檢查 Playwright 映像與套件版本（含 `smoke/` 專案）、pnpm 版本（`packageManager`）是否一致                                                                                                                                                                     |
+| `pnpm audit:runtime`  | 檢查發布套件的 runtime 相依是否有 High / Critical 漏洞                                                                                                                                                                                                        |
 
 **測試**
 

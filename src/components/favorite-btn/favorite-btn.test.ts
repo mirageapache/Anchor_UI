@@ -16,7 +16,9 @@ describe('AuiFavoriteBtn (<aui-favorite-btn>)', () => {
       expect(el.favorite).to.be.false;
       expect(el.disabled).to.be.false;
       expect(el.size).to.equal('md');
-      expect(el.label).to.equal('我的最愛');
+      // 未設定時使用訊息表的預設名稱
+      expect(el.label).to.equal('');
+      expect(button(el).getAttribute('aria-label')).to.equal('我的最愛');
 
       expect(button(el).type).to.equal('button');
       expect(button(el).classList.contains('is-favorite')).to.be.false;

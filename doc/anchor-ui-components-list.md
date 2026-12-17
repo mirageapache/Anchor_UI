@@ -33,12 +33,12 @@ _非獨立 UI 元件，但為所有元件實作之外觀基礎與依賴單一事
 2. **Icon Button（圖示操作按鈕）**
    - **自訂標籤**：`<aui-icon-button>`
    - **說明**：專為複製（Copy）、下載（Download）、關閉等動作設計的 32×32px 方形微型操作鈕。
-   - **狀態與能力**：具備 Active 成功回饋狀態（背景與圖示變換為 Success 翠綠色），內建無障礙 aria-label 提示。
+   - **狀態與能力**：具備 Active 成功回饋狀態（背景與圖示變換為 Success 翠綠色），內建無障礙 aria-label 提示；成功與失敗的播報文字可以 `success-tooltip`、`error-label` 覆寫。
 
 3. **Tag / Badge（標籤與徽章）**
    - **自訂標籤**：`<aui-tag>`
    - **說明**：採用 JetBrains Mono 等寬字體呈現的專業標籤，用於技術分類、版本、格式與狀態標記。
-   - **狀態與能力**：支援 7 種語意色彩變體（Brand/Blue、Success/Green、Warning/Amber、Purple、Danger/Red、Info、Neutral），具備半透明低飽和背景（Dim）與對應邊框。文字照原樣顯示，不轉換大小寫。
+   - **狀態與能力**：支援 7 種語意色彩變體（Brand/Blue、Success/Green、Warning/Amber、Purple、Danger/Red、Info、Neutral），具備半透明低飽和背景（Dim）與對應邊框。文字照原樣顯示，不轉換大小寫；字型可以 `--aui-tag-font-family` 改為一般字型。
 
 4. **Segmented Control（分段控制器 / 模式切換）**
    - **自訂標籤**：`<aui-segmented>`
@@ -58,7 +58,7 @@ _非獨立 UI 元件，但為所有元件實作之外觀基礎與依賴單一事
 7. **Output（結果輸出框）**
    - **自訂標籤**：`<aui-output>`
    - **說明**：用於展示運算或轉換結果的單行/區塊文字框，左側帶有 4px 語意垂直指示條。
-   - **狀態與能力**：支援成功態（翠綠底綠字）、警告態（淺琥珀底褐字）與錯誤態（淺紅底紅字），文字採等寬且具備安全折行與溢位處理。
+   - **狀態與能力**：支援成功態（翠綠底綠字）、警告態（淺琥珀底褐字）、錯誤態（淺紅底紅字）與中性態（`status="none"`，灰底、不顯示圖示與狀態前綴），文字採等寬且具備安全折行與溢位處理。
 
 ---
 
@@ -90,12 +90,12 @@ _非獨立 UI 元件，但為所有元件實作之外觀基礎與依賴單一事
 
 12. **Card（卡片）**
     - **自訂標籤**：`<aui-card>`
-    - **說明**：用於首頁或分類導覽的工具卡片，展示工具名稱、簡介描述、標籤群與連結。
-    - **狀態與能力**：支援 Hover 微抬升（`translateY(-2px)`）與外框品牌色高亮、HOT 推薦外框特效、文字行數裁切（Line Clamp）。
+    - **說明**：用於首頁、列表或分類導覽的內容卡片（文章、產品、工具等），展示標題、簡介描述、標籤群與連結。
+    - **狀態與能力**：支援 Hover 微抬升（`translateY(-2px)`）與外框品牌色高亮、精選外框（`featured`）與徽章 slot、文字行數裁切（Line Clamp）。
 
 13. **Accordion（手風琴說明與 FAQ）**
     - **自訂標籤**：`<aui-accordion>`
-    - **說明**：基於語意 `<details>` 與 `<summary>` 的內容收折區塊，用於工具下方展示操作說明、限制規範或常見問題。
+    - **說明**：基於語意 `<details>` 與 `<summary>` 的內容收折區塊，用於頁面中展示操作說明、限制規範或常見問題。
     - **狀態與能力**：展開時外框平滑高亮、標題旋轉箭頭指示、支援多區塊手風琴聯動或獨立開闔；排版有 `doc`、`faq` 與無外框的 `plain`（側欄的可收合選單）。
 
 14. **FileUpload Dropzone（拖放檔案上傳區）**
@@ -105,7 +105,7 @@ _非獨立 UI 元件，但為所有元件實作之外觀基礎與依賴單一事
 
 15. **Favorite Toggle Button（收藏星號按鈕）**
     - **自訂標籤**：`<aui-favorite-btn>`
-    - **說明**：星號形狀的開關切換按鈕，用於將常用工具或項目加入我的最愛。
+    - **說明**：星號形狀的開關切換按鈕，用於將常用項目加入我的最愛。
     - **狀態與能力**：點擊放大微動態、已收藏時實心琥珀色高亮、未收藏時灰階線條；語意為切換按鈕（`aria-pressed`），使用者切換後觸發 `aui-change` 事件；懸停或聚焦時以內建的 Tooltip 顯示提示。
 
 16. **Code View（IDE 風格程式碼檢視區）**
@@ -113,10 +113,10 @@ _非獨立 UI 元件，但為所有元件實作之外觀基礎與依賴單一事
     - **說明**：專為展示轉換結果（JSON、代碼、格式化文本）設計的進階檢視區。
     - **狀態與能力**：支援左側 Sticky 黏性行號列（水平捲動時行號不位移）、語法區塊折疊（Fold/Unfold）。
 
-17. **Header（頁面工具標頭列）**
-    - **自訂標籤**：`<aui-header>`
-    - **說明**：頁面頂部的複合展示列，整合工具分類標籤、HOT 推薦徽章、H1 主標題、我的最愛收藏鈕與簡述文字。
-    - **狀態與能力**：純展示與事件轉發型複合元件，提供統一的頁首層次與字級節奏；使用者切換收藏鈕時轉發為 `aui-favorite-change` 事件。
+17. **Page Header（頁面標題區）**
+    - **自訂標籤**：`<aui-page-header>`（取代 1.2.0 起棄用的 `<aui-header>`）
+    - **說明**：頁面頂部的標題區，負責主標題（預設 H1）與簡述的版面與字級節奏；階層導覽、標籤、返回鈕、徽章、操作與分頁等附加內容一律以 slot 放入，不依賴其他元件。
+    - **狀態與能力**：slot 有 `breadcrumb`、`tags`、`prefix`、`heading`、`suffix`、`actions`、預設（簡述）與 `footer`，沒有內容的 slot 不佔空間；舊的 `<aui-header>` 為其子類別，保留 HOT 徽標與收藏鈕至 2.0.0。
 
 ---
 
@@ -181,12 +181,12 @@ _來源為 `1.0.0-beta` 的整合測試回饋；排程與驗收條件見 [`ancho
 |  9   | **Toast Notification**   | `<aui-toast>`, `ToastService` |     Overlay     | 可設定位置（預設右下角）的堆疊全域通知，5 種語意狀態與 TS 單例調用 API。                           |
 |  10  | **Modal**                | `<aui-modal>`                 |     Overlay     | 通用彈窗外框容器（大/中/小尺寸），具備 Header/Body/Footer 插槽供自訂業務功能，似 Bootstrap Modal。 |
 |  11  | **Alert**                | `<aui-alert>`, `AlertService` |     Overlay     | 提示與確認彈窗（SweetAlert2 風格），專注於語意圖示、標題、訊息與確認/取消。                        |
-|  12  | **Card**                 | `<aui-card>`                  |    Molecule     | 卡片，自適應 Grid、Hover 微浮凸與 HOT 邊框。                                                       |
+|  12  | **Card**                 | `<aui-card>`                  |    Molecule     | 卡片，自適應 Grid、Hover 微浮凸、精選外框與徽章 slot。                                             |
 |  13  | **Accordion**            | `<aui-accordion>`             |    Molecule     | 基於 `<details>` 封裝的收折說明與 FAQ 區塊。                                                       |
 |  14  | **FileUpload Dropzone**  | `<aui-dropzone>`              |    Molecule     | 虛線框拖放上傳區，Dragover 琥珀金背景與邊框染色提示。                                              |
 |  15  | **Favorite Toggle**      | `<aui-favorite-btn>`          |    Molecule     | 星號收藏按鈕，微縮放彈跳動態與實心琥珀金高亮。                                                     |
 |  16  | **Code View**            | `<aui-code-view>`             |    Molecule     | IDE 風格代碼檢視區，Sticky 黏性行號列與程式碼摺疊。                                                |
-|  17  | **Header**               | `<aui-header>`                |    Molecule     | 整合標籤、HOT 徽標、H1 標題、收藏鈕與簡述的頁首展示容器。                                          |
+|  17  | **Page Header**          | `<aui-page-header>`           |    Molecule     | 頁面標題區（H1 與簡述），階層導覽、標籤、操作等以 slot 放入；取代已棄用的 `<aui-header>`。         |
 |  18  | **Drawer**               | `<aui-drawer>`                |   Navigation    | 可收合抽屜側邊欄，支援側滑展開/收合、遮罩與背景捲動鎖定。                                          |
 |  19  | **Navbar**               | `<aui-navbar>`                |   Navigation    | 64px 獨立頂部導覽列，整合 Logo、搜尋按鈕、導覽選單與主題切換。                                     |
 |  20  | **Footer**               | `<aui-footer>`                |   Navigation    | 獨立通用頁尾，整合版權宣告、版本資訊、外部連結與次要選單。                                         |

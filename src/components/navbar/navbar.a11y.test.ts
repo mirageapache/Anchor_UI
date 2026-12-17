@@ -99,6 +99,18 @@ describe('AuiNavbar Accessibility (<aui-navbar>)', () => {
     });
   });
 
+  describe('three-state theme button', () => {
+    it('is a named button that passes axe', async () => {
+      const el = await fixture<AuiNavbar>(
+        html`<aui-navbar brand="Anchor UI" theme-system></aui-navbar>`,
+      );
+      const toggle = await getAxNode(part(el, 'theme-toggle'));
+      expect(toggle.role).to.equal('button');
+      expect(toggle.name).to.equal('主題：淺色');
+      await expect(el).to.be.accessible();
+    });
+  });
+
   describe('keyboard', () => {
     it('tabs through brand, menu links, search and theme switch in visual order', async () => {
       const before = document.createElement('button');
