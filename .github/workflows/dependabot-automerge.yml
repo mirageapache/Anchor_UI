@@ -1,0 +1,105 @@
+name: Dependabot Auto-merge
+
+# Dependabot 的版本更新 PR（目標 develop）通過 CI 後自動合併。
+#
+# 不採用官方範例的 gh pr merge --auto：develop 沒有必要檢查（Ruleset 只保護 main），對這樣的分支開啟自動合併
+# 會立刻合併、不等 CI；而為 develop 加上必要檢查，又會擋住 release-please.yml 的 sync-develop
+# （以 GITHUB_TOKEN 直接推送 develop）與手動推送。因此改在 CI 完成後檢查條件，合併 CI 驗證過的那個 commit。
+#
+# 只合併同時符合下列條件的 PR，其餘留給人工處理（在 log 以 notice 說明原因，不視為失敗）：
+# - CI 成功，且由 dependabot[bot] 的推送觸發（有人推送到 Dependabot 的分支時不合併）
+# - PR 開啟中、不是草稿、作者為 Dependabot、目標為 develop，PR 目前的 head 就是 CI 驗證的 commit
+# - 每個 commit 的作者都是 dependabot[bot]
+# - 只有次要與修補版本：commit 訊息中 Dependabot 的 updated-dependencies，每一個相依都是
+#   version-update:semver-minor 或 semver-patch（主要版本可能需要調整程式，由人工處理）
+# - 沒有修改 .github/：GITHUB_TOKEN 沒有 workflows 權限，無法合併更動 workflow 檔的 PR
+#   （GitHub Actions 生態系的更新 PR 因此一律手動合併；這類更新也會改變 CI 本身，本來就該由人確認）
+#
+# 合併方式為 merge commit，與 develop 的其他 PR 相同（標題為 chore / ci，不會出現在 changelog）。
+# 合併後若其他 Dependabot PR 因 pnpm-lock.yaml 衝突，Dependabot 會自動 rebase（或關閉後重開），
+# 新的 CI 通過後再由這裡合併。不以 concurrency 排隊：同一組只保留一個等候中的 run，同時完成的 CI
+# 會有 run 被取消而漏掉合併；同時合併造成的衝突在下方另外處理。
+#
+# 注意：workflow_run 只會使用預設分支（main）上的這個檔案，合併進 main 後才會開始運作。
+# 安全性：workflow_run 以目標 repo 的權限執行，因此不 checkout、不執行 PR 程式碼；
+# commit 訊息等外部輸入一律交給 jq / grep 處理，不以 GitHub 表達式內插進 shell。
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  automerge:
+    name: Merge Dependabot PR
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.actor.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # 合併 PR
+      pull-requests: write # 合併 PR
+    steps:
+      - name: Check conditions and merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          sha=$(jq -r '.workflow_run.head_sha' "$GITHUB_EVENT_PATH")
+          number=$(jq -r '.workflow_run.pull_requests[0].number // empty' "$GITHUB_EVENT_PATH")
+
+          skip() {
+            echo "::notice::不自動合併${number:+ #$number}：$1"
+            exit 0
+          }
+
+          [ -n "$number" ] || skip "CI 事件沒有對應的 PR"
+
+          pr=$(gh pr view "$number" --json state,isDraft,author,baseRefName,headRefOid,commits,files)
+          reason=$(jq -r --arg sha "$sha" '
+            if .state != "OPEN" then "PR 不是開啟狀態"
+            elif .isDraft then "PR 是草稿"
+            elif .author.login != "app/dependabot" then "PR 作者不是 Dependabot"
+            elif .baseRefName != "develop" then "目標分支不是 develop"
+            elif .headRefOid != $sha then "PR 已有更新的 commit，由它的 CI 處理"
+            elif any(.commits[].authors[]; .login != "dependabot[bot]") then "有 Dependabot 以外的 commit"
+            elif any(.files[]; .path | startswith(".github/")) then "修改了 .github/，請手動合併"
+            else "" end
+          ' <<<"$pr")
+          [ -z "$reason" ] || skip "$reason"
+
+          # Dependabot 在 commit 訊息最後附上 YAML 格式的 updated-dependencies，每個相依都有 update-type
+          message=$(gh api "repos/$GH_REPO/commits/$sha" --jq '.commit.message')
+          total=$(grep -cE '^- dependency-name: ' <<<"$message" || true)
+          minor_patch=$(grep -cE '^  update-type: version-update:semver-(minor|patch)$' <<<"$message" || true)
+          [ "$total" -gt 0 ] || skip "commit 訊息中沒有 Dependabot 的相依清單"
+          [ "$minor_patch" -eq "$total" ] \
+            || skip "包含主要版本或未標示類型的更新（$total 項中 $minor_patch 項為次要或修補版本），請手動合併"
+
+          # 剛有其他 PR 合併時，GitHub 需要一點時間重新計算能否合併
+          mergeable=UNKNOWN
+          for _ in 1 2 3 4 5 6; do
+            mergeable=$(gh pr view "$number" --json mergeable --jq '.mergeable')
+            [ "$mergeable" != "UNKNOWN" ] && break
+            sleep 10
+          done
+          [ "$mergeable" = "MERGEABLE" ] || skip "目前無法合併（$mergeable），Dependabot rebase 後會重跑 CI"
+
+          # --match-head-commit：合併的必須正是 CI 驗證過的 commit
+          if ! gh pr merge "$number" --merge --match-head-commit "$sha"; then
+            # 同時完成的另一個 PR 先合併，造成衝突或 head 改變：不是錯誤，等 Dependabot rebase 後的 CI
+            state=$(gh pr view "$number" --json mergeable,headRefOid \
+              | jq -r --arg sha "$sha" 'if .headRefOid != $sha then "moved" else .mergeable end')
+            case "$state" in
+              moved) skip "合併前 PR 有新的 commit，由它的 CI 處理" ;;
+              CONFLICTING) skip "合併時與 develop 衝突，Dependabot rebase 後會重跑 CI" ;;
+            esac
+            echo "::error::合併 #$number 失敗（mergeable: $state）"
+            exit 1
+          fi
+          echo "::notice::已合併 #$number"
