@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.2.0-beta](https://github.com/mirageapache/Anchor_UI/compare/v1.1.0...v1.2.0-beta) (2026-12-17)
+
+
+### 新功能
+
+* **card:** 新增 featured 與 badge slot，連結可放在 light DOM ([2bf6b5a](https://github.com/mirageapache/Anchor_UI/commit/2bf6b5a10cc1cb3cf91b52ff2a165b1cd867d73f))
+* **locale:** 新增 registerLocale 內建文字訊息表與英文訊息表 ([35aa2b4](https://github.com/mirageapache/Anchor_UI/commit/35aa2b4f91e4d368c99fad9a0c1f696fc28af1c9))
+* **navbar:** 新增 search／theme slot、可設定快捷鍵與跟隨系統的主題 ([9633a9a](https://github.com/mirageapache/Anchor_UI/commit/9633a9aa3c691af966db0cd3b3e29f811dcfaaeb))
+* **output:** 新增中性狀態 status="none"，icon-button error-label 與 tag 字型變數 ([c17ffd3](https://github.com/mirageapache/Anchor_UI/commit/c17ffd3b7d2692a93642171f57b9f068e62425c0))
+* **page-header:** 新增通用頁面標題區，aui-header 改為棄用子類別 ([c9bb892](https://github.com/mirageapache/Anchor_UI/commit/c9bb8924c39a4ccb49b71b045edef4499a9910b4))
+* **ssr:** 以 property 傳入內容的元件在升級前預留高度，避免版面跳動 ([55083d2](https://github.com/mirageapache/Anchor_UI/commit/55083d2dc265bf4f3182656a20d717e23cfcacbe))
+
+
+### 錯誤修正
+
+* **locale:** 樣板缺少佔位符時保留內容，訊息表改用無原型物件 ([2aa216d](https://github.com/mirageapache/Anchor_UI/commit/2aa216d78307074940e4d9ff876e3790c09b83b1))
+
 ## [1.1.0](https://github.com/mirageapache/Anchor_UI/compare/v1.1.0-beta.2...v1.1.0) (2026-12-12)
 
 
