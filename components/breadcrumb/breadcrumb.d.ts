@@ -20,13 +20,17 @@ import { BreadcrumbItem } from './breadcrumb.types.js';
  * @csspart text - 沒有連結的層級
  * @csspart current - 目前頁面（另帶有 `link` 或 `text`）
  * @csspart separator - 分隔符號
+ *
+ * @cssprop [--aui-breadcrumb-reserved-height=calc(var(--text-sm) * var(--leading-normal))] - 元件升級前（SSR、JS 載入前）
+ *   預留的高度（預設一行），由 `styles.css` 的 `:not(:defined)` 規則使用；窄螢幕上會換行時請調高
  */
 export declare class AuiBreadcrumb extends LitElement {
     static styles: import('lit').CSSResult;
+    constructor();
     /** 各層的文字與連結，依序從網站首頁到目前頁面（最後一層） */
     items: BreadcrumbItem[];
-    /** 導覽區的無障礙名稱 */
-    label: string;
+    /** 導覽區的無障礙名稱；未設定時使用訊息表（預設「麵包屑」） */
+    label?: string;
     /** 層級之間的分隔符號（不會被輔助科技讀出） */
     separator: string;
     /** 一層的內容：有安全連結時為連結，否則為文字；最後一層帶 aria-current="page" */

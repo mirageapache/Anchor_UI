@@ -79,6 +79,11 @@ export declare class AuiIconButton extends LitElement implements PopupTrigger {
      */
     successTooltip: string;
     /**
+     * 操作失敗（複製或下載失敗、`triggerFeedback('error')`）時播報給螢幕閱讀器的文字；
+     * 未設定或為空字串時使用訊息表（預設「操作失敗」：播報不可為空）
+     */
+    errorLabel?: string;
+    /**
      * 氣泡提示顯示方位（預設 'top'）
      */
     tooltipPlacement: TooltipPlacement;

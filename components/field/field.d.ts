@@ -26,6 +26,7 @@ import { LitElement, PropertyValues } from 'lit';
  */
 export declare class AuiField extends LitElement {
     static styles: import('lit').CSSResult;
+    constructor();
     /**
      * 欄位標題（同時作為控制項的無障礙名稱）
      */
@@ -44,17 +45,19 @@ export declare class AuiField extends LitElement {
      */
     clearable: boolean;
     /**
-     * 複製鈕的名稱；會接上欄位的標題（如「複製 輸出」）
+     * 複製鈕的名稱；可含 `{label}`（欄位標題）調整語序，不含時接在標題之前（如「複製 輸出」）。
+     * 未設定時使用訊息表（預設「複製 {label}」）
      */
-    copyLabel: string;
+    copyLabel?: string;
     /**
-     * 複製成功後短暫顯示的提示文字
+     * 複製成功後短暫顯示的提示文字；未設定時使用訊息表（預設「已複製！」）
      */
-    copiedLabel: string;
+    copiedLabel?: string;
     /**
-     * 清除鈕的名稱與提示文字；名稱會接上欄位的標題（如「清除 關鍵字」）
+     * 清除鈕的提示文字，名稱為它接上欄位的標題（如「清除 關鍵字」）。
+     * 未設定時使用訊息表（提示「清除」、名稱「清除 {label}」）
      */
-    clearLabel: string;
+    clearLabel?: string;
     /** 目前關聯的控制項 */
     private control;
     /** 清除鈕是否停用 */

@@ -40,16 +40,22 @@ export declare class AuiDropzone extends LitElement {
     multiple: boolean;
     /** 是否停用 */
     disabled: boolean;
-    /** 主要提示文字 */
-    heading: string;
+    /** 主要提示文字；未設定時使用訊息表（預設「拖放檔案到此處，或點擊選擇檔案」） */
+    heading?: string;
     /** 輔助提示文字；未設定且有 `accept` 時自動顯示格式提示 */
     hint: string;
-    /** 自動產生的格式提示前綴 */
-    acceptLabel: string;
-    /** 檔案格式不符（或為資料夾）時的錯誤訊息前綴（後接檔名） */
-    invalidTypeMessage: string;
-    /** 未設定 `multiple` 卻提供多個檔案時的錯誤訊息 */
-    tooManyMessage: string;
+    /**
+     * 自動產生的格式提示；可含 `{formats}`（`accept` 的格式清單），不含時接在清單之前。
+     * 未設定時使用訊息表（預設「支援格式：{formats}」）
+     */
+    acceptLabel?: string;
+    /**
+     * 檔案格式不符（或為資料夾）時的錯誤訊息；可含 `{name}`（檔名清單），不含時接在檔名之前。
+     * 未設定時使用訊息表（預設「不支援的檔案格式：{name}」）
+     */
+    invalidTypeMessage?: string;
+    /** 未設定 `multiple` 卻提供多個檔案時的錯誤訊息；未設定時使用訊息表 */
+    tooManyMessage?: string;
     /** 拖曳的檔案是否正懸浮於上方 */
     private dragging;
     /** 最近一次被拒絕時的錯誤訊息；重新選檔、重新拖入或下一次成功取得檔案時清除 */

@@ -27,6 +27,7 @@ import { ToastVariant } from './toast.types.js';
  */
 export declare class AuiToast extends LitElement {
     static styles: import('lit').CSSResult[];
+    constructor();
     /**
      * 狀態
      */

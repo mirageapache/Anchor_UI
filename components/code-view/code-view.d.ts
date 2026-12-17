@@ -27,14 +27,16 @@ import { LitElement, PropertyValues } from 'lit';
  */
 export declare class AuiCodeView extends LitElement {
     static styles: import('lit').CSSResult;
+    constructor();
     /** 要顯示的程式碼（純文字） */
     code: string;
-    /** 檢視區的無障礙名稱 */
-    label: string;
+    /** 檢視區的無障礙名稱；未設定時使用訊息表（預設「程式碼」） */
+    label?: string;
     /**
-     * 摺疊鈕的無障礙名稱樣板：`{start}` 與 `{end}` 會換成區塊的起訖行號（從 1 起算）
+     * 摺疊鈕的無障礙名稱樣板：`{start}` 與 `{end}` 會換成區塊的起訖行號（從 1 起算）；
+     * 未設定時使用訊息表（預設「第 {start}–{end} 行」）
      */
-    foldLabel: string;
+    foldLabel?: string;
     /** 已摺疊區塊的起始行（0 起算） */
     private collapsed;
     /**

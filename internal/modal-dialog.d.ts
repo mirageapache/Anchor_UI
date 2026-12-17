@@ -35,6 +35,7 @@ declare const FORCE_CLOSE: unique symbol;
  * 點擊 dialog 本身（面板以外的區域）即為點擊遮罩。
  */
 export declare abstract class ModalDialogElement extends LitElement {
+    constructor();
     private dialog;
     private panel;
     /**
@@ -68,9 +69,9 @@ export declare abstract class ModalDialogElement extends LitElement {
      */
     noCloseButton: boolean;
     /**
-     * 頁首關閉鈕的無障礙名稱
+     * 頁首關閉鈕的無障礙名稱；未設定時使用訊息表（預設「關閉」）
      */
-    closeLabel: string;
+    closeLabel?: string;
     /** 退場動畫中（套用 --leaving 樣式）；進場的起始狀態由 CSS @starting-style 定義 */
     private isLeaving;
     private hasHeaderSlot;

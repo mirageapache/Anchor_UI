@@ -18,6 +18,9 @@ import { SegmentedOption } from './segmented.types.js';
  * @csspart option-checked - 選中的選項
  * @csspart option-disabled - 停用的選項
  *
+ * @cssprop [--aui-segmented-reserved-height=40px] - 元件升級前（SSR、JS 載入前）預留的高度，由 `styles.css` 的
+ *   `:not(:defined)` 規則使用，避免升級時版面跳動；請設定在元件本身或其祖先上
+ *
  * @fires {Event} input - 使用者改變選取時分派，觸發時 `value` 已更新
  * @fires {Event} change - 使用者改變選取時於 `input` 之後分派，觸發時 `value` 已更新
  */
@@ -27,6 +30,7 @@ export declare class AuiSegmented extends LitElement {
     static formAssociated: boolean;
     /** 表單參與（ElementInternals 或隱藏 input 退回方案） */
     private readonly formControl;
+    constructor();
     private currentValue;
     /**
      * 對應原生的 dirty 狀態：值被使用者或程式改動後，

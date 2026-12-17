@@ -4,7 +4,7 @@ import { TooltipPlacement } from '../tooltip/tooltip.types.js';
 /**
  * Anchor UI — Favorite Toggle Button 元件 (`<aui-favorite-btn>`)
  *
- * 星號形狀的開關按鈕，用於把常用工具或項目加入我的最愛。
+ * 星號形狀的開關按鈕，用於把常用項目加入我的最愛。
  * 未收藏時為灰階線條，已收藏時以實心琥珀色高亮；使用者切換時有微縮放彈跳動態（遵循減少動畫設定）。
  *
  * 語意為切換按鈕（`aria-pressed`）：無障礙名稱 `label` 描述的是「這個按鈕控制什麼」，

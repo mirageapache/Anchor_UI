@@ -20,10 +20,13 @@ import { TagSize, TagVariant } from './tag.types.js';
  * @csspart suffix - 後綴內容包裝容器
  * @csspart remove-button - 移除按鈕（當 removable 為 true 時）
  *
+ * @cssprop [--aui-tag-font-family=var(--font-mono)] - 標籤文字的字型（一般文字標籤可設為 `var(--font-ui)`）
+ *
  * @fires {CustomEvent<TagRemoveDetail>} aui-remove - 當點擊移除按鈕時觸發，支援 bubbles 與 composed；元件不會移除自己，由監聽者處理
  */
 export declare class AuiTag extends LitElement {
     static styles: import('lit').CSSResult;
+    constructor();
     /**
      * 語意色彩變體：7 種核心語意色，另有相容別名
      * deep-blue→brand、green→success、amber / accent→warning、red→danger、blue→info
@@ -51,9 +54,9 @@ export declare class AuiTag extends LitElement {
      */
     interactive: boolean;
     /**
-     * 移除按鈕的無障礙語意標籤
+     * 移除按鈕的無障礙語意標籤；未設定時使用訊息表（預設「移除標籤」）
      */
-    removeLabel: string;
+    removeLabel?: string;
     /**
      * 互動語意（role="button" / tabindex）放在 shadow 內的 action 元素而非 host，
      * 使移除鈕成為其兄弟節點而非子節點：避免 nested-interactive，

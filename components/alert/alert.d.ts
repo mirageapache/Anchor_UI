@@ -61,13 +61,13 @@ export declare class AuiAlert extends LitElement {
      */
     message: string;
     /**
-     * 確定鈕文字
+     * 確定鈕文字；未設定時使用訊息表（預設「確定」）
      */
-    confirmText: string;
+    confirmText?: string;
     /**
-     * 取消鈕文字（confirm 與 prompt 模式）
+     * 取消鈕文字（confirm 與 prompt 模式）；未設定時使用訊息表（預設「取消」）
      */
-    cancelText: string;
+    cancelText?: string;
     /**
      * 破壞性操作：確定鈕改為危險樣式，初始焦點落在取消鈕
      */

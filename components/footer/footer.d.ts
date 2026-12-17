@@ -32,6 +32,9 @@ import { FooterColumn, FooterHeadingLevel } from './footer.types.js';
  * @csspart version - 版本資訊
  * @csspart links - 次要選單的 `<nav>`
  * @csspart social - 社群連結容器
+ *
+ * @cssprop [--aui-footer-reserved-height=0] - 元件升級前（SSR、JS 載入前）預留的高度，由 `styles.css` 的
+ *   `:not(:defined)` 規則使用；預設不預留（頁尾通常在頁面最後），下方還有內容時可設為升級後的高度
  */
 export declare class AuiFooter extends LitElement {
     static styles: import('lit').CSSResult;
@@ -48,12 +51,15 @@ export declare class AuiFooter extends LitElement {
     version: string;
     /** 欄位標題的層級（1–6），依頁面的標題結構調整 */
     headingLevel: FooterHeadingLevel;
-    /** 多欄導覽的無障礙名稱 */
-    columnsLabel: string;
-    /** 次要選單的無障礙名稱 */
-    linksLabel: string;
-    /** 外部連結提供給輔助科技的提示 */
-    externalLabel: string;
+    /** 多欄導覽的無障礙名稱；未設定時使用訊息表（預設「網站導覽」） */
+    columnsLabel?: string;
+    /** 次要選單的無障礙名稱；未設定時使用訊息表（預設「頁尾連結」） */
+    linksLabel?: string;
+    /**
+     * 外部連結提供給輔助科技的提示；可含 `{label}`（連結文字）調整語序，不含時接在連結文字之後。
+     * 未設定時使用訊息表（預設「{label}（另開新視窗）」）
+     */
+    externalLabel?: string;
     constructor();
     /** 「© 年份 名稱」：年份為瀏覽器的當下年份；起始年份早於今年時顯示為範圍 */
     private copyrightText;
