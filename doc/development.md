@@ -23,7 +23,7 @@
 
 ```text
 Anchor_UI/
-├── .github/workflows/           # CI、發布（release-please）、Storybook 部署、通知
+├── .github/workflows/           # CI、發布（release-please）、Storybook 部署、通知、Dependabot 自動合併
 ├── .husky/                      # Git Hooks (pre-commit, commit-msg)
 ├── .storybook/                  # Storybook 配置與雙主題切換工具列
 ├── doc/                         # 規格規劃文件

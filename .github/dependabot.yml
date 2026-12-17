@@ -9,13 +9,18 @@
 #    - 一律以 chore 提交（不觸發 release PR）：同一份設定無法讓 lit、@floating-ui/dom 用 fix、
 #      範例的 vue、@angular/* 用 chore，而後者不在發布產物中，不應觸發發布。
 #      runtime 相依以 ^ 範圍宣告，使用端安裝時本來就會取得新的修補版；runtime 相依的更新隨下一次發布一併釋出。
-#    - 次要與修補版本依群組合併為一個 PR，主要版本各自一個 PR（可能需要調整程式）。
-#    - vitest、@vitest/*（含 @vitest/browser-playwright）彼此以精確版本互為 peer，合併為同一組一起升級。
-#    - @angular/* 須同版號，合併為同一組，且不做主要版本升級：範例目前為 Angular 21，
+#    - 所有次要與修補版本（runtime、開發工具、範例）合併為同一個 PR（npm 群組），主要版本各自一個 PR
+#      （可能需要調整程式）。不再依 production / development 分組：每個 npm 更新 PR 都會改 pnpm-lock.yaml，
+#      分成多個 PR 時合併其中一個，其餘必定衝突，要等 Dependabot rebase 並重跑 CI。
+#      代價是任一項更新讓 CI 失敗時整批卡住：找出原因後在 PR 留言 @dependabot ignore <套件名稱>
+#      （或加進下方 ignore），Dependabot 會重新產生不含該套件的 PR。
+#    - vitest、@vitest/*（含 @vitest/browser-playwright）彼此以精確版本互為 peer，須一起升級：
+#      次要與修補版本已在 npm 群組中，主要版本由 vitest 群組合併為一個 PR。
+#    - @angular/* 須同版號（次要與修補版本在 npm 群組中一起升級），且不做主要版本升級：範例目前為 Angular 21，
 #      升級需同時調整 TypeScript（見 pnpm-workspace.yaml 的 overrides）與範例程式，手動進行。
 #    - @analogjs/vite-plugin-angular 不做主要版本升級：每個主要版本只支援特定範圍的 Angular
 #      （3.x 的 peer 為 @angular/build ^20 || ^21 || ^22；不相容時載入設定檔就會拋錯），
-#      須與 Angular 主要版本一起手動升級。次要與修補版本仍隨 development 群組更新。
+#      須與 Angular 主要版本一起手動升級。次要與修補版本仍隨 npm 群組更新。
 #    - typescript 只接受修補版：pnpm-workspace.yaml 以 overrides 鎖定 ~5.9（Angular 21 的 peer 範圍）。
 #    - playwright 不在此更新：版本須與 ci.yml 的 Playwright 容器映像一致（pnpm check:versions 把關），
 #      升級時手動一併修改。
@@ -41,6 +46,9 @@
 # 下一次發布的 sync-develop 會合併回來（急用時手動把 main 合併進 develop）。
 #
 # 設定只有在預設分支（main）上才生效。PR 目標為 develop（與一般開發相同，經 develop → main 的 PR 執行完整 CI）。
+#
+# 自動合併：.github/workflows/dependabot-automerge.yml 在 CI 通過後合併目標為 develop 的次要與修補版本更新；
+# 主要版本、GitHub Actions 的更新（修改 .github/）與有人推送過 commit 的 PR 仍須手動合併。
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -66,18 +74,13 @@ updates:
       default-days: 7
     open-pull-requests-limit: 5
     groups:
-      # 一個相依只會歸入第一個符合的群組：特定套件的群組須排在依類型分組的群組之前
+      # 一個相依只會歸入第一個符合的群組：次要與修補版本全部由 npm 群組收走，
+      # 排在後面的 vitest 群組因此只會收到主要版本
+      npm:
+        patterns: ['*']
+        update-types: [minor, patch]
       vitest:
         patterns: ['vitest', '@vitest/*']
-      angular:
-        patterns: ['@angular/*', '@angular-devkit/*']
-        update-types: [minor, patch]
-      production:
-        dependency-type: production
-        update-types: [minor, patch]
-      development:
-        dependency-type: development
-        update-types: [minor, patch]
     ignore:
       - dependency-name: playwright
       - dependency-name: '@angular/*'
