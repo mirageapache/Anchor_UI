@@ -63,7 +63,8 @@ anchor-ui/
 │   │   ├── dropzone/            # <aui-dropzone>
 │   │   ├── favorite-btn/        # <aui-favorite-btn>
 │   │   ├── code-view/           # <aui-code-view>
-│   │   ├── header/              # <aui-header>
+│   │   ├── page-header/         # <aui-page-header> (頁面標題區)
+│   │   ├── header/              # <aui-header> (已棄用，Page Header 的子類別)
 │   │   ├── drawer/              # <aui-drawer> (獨立可收合抽屜側邊欄)
 │   │   ├── navbar/              # <aui-navbar> (獨立頂部導覽列)
 │   │   └── footer/              # <aui-footer> (獨立通用頁尾)

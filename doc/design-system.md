@@ -126,7 +126,7 @@
   --color-danger-solid: #dc2626; // Red 600: 實心按鈕底色 (白字 4.83:1 AA)
   --color-danger-solid-hover: #b91c1c; // Red 700: 實心按鈕懸停 (白字 6.47:1)
 
-  /* 2. Warning (Amber): 效能警告、提示、星號收藏、HOT 徽章 (統一整併 Accent) */
+  /* 2. Warning (Amber): 效能警告、提示、星號收藏、精選標示 (統一整併 Accent) */
   --color-warning: #f59e0b; // Amber 500: 主狀態色
   --color-warning-hover: #d97706; // Amber 600: 懸停態 (加深)
   --color-warning-light: #fbbf24; // Amber 400: 次級裝飾、淺態
@@ -1037,10 +1037,14 @@ JetBrains Mono 專屬等寬標籤，代表性的 IDE 語義色 Token 外觀：
 採用內在響應式格線：容器依自身寬度自適應填補欄數，無需大量 Media Queries。
 
 ```scss
-.grid {
+.card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
-  gap: var(--space-md);
+  // 最小欄寬與間距可由使用端調整（TASK-602）
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, var(--aui-card-grid-min-column-width, 270px)), 1fr)
+  );
+  gap: var(--aui-card-grid-gap, var(--space-md));
   list-style: none;
   padding: 0;
 }
@@ -1916,7 +1920,7 @@ hr {
 }
 ```
 
-放在 `<aui-header>` 時位於分類標籤與標題之上（`breadcrumb` slot）。
+放在 `<aui-page-header>` 時位於分類標籤與標題之上（`breadcrumb` slot）。
 
 ---
 
@@ -1958,7 +1962,8 @@ packages/ui/ (或獨立 repo)
 │   │   ├── dropzone/            # <aui-dropzone>
 │   │   ├── favorite-btn/        # <aui-favorite-btn>
 │   │   ├── code-view/           # <aui-code-view>
-│   │   ├── header/              # <aui-header>
+│   │   ├── page-header/         # <aui-page-header> (頁面標題區)
+│   │   ├── header/              # <aui-header> (已棄用，Page Header 的子類別)
 │   │   ├── drawer/              # <aui-drawer> (獨立可收合抽屜側邊欄)
 │   │   ├── navbar/              # <aui-navbar> (獨立頂部導覽列)
 │   │   └── footer/              # <aui-footer> (獨立通用頁尾)
