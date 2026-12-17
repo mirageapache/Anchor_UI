@@ -1,14 +1,104 @@
 import { expect } from '@open-wc/testing';
 import { emulateMedia } from '@web/test-runner-commands';
 import { sharedState } from './internal/shared-state.js';
-import { getTheme, setTheme, toggleTheme } from './theme.js';
+import { getTheme, getThemePreference, setTheme, toggleTheme } from './theme.js';
 
 describe('theme', () => {
   const html = document.documentElement;
 
-  afterEach(() => {
+  afterEach(async () => {
+    setTheme('light', { transition: false });
     html.removeAttribute('data-theme');
     html.classList.remove('theme-transitioning');
+    await emulateMedia({ colorScheme: 'light' });
+  });
+
+  /** 等待 media query 的 change 事件送達 */
+  const nextTask = () => new Promise((resolve) => setTimeout(resolve, 50));
+
+  describe('system preference', () => {
+    it('applies the OS colour scheme and reports the preference separately', async () => {
+      await emulateMedia({ colorScheme: 'dark' });
+      setTheme('system', { transition: false });
+      expect(html.getAttribute('data-theme')).to.equal('dark');
+      expect(html.getAttribute('data-theme-preference')).to.equal('system');
+      expect(getTheme()).to.equal('dark');
+      expect(getThemePreference()).to.equal('system');
+    });
+
+    it('follows later OS changes until a fixed theme is set', async () => {
+      await emulateMedia({ colorScheme: 'light' });
+      setTheme('system', { transition: false });
+      expect(getTheme()).to.equal('light');
+
+      await emulateMedia({ colorScheme: 'dark' });
+      await nextTask();
+      expect(getTheme(), 'follows the OS to dark').to.equal('dark');
+      expect(html.classList.contains('theme-transitioning'), 'OS changes transition').to.be.true;
+
+      setTheme('light', { transition: false });
+      expect(html.hasAttribute('data-theme-preference')).to.be.false;
+      expect(getThemePreference()).to.equal('light');
+      await emulateMedia({ colorScheme: 'light' });
+      await emulateMedia({ colorScheme: 'dark' });
+      await nextTask();
+      expect(getTheme(), 'no longer follows the OS').to.equal('light');
+    });
+
+    it('keeps a single page-wide media listener when called repeatedly', async () => {
+      const shared = sharedState<{ listener?: unknown }>('theme@1', () => ({}));
+      const removed: unknown[] = [];
+      const original = MediaQueryList.prototype.removeEventListener;
+      MediaQueryList.prototype.removeEventListener = function (
+        this: MediaQueryList,
+        ...args: Parameters<MediaQueryList['removeEventListener']>
+      ) {
+        removed.push(args[1]);
+        return original.apply(this, args);
+      };
+      try {
+        setTheme('system', { transition: false });
+        const first = shared.listener;
+        setTheme('system', { transition: false });
+        expect(removed).to.include(first);
+        const second = shared.listener;
+        setTheme('dark', { transition: false });
+        expect(removed).to.include(second);
+        expect(shared.listener).to.be.undefined;
+      } finally {
+        MediaQueryList.prototype.removeEventListener = original;
+      }
+    });
+
+    it('stops following when an older copy (or a direct attribute write) sets a fixed theme', async () => {
+      await emulateMedia({ colorScheme: 'light' });
+      setTheme('system', { transition: false });
+      // 舊版副本的 setTheme('dark') 只改 data-theme，不知道 data-theme-preference
+      html.setAttribute('data-theme', 'dark');
+      await emulateMedia({ colorScheme: 'dark' });
+      await nextTask();
+      await emulateMedia({ colorScheme: 'light' });
+      await nextTask();
+      expect(getTheme(), 'the fixed theme stays').to.equal('dark');
+      expect(getThemePreference()).to.equal('dark');
+      expect(html.hasAttribute('data-theme-preference')).to.be.false;
+    });
+
+    it('stops following when another copy removed the preference attribute', async () => {
+      await emulateMedia({ colorScheme: 'light' });
+      setTheme('system', { transition: false });
+      html.removeAttribute('data-theme-preference');
+      await emulateMedia({ colorScheme: 'dark' });
+      await nextTask();
+      expect(getTheme()).to.equal('light');
+    });
+
+    it('switches to the opposite fixed theme with toggleTheme()', async () => {
+      await emulateMedia({ colorScheme: 'dark' });
+      setTheme('system', { transition: false });
+      expect(toggleTheme()).to.equal('light');
+      expect(getThemePreference()).to.equal('light');
+    });
   });
 
   it('switches between light and dark via <html data-theme>', () => {

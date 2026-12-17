@@ -48,6 +48,106 @@
 
 ## 三、各版本注意事項
 
+### 下一版（尚未發布）
+
+> 發布時改為實際版號。
+
+新增功能，沒有不相容的變更：
+
+- **新元件 `<aui-page-header>`（頁面標題區），`<aui-header>` 棄用**：Page Header 只負責標題與簡述的版面，其他內容都以 slot 放入，不依賴其他元件。
+  slot 有 `breadcrumb`、`tags`、`prefix`（標題左側，如返回鈕）、`heading`、`suffix`（緊接標題之後，如徽章）、`actions`、預設 slot（簡述）與 `footer`（如分頁）。
+  `<aui-header>` 改為 Page Header 的子類別，同樣具備這些 slot，現有寫法不需修改，但 `2.0.0` 將移除（連同 `@anchor-ui/core/header` 入口）。改寫方式：
+
+  ```html
+  <!-- 舊寫法 -->
+  <aui-header heading="JSON Formatter" hot favoritable @aui-favorite-change="…"></aui-header>
+
+  <!-- 新寫法：自行載入 tag 與 favorite-btn，收藏狀態綁在收藏鈕的 favorite 上，並監聽它的 aui-change -->
+  <aui-page-header heading="JSON Formatter">
+    <aui-tag slot="tags" variant="warning">HOT</aui-tag>
+    <aui-favorite-btn
+      slot="suffix"
+      size="lg"
+      label="我的最愛"
+      :favorite="isFavorite"
+      @aui-change="…"
+    ></aui-favorite-btn>
+  </aui-page-header>
+  ```
+
+  - `aui-favorite-change` 的 `detail.favorite` 與收藏鈕 `aui-change` 的 `detail.favorite` 相同。
+  - `<aui-header>` 會攔下收藏鈕的 `aui-change`、只對外發出 `aui-favorite-change`；改寫後 `aui-change` 會冒泡到 Page Header 之外，
+    外層若有監聽 `aui-change` 的程式（例如表單的變更追蹤），請以 `event.target` 區分來源。
+  - `<aui-header>` 的子元素若原本就帶有 `slot="prefix"`、`slot="suffix"` 或 `slot="footer"`，過去不會顯示，升級後會出現在對應位置。
+  - 型別 `HeaderHeadingLevel` 改名為 `PageHeaderHeadingLevel`（舊名稱保留為別名）。
+  - 載入 `@anchor-ui/core/header` 時會一併註冊 `<aui-page-header>`。
+
+- **`<aui-card>` 新增 `featured` 與 `badge` slot，`hot` / `hot-label` 棄用**：`featured` 只提供琥珀色外框，徽章改以 `badge` slot 放入任何內容。
+  `hot` 仍可使用（等同 `featured` 加上 HOT 徽標；`badge` slot 有內容時以 slot 為準），`2.0.0` 移除。改寫方式：
+
+  ```html
+  <!-- 舊寫法 -->
+  <aui-card heading="JWT Decoder" href="/jwt" hot></aui-card>
+
+  <!-- 新寫法 -->
+  <aui-card heading="JWT Decoder" href="/jwt" featured>
+    <aui-tag slot="badge" variant="warning">HOT</aui-tag>
+  </aui-card>
+  ```
+
+  - Card 不會註冊 `<aui-tag>`：只載入 `@anchor-ui/core/card` 時請另外載入 `@anchor-ui/core/tag`。徽章外觀改由 Tag 決定，與舊的 HOT 徽標略有不同。
+  - `hot-label="熱門"` 改為把文字放進徽章（`<aui-tag slot="badge">熱門</aui-tag>`）。
+
+- **`<aui-card>` 的連結可放在 light DOM**：在 `heading` slot 直接放入 `<a href>`，點擊範圍會延伸到整張卡片（stretched link），
+  伺服器輸出與搜尋引擎看得到這個連結，卡片內也可以放按鈕（加上 `position: relative; z-index: 1`）。既有的 `href` 屬性不變；兩種做法請擇一。
+  取捨：卡片上的文字無法以滑鼠選取；連結名稱只有連結文字（不含徽章）；頁面的全域連結樣式會套用在名稱上。
+  另外卡片外層改為 `position: relative`，放入卡片的絕對定位內容會以卡片為定位基準。
+
+  ```html
+  <aui-card description="…">
+    <a slot="heading" href="/articles/42">文章標題</a>
+  </aui-card>
+  ```
+
+- **`.card-grid` 的最小欄寬與間距可調整**：`--aui-card-grid-min-column-width`（預設 `270px`）與 `--aui-card-grid-gap`（預設 `var(--space-md)`）。
+
+- **主題可跟隨系統**：`setTheme('system')` 依 `prefers-color-scheme` 套用淺色或深色，系統設定改變時隨之切換；
+  `getTheme()` 仍回傳實際套用的 `light` / `dark`，新增的 `getThemePreference()` 回傳 `system`。型別 `ThemePreference` 一併匯出。
+- **`<aui-navbar>` 可替換區塊與設定快捷鍵**：
+  - `search` / `theme` slot 可整塊替換內建的搜尋鈕與主題開關（替換搜尋鈕後快捷鍵仍會分派 `aui-search`，不需要時設定 `no-search-shortcut`）。
+  - `search-shortcut` 設定快捷鍵（預設 `mod+k`，`mod` 在 Apple 平台為 ⌘、其他平台為 Ctrl；也可以是 `/` 這類單鍵，在輸入框中不作用），
+    `search-shortcut-label` 覆寫鍵帽文字。
+  - `theme-system` 讓主題開關改為「淺色 → 深色 → 跟隨系統」的三態按鈕（不再是 switch），名稱由 `theme-mode-label`（預設「主題：{mode}」）
+    與 `theme-light-label` / `theme-dark-label` / `theme-system-label` 組成。
+  - `aui-theme-change` 的 `detail` 新增 `preference`（即將設定的偏好，三態時可能為 `system`）。在監聽器中 preventDefault 後自行切換時，
+    請改呼叫 `setTheme(event.detail.preference)`；自行建立 `NavbarThemeChangeDetail`（如測試的假事件）時需補上 `preference`。
+  - `menuDrawer` 除了元素 id，也可以直接傳入元素（只能以 property 設定）。
+
+- **內建文字可替換並支援多語系**：新增 `registerLocale(lang, strings)`（`@anchor-ui/core/locale`，全量入口也有匯出）與完整的英文訊息表
+  `@anchor-ui/core/locales/en`。元件依 `<html lang>` 選用註冊的文字，切換 `lang` 時已顯示的元件隨之更新；元件屬性設定時仍然優先。
+  含 `{name}` 的文字是樣板（例如 `field.copy: 'Copy {label}'`），詳見 README「內建文字與多語系」。
+
+  ```ts
+  import { registerLocale } from '@anchor-ui/core/locale';
+  import { en } from '@anchor-ui/core/locales/en';
+
+  registerLocale('en', en);
+  ```
+
+  - 文字屬性（`close-label`、`search-label`、`confirm-text` 等）的預設值改為未設定（多數為 `undefined`，`<aui-favorite-btn>` 的 `label` 為空字串），
+    畫面上的文字改由訊息表提供，沒有註冊時與先前相同；屬性設為空字串時的結果也與先前相同。
+    以 JavaScript 讀取這些 property 會得到 `undefined`（`<aui-favorite-btn>` 的 `label` 為 `''`）而不是預設文字，
+    TypeScript 型別也從 `string` 變為 `string | undefined`；需要目前顯示的文字時請讀渲染結果。
+  - `copy-label`、`clear-label` 等會接上欄位標題的屬性，值不含 `{label}` 時沿用舊的組合方式，既有設定的結果不變。
+
+- **`<aui-output>` 新增中性狀態 `status="none"`**：灰底、不顯示圖示，螢幕閱讀器不念狀態前綴。預設值 `success` 會把一般結果讀成「成功：…」，
+  不是成功或失敗的結果請改設 `status="none"`；`2.0.0` 將把預設值改為 `none`，屆時需要成功樣式的地方請明確寫上 `status="success"`。
+- **`<aui-icon-button>` 新增 `error-label`**：操作失敗時播報的文字（預設「操作失敗」）。
+- **`<aui-tag>` 的字型可調整**：`--aui-tag-font-family`（預設為等寬字型 `--font-mono`），一般文字標籤可設為 `var(--font-ui)`。
+- **`styles.css` 為 SSR 預留元件升級前的高度**：`<aui-segmented>`、`<aui-breadcrumb>` 尚未升級（JS 載入前）時先佔住升級後的高度，
+  `<aui-footer>` 先貼齊頁面底部，載入時下方內容不會被推開。可用 `--aui-segmented-reserved-height`、`--aui-breadcrumb-reserved-height`、
+  `--aui-footer-reserved-height` 調整；只影響升級前的畫面，詳見 README「伺服器端渲染」。
+
 ### `1.1.0`
 
 Phase 5 的正式版，程式碼與 `1.1.0-beta.2` 相同。相對於 `1.0.0` 只有新增功能與錯誤修正，沒有不相容的變更。

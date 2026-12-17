@@ -1,4 +1,6 @@
 import { LitElement, html, nothing, type PropertyValues } from 'lit';
+import { formatMessage, localeStrings, LocaleController } from '../../internal/locale.js';
+import { codeViewStrings } from '../../locales/zh-tw.js';
 import { property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { styleMap } from 'lit/directives/style-map.js';
@@ -47,19 +49,26 @@ const chevron = html`
 export class AuiCodeView extends LitElement {
   static override styles = codeViewStyles;
 
+  constructor() {
+    super();
+    // 依 <html lang> 與 registerLocale() 更新內建文字
+    new LocaleController(this);
+  }
+
   /** 要顯示的程式碼（純文字） */
   @property({ type: String })
   code = '';
 
-  /** 檢視區的無障礙名稱 */
+  /** 檢視區的無障礙名稱；未設定時使用訊息表（預設「程式碼」） */
   @property({ type: String })
-  label = '程式碼';
+  label?: string;
 
   /**
-   * 摺疊鈕的無障礙名稱樣板：`{start}` 與 `{end}` 會換成區塊的起訖行號（從 1 起算）
+   * 摺疊鈕的無障礙名稱樣板：`{start}` 與 `{end}` 會換成區塊的起訖行號（從 1 起算）；
+   * 未設定時使用訊息表（預設「第 {start}–{end} 行」）
    */
   @property({ type: String, attribute: 'fold-label' })
-  foldLabel = '第 {start}–{end} 行';
+  foldLabel?: string;
 
   /** 已摺疊區塊的起始行（0 起算） */
   @state()
@@ -249,9 +258,13 @@ export class AuiCodeView extends LitElement {
             data-line=${i}
             tabindex=${i === activeFold ? 0 : -1}
             aria-expanded=${String(!isCollapsed)}
-            aria-label=${(this.foldLabel || '第 {start}–{end} 行')
-              .replace('{start}', String(i + 1))
-              .replace('{end}', String(end + 1))}
+            aria-label=${formatMessage(
+              this.foldLabel || localeStrings('codeView', codeViewStrings).foldLabel,
+              {
+                start: i + 1,
+                end: end + 1,
+              },
+            )}
           >
             ${chevron}
           </button>`;
@@ -295,7 +308,7 @@ export class AuiCodeView extends LitElement {
         class="code-view"
         part="base"
         role="region"
-        aria-label=${this.label}
+        aria-label=${this.label ?? localeStrings('codeView', codeViewStrings).label}
         tabindex="0"
         @keydown=${this.handleKeydown}
         @click=${this.handleClick}

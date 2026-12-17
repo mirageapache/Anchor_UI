@@ -29,7 +29,7 @@
 - [五、複合型與浮層元件規範 (Molecules, Organisms & Overlays)](#五複合型與浮層元件規範-molecules-organisms--overlays)
   - [5.1 卡片 (Card & Responsive Grid)](#51-卡片-card)
   - [5.2 拖放檔案上傳區 (Dropzone)](#52-拖放檔案上傳區-dropzone)
-  - [5.3 標頭列 (Header)](#53-標頭列-header)
+  - [5.3 頁面標題區 (Page Header)](#53-頁面標題區-page-header)
   - [5.4 手風琴說明與 FAQ (Doc / Accordion)](#54-手風琴說明與-faq-doc-accordion)
   - [5.5 懸浮氣泡提示 (Tooltip)](#55-懸浮氣泡提示-tooltip)
   - [5.6 吐司通知 (Toast Notification System)](#56-吐司通知-toast-notification-system)
@@ -51,7 +51,7 @@
    - 使用者帶著明確目的與高效率需求而來，介面重視高資訊密度、乾淨無干擾、邊框明晰與字元精準對齊。
    - 拒絕過度裝飾的厚重視覺或圓潤插畫，強調俐落的幾何結構與狀態反饋。
 2. **Signature Element (識別元素)**
-   - **等寬語意標籤 (Monospace Semantic Tokens)**：工具分類、程式碼、技術標記使用 `JetBrains Mono` 搭配語意色彩低飽和背景（Dim Background）與微透明邊框，營造如現代 IDE 語法高亮般的專業感。
+   - **等寬語意標籤 (Monospace Semantic Tokens)**：分類、程式碼、技術標記使用 `JetBrains Mono` 搭配語意色彩低飽和背景（Dim Background）與微透明邊框，營造如現代 IDE 語法高亮般的專業感。
 3. **無縫雙主題 (Dual Theme: Light / Dark)**
    - **Light Mode**：以現代 Slate-50（`#f8fafc`）為基底，結合純白卡片（`#ffffff`）與深海軍藍主調，清爽不刺眼。
    - **Dark Mode**：以 Slate-900（`#0f172a`）深邃冷黑為底，搭配 Slate-800（`#1e293b`）與加亮的天空藍/翠綠語意色，層次鮮明。
@@ -89,7 +89,7 @@
   --color-base: #ffffff; // 輸入框、程式區塊底色
   --color-bg: #f8fafc; // 全站頁面背景 (Slate-50)
   --color-surface: #f1f5f9; // 側欄、分段控制器軌道、次要容器 (Slate-100)
-  --color-surface-plus: #ffffff; // 工具卡片背景 (浮凸一階)
+  --color-surface-plus: #ffffff; // 卡片背景 (浮凸一階)
   --color-border: #e2e8f0; // 分隔線、一般邊框 (Slate-200)
   --color-ghost-border: #cbd5e1; // Ghost 按鈕邊框 (Slate-300，確保清晰度)
   --color-output-bg: #f0fdf4; // 成功輸出框淺綠底色 (Emerald-50)
@@ -152,7 +152,7 @@
   --color-info-dim: color-mix(in srgb, var(--color-info) 12%, transparent);
   --color-info-border: color-mix(in srgb, var(--color-info) 25%, transparent);
 
-  /* 5. Purple (Violet): WASM、進階演算法、特化工具標示 */
+  /* 5. Purple (Violet): WASM、進階演算法、特化功能標示 */
   --color-purple: #8b5cf6; // Violet 500: 主狀態色
   --color-purple-hover: #7c3aed; // Violet 600: 懸停態 (加深)
   --color-purple-light: #a78bfa; // Violet 400: 次級裝飾、淺態
@@ -368,7 +368,7 @@
 #### 字型應用準則
 
 1. **Inter**：用於所有標題、按鈕、導覽列、說明段落與表單標籤。
-2. **JetBrains Mono**：專門用於輸入框（Input）、輸出框（Output）、程式碼（Code/Pre）、分類標籤（Tag）與鍵盤鍵帽（Kbd）。
+2. **JetBrains Mono**：專門用於輸入框（Input）、輸出框（Output）、程式碼（Code/Pre）、分類標籤（Tag，一般文字標籤可用 `--aui-tag-font-family` 改為 Inter）與鍵盤鍵帽（Kbd）。
 3. **大小寫規範**：
    - 內文與描述採用句首大寫（Sentence case）。
    - 技術分類標籤（Tag）以小寫書寫（例：`json`, `uuid`, `wasm`）；專有名詞、代碼與狀態文字保留原本的大小寫（例：`US`, `HTTP 200`, `Verified`）。
@@ -395,13 +395,13 @@
 
 ### 2.4 圓角系統 (Border Radius)
 
-| Token           | 數值     | 典型用途                                          |
-| --------------- | -------- | ------------------------------------------------- |
-| `--radius-sm`   | `6px`    | 標籤 Tag、圖示小按鈕、模式切換選項、Tooltip       |
-| `--radius-md`   | `8px`    | 標準按鈕 (`.btn`)、輸入框 (`.input`)、Toast       |
-| `--radius-lg`   | `12px`   | 工具卡片 (`.card`)、分段控制器外框 (`.segmented`) |
-| `--radius-xl`   | `16px`   | 彈窗對話框 (`.alert`)、指令面板 (`.cp-dialog`)    |
-| `--radius-pill` | `9999px` | 圓形圖標、頭像、Logo、全角按鈕                    |
+| Token           | 數值     | 典型用途                                       |
+| --------------- | -------- | ---------------------------------------------- |
+| `--radius-sm`   | `6px`    | 標籤 Tag、圖示小按鈕、模式切換選項、Tooltip    |
+| `--radius-md`   | `8px`    | 標準按鈕 (`.btn`)、輸入框 (`.input`)、Toast    |
+| `--radius-lg`   | `12px`   | 卡片 (`.card`)、分段控制器外框 (`.segmented`)  |
+| `--radius-xl`   | `16px`   | 彈窗對話框 (`.alert`)、指令面板 (`.cp-dialog`) |
+| `--radius-pill` | `9999px` | 圓形圖標、頭像、Logo、全角按鈕                 |
 
 ---
 
@@ -895,7 +895,7 @@ JetBrains Mono 專屬等寬標籤，代表性的 IDE 語義色 Token 外觀：
 
 #### 1. 單行/區塊結果輸出框 (`.output`)
 
-帶有 4px 左側語意邊條，成功為翠綠、錯誤為珊瑚紅：
+帶有 4px 左側語意邊條，成功為翠綠、錯誤為珊瑚紅；不帶成功或失敗語意的一般結果用中性態（灰色，`<aui-output status="none">`，不顯示狀態圖示）：
 
 ```scss
 .output {
@@ -919,6 +919,12 @@ JetBrains Mono 專屬等寬標籤，代表性的 IDE 語義色 Token 外觀：
     border-color: var(--color-danger-border);
     border-left-color: var(--color-danger);
   }
+
+  &.is-neutral {
+    background: var(--color-surface);
+    border-color: var(--color-neutral-border);
+    border-left-color: var(--color-neutral);
+  }
 }
 
 .output-text {
@@ -937,6 +943,10 @@ JetBrains Mono 專屬等寬標籤，代表性的 IDE 語義色 Token 外觀：
 
   .is-error & {
     color: var(--color-danger-text);
+  }
+
+  .is-neutral & {
+    color: var(--color-text-primary);
   }
 }
 ```
@@ -1020,7 +1030,9 @@ JetBrains Mono 專屬等寬標籤，代表性的 IDE 語義色 Token 外觀：
 
 ## 五、複合型與浮層元件規範 (Molecules, Organisms & Overlays)
 
-### 5.1 工具卡片 (Card & Responsive Grid)
+### 5.1 卡片 (Card)
+
+內容卡片（文章、產品、工具等）與響應式格線。
 
 採用內在響應式格線：容器依自身寬度自適應填補欄數，無需大量 Media Queries。
 
@@ -1054,7 +1066,7 @@ JetBrains Mono 專屬等寬標籤，代表性的 IDE 語義色 Token 外觀：
     transform: translateY(-2px);
   }
 
-  &.card--hot {
+  &.card--featured {
     border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-border));
   }
 
@@ -1134,54 +1146,45 @@ JetBrains Mono 專屬等寬標籤，代表性的 IDE 語義色 Token 外觀：
 
 ---
 
-### 5.3 工具標頭列 (Tool Header)
+### 5.3 頁面標題區 (Page Header)
 
-整合工具標籤、HOT 徽標、H1 主標題、星號收藏按鈕與工具簡介：
+頁面頂部的標題區（`<aui-page-header>`）：元件只負責主標題與簡述的版面，其餘內容都以 slot 放入，由上而下為
+階層導覽（`breadcrumb`）、分類標籤（`tags`）、標題列、簡述（預設 slot）與頁尾區（`footer`，如分頁）。
+標題列左側為 `prefix`（返回鈕、圖示、頭像），標題之後緊接 `suffix`（收藏鈕、狀態徽章），右側為 `actions`（主要操作）；
+空間不足時 `actions` 換到下一行，不擠壓標題。沒有內容的 slot 不留空白間距。
 
 ```scss
-.header {
-  margin-bottom: var(--space-lg);
+.page-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
 }
 
-.header__title-row {
+// prefix、suffix 與 actions 的高度至少為標題第一行，換行時仍對齊第一行
+.page-header__prefix,
+.page-header__suffix,
+.page-header__actions {
   display: flex;
   align-items: center;
   gap: var(--space-sm);
-
-  h1 {
-    font-size: var(--text-3xl);
-    font-weight: var(--weight-black);
-    letter-spacing: -0.02em;
-    color: var(--color-text-primary);
-  }
+  min-height: calc(var(--aui-page-header-heading-size, var(--text-3xl)) * var(--leading-tight));
 }
 
-.header__fav-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-xs);
-  background: transparent;
-  border: none;
-  border-radius: var(--radius-md);
-  color: var(--color-text-muted);
-  cursor: pointer;
-  transition:
-    color var(--transition-fast),
-    transform var(--transition-fast);
+.page-header__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
 
-  &:hover,
-  &.is-favorite {
-    color: #f59e0b;
-    transform: scale(1.1);
-  }
-
-  &.is-favorite svg {
-    fill: #f59e0b;
-    stroke: #d97706;
-  }
+.page-header__title {
+  font-size: var(--aui-page-header-heading-size, var(--text-3xl));
+  font-weight: var(--weight-black);
+  letter-spacing: -0.02em;
+  color: var(--color-text-primary);
 }
 ```
+
+收藏鈕請放入 `suffix` slot 的 `<aui-favorite-btn>`（星號以 Warning 琥珀色表示已收藏）；舊的 `<aui-header>`（內建 HOT 徽標與收藏鈕）已棄用，改寫方式見升級手冊。
 
 ---
 
@@ -1640,7 +1643,7 @@ Shadcn/ui 風格黑色懸浮氣泡，帶微縮放動畫（`scale: 0.95 -> 1`）�
 
 獨立的站台頂部導覽列元件（Site Header），固定或吸頂於視窗上方（高度 64px）。整合品牌 Logo（含 Accent 亮點圓點）、自訂導覽選單插槽、快捷搜尋觸發鈕（內嵌 `⌘K` 鍵帽）與深淺主題切換開關，漢堡選單按鈕可與 Drawer 連動開闔：
 
-實作要點（`<aui-navbar>`）：吸附（`position: sticky`）設在 host 上，`position="fixed" | "static"` 可切換，頁面捲動後加上 `--shadow-sm` 陰影；響應式斷點以 Navbar 自身寬度（container query）判斷，寬度小於 768px 時隱藏導覽選單、顯示漢堡選單鈕，搜尋鈕只留圖示。漢堡選單以 `menu-drawer` 指定 `<aui-drawer>` 的 id；搜尋鈕點擊或按下 ⌘K（其他平台 Ctrl+K）時分派 `aui-search`；主題開關（`role="switch"`）分派可取消的 `aui-theme-change` 後以 `setTheme()` 切換。
+實作要點（`<aui-navbar>`）：吸附（`position: sticky`）設在 host 上，`position="fixed" | "static"` 可切換，頁面捲動後加上 `--shadow-sm` 陰影；響應式斷點以 Navbar 自身寬度（container query）判斷，寬度小於 768px 時隱藏導覽選單、顯示漢堡選單鈕，搜尋鈕只留圖示。漢堡選單以 `menu-drawer` 指定 `<aui-drawer>` 的 id（或以 property 傳入元素）；搜尋鈕點擊或按下快捷鍵（`search-shortcut`，預設 ⌘K，其他平台 Ctrl+K）時分派 `aui-search`；主題開關（預設 `role="switch"`，`theme-system` 時為「淺色 → 深色 → 跟隨系統」的三態按鈕）分派可取消的 `aui-theme-change` 後以 `setTheme()` 切換；搜尋鈕與主題開關可用 `search` / `theme` slot 替換。
 
 ```scss
 /* ─── 5.10 頂部導覽列 (Navbar: <aui-navbar>) ─── */

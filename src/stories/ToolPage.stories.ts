@@ -6,10 +6,11 @@ import '../components/button/index.js';
 import '../components/card/index.js';
 import '../components/dropzone/index.js';
 import '../components/field/index.js';
-import '../components/header/index.js';
+import '../components/favorite-btn/index.js';
 import '../components/input/index.js';
 import '../components/kbd/index.js';
 import '../components/output/index.js';
+import '../components/page-header/index.js';
 import '../components/segmented/index.js';
 import '../components/tag/index.js';
 import '../components/toast/index.js';
@@ -18,8 +19,7 @@ import type { AuiAccordion } from '../components/accordion/accordion.js';
 import type { AuiDropzone } from '../components/dropzone/dropzone.js';
 import type { FileDropDetail } from '../components/dropzone/dropzone.types.js';
 import type { AuiFavoriteBtn } from '../components/favorite-btn/favorite-btn.js';
-import type { AuiHeader } from '../components/header/header.js';
-import type { HeaderFavoriteChangeDetail } from '../components/header/header.types.js';
+import type { FavoriteChangeDetail } from '../components/favorite-btn/favorite-btn.types.js';
 import type { AuiInput } from '../components/input/input.js';
 import type { AuiOutput } from '../components/output/output.js';
 import type { AuiSegmented } from '../components/segmented/segmented.js';
@@ -90,17 +90,21 @@ const toolPage = () => html`
     class="container"
     style="display: grid; gap: 24px; padding-block: 32px; max-width: 880px;"
   >
-    <aui-header
+    <aui-page-header
       heading="JSON Formatter"
       description="格式化、驗證並壓縮 JSON 文件，所有運算皆在瀏覽器內完成，資料不會離開你的裝置。"
-      hot
-      favoritable
-      @aui-favorite-change=${(event: CustomEvent<HeaderFavoriteChangeDetail>) =>
-        ToastService.success(event.detail.favorite ? '已加入我的最愛' : '已從我的最愛移除')}
     >
       <aui-tag slot="tags" variant="brand">json</aui-tag>
       <aui-tag slot="tags">format</aui-tag>
-    </aui-header>
+      <aui-tag slot="tags" variant="warning">HOT</aui-tag>
+      <aui-favorite-btn
+        slot="suffix"
+        size="lg"
+        label="我的最愛"
+        @aui-change=${(event: CustomEvent<FavoriteChangeDetail>) =>
+          ToastService.success(event.detail.favorite ? '已加入我的最愛' : '已從我的最愛移除')}
+      ></aui-favorite-btn>
+    </aui-page-header>
 
     <aui-dropzone
       accept=".json"
@@ -166,8 +170,9 @@ const toolPage = () => html`
             heading="JWT Decoder"
             description="檢視 JSON Web Token 的 header、payload 與簽章。"
             href="#jwt"
-            hot
+            featured
           >
+            <aui-tag slot="badge" variant="warning">HOT</aui-tag>
             <aui-tag slot="tags" variant="info">jwt</aui-tag>
           </aui-card>
         </li>
@@ -206,7 +211,7 @@ export const Workflow: Story = {
     const output = query<AuiOutput>(canvasElement, 'aui-output');
     const dropzone = query<AuiDropzone>(canvasElement, 'aui-dropzone');
     const segmented = query<AuiSegmented>(canvasElement, 'aui-segmented');
-    const header = query<AuiHeader>(canvasElement, 'aui-header');
+    const favorite = query<AuiFavoriteBtn>(canvasElement, 'aui-favorite-btn');
     const zone = inShadow(dropzone, '.dropzone');
 
     await step('拖入 JSON 檔案：內容載入輸入框並格式化', async () => {
@@ -239,11 +244,10 @@ export const Workflow: Story = {
       await expect(output.value).not.toBe('');
     });
 
-    await step('加入我的最愛：Header 轉發事件並顯示通知', async () => {
-      const favorite = inShadow<AuiFavoriteBtn>(header, 'aui-favorite-btn');
+    await step('加入我的最愛：標題旁的收藏鈕切換後顯示通知', async () => {
       await favorite.updateComplete;
       await userEvent.click(inShadow(favorite, 'button'));
-      await expect(header.favorite).toBe(true);
+      await expect(favorite.favorite).toBe(true);
       await waitFor(() =>
         expect(
           visibleToasts(toastViewport()).some((toast) => toast.message === '已加入我的最愛'),

@@ -368,6 +368,27 @@ describe('AuiIconButton (<aui-icon-button>)', () => {
       expect(await el.copy()).to.be.false;
     });
 
+    it('announces the error with error-label, defaulting to 操作失敗', async () => {
+      const el = await fixture<AuiIconButton>(
+        html`<aui-icon-button preset="refresh"></aui-icon-button>`,
+      );
+      const live = () => el.shadowRoot!.querySelector('[role="status"]')!.textContent;
+      el.triggerFeedback('error');
+      await el.updateComplete;
+      expect(live()).to.equal('操作失敗');
+
+      el.errorLabel = '重新整理失敗';
+      el.triggerFeedback('error');
+      await el.updateComplete;
+      expect(live()).to.equal('重新整理失敗');
+
+      // 空字串不會讓播報變成空白
+      el.errorLabel = '';
+      el.triggerFeedback('error');
+      await el.updateComplete;
+      expect(live()).to.equal('操作失敗');
+    });
+
     it('lets the consumer take over a download by cancelling aui-download', async () => {
       const el = await fixture<AuiIconButton>(html`
         <aui-icon-button download-url="/files/report.pdf"></aui-icon-button>

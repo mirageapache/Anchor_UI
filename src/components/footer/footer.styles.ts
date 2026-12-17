@@ -6,6 +6,10 @@ export const footerStyles = css`
    * inline-size containment 讓 host 的內容寬度視為 0，因此明確撐滿容器寬度；
    * margin-top: auto 讓它在 flex 直向排列的頁面容器中被推到底部
    */
+  :host([hidden]) {
+    display: none !important;
+  }
+
   :host {
     display: block;
     box-sizing: border-box;

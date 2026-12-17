@@ -23,15 +23,21 @@ interface HeaderStoryArgs {
 }
 
 const meta: Meta<HeaderStoryArgs> = {
-  title: 'Components/Header',
+  title: 'Components/Header（已棄用）',
+  // 固定 id：改標題後既有的 components-header--* 連結仍有效
+  id: 'components-header',
   component: 'aui-header',
   parameters: {
     docs: {
       description: {
         component: `
-**Anchor UI — Header 頁面工具標頭列 (\`<aui-header>\`)**
+**Anchor UI — Header 頁面標頭 (\`<aui-header>\`，已棄用)**
 
-工具頁面頂部的複合展示列：分類標籤、HOT 推薦徽標、主標題（預設為 \`<h1>\`）、我的最愛收藏鈕與簡述文字，
+> ⚠️ **已棄用（1.2.0）**：請改用 [\`<aui-page-header>\`](?path=/docs/components-page-header--docs)，\`2.0.0\` 將移除本元件。
+> 本元件是 Page Header 的子類別，具備相同的 slot；\`hot\` 改為在 \`tags\` slot 放入 \`<aui-tag variant="warning">HOT</aui-tag>\`，
+> \`favoritable\` 改為在 \`suffix\` slot 放入 \`<aui-favorite-btn>\`。
+
+頁面頂部的複合展示列：分類標籤、HOT 推薦徽標、主標題（預設為 \`<h1>\`）、我的最愛收藏鈕與簡述文字，
 提供統一的頁首層次與字級節奏。
 
 - 內部組合 \`<aui-tag>\`（HOT 徽標）與 \`<aui-favorite-btn>\`（收藏鈕），載入本元件時會一併註冊。

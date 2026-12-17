@@ -22,7 +22,7 @@ const meta: Meta<AccordionStoryArgs> = {
         component: `
 **Anchor UI — Accordion 手風琴說明與 FAQ (\`<aui-accordion>\`)**
 
-以原生 \`<details>\` / \`<summary>\` 封裝的內容收折區塊，用於工具下方的操作說明、限制規範或常見問題。
+以原生 \`<details>\` / \`<summary>\` 封裝的內容收折區塊，用於頁面中的操作說明、限制規範或常見問題。
 展開時外框平滑高亮、標題箭頭旋轉；鍵盤操作（Enter / Space）沿用原生行為。
 
 - \`variant="doc"\`（預設）：使用指南的大區塊排版；\`variant="faq"\`：較緊湊，適合多個項目連續堆疊；\`variant="plain"\`：沒有外框、背景與分隔線，適合側欄的可收合選單。

@@ -10,8 +10,7 @@ interface CardStoryArgs {
   heading: string;
   description: string;
   href: string;
-  hot: boolean;
-  hotLabel: string;
+  featured: boolean;
   headingLevel: CardHeadingLevel;
   lines: number;
 }
@@ -23,12 +22,20 @@ const meta: Meta<CardStoryArgs> = {
     docs: {
       description: {
         component: `
-**Anchor UI — Card 工具卡片 (\`<aui-card>\`)**
+**Anchor UI — Card 卡片 (\`<aui-card>\`)**
 
-用於首頁或分類導覽的工具卡片，展示名稱、簡介（預設裁切為兩行）與標籤群。
-設定 \`href\` 時整張卡片是一個連結，具備 Hover 微浮凸與外框高亮；\`hot\` 以琥珀色外框與文字徽標標示推薦項目。
+展示一個項目（商品、文章、專案等）的名稱、簡介（預設裁切為兩行）與標籤群。
+\`featured\` 以琥珀色外框強調精選項目；需要文字標示時在 \`badge\` slot 放入徽章（不只依賴顏色傳達）。
 
-多張卡片請放進 \`.card-grid\` 容器（由 \`@anchor-ui/core/styles.css\` 提供），會依**容器寬度**自動調整欄數，不需 Media Query。
+整張卡片可點擊有兩種做法：
+- **在 \`heading\` slot 放入 \`<a href>\`（建議）**：連結在 light DOM，伺服器輸出與搜尋引擎看得到，點擊範圍延伸到整張卡片。
+  卡片內其他互動元素加上 \`position: relative; z-index: 1\` 即可單獨點擊；卡片上的文字無法以滑鼠選取。
+- **設定 \`href\`**：整張卡片包在元件內部的 \`<a>\` 中；伺服器輸出看不到連結，卡片內不可再放互動元素。
+
+多張卡片請放進 \`.card-grid\` 容器（由 \`@anchor-ui/core/styles.css\` 提供），會依**容器寬度**自動調整欄數，不需 Media Query；
+最小欄寬與間距可用 \`--aui-card-grid-min-column-width\`（預設 270px）/ \`--aui-card-grid-gap\` 調整。
+
+\`hot\` / \`hot-label\` 已棄用（2.0.0 移除），改用 \`featured\` 加上 \`<aui-tag slot="badge" variant="warning">HOT</aui-tag>\`。
 
 放入 \`icon\` slot 時改為左右排版（左側圖示、右側內容），適合 KPI 卡片；純裝飾的圖示請加上 \`aria-hidden="true"\`。
 `,
@@ -39,15 +46,10 @@ const meta: Meta<CardStoryArgs> = {
     heading: { control: 'text', description: '卡片名稱（或使用 heading slot）' },
     description: { control: 'text', description: '簡介描述（或使用預設 slot）' },
     href: { control: 'text', description: '連結網址；設定後整張卡片成為連結' },
-    hot: {
+    featured: {
       control: 'boolean',
-      description: 'HOT 推薦項目（琥珀色外框與徽標）',
+      description: '精選項目（琥珀色外框）',
       table: { defaultValue: { summary: 'false' } },
-    },
-    hotLabel: {
-      control: 'text',
-      description: 'HOT 徽標文字',
-      table: { defaultValue: { summary: 'HOT' } },
     },
     headingLevel: {
       control: 'inline-radio',
@@ -62,12 +64,10 @@ const meta: Meta<CardStoryArgs> = {
     },
   },
   args: {
-    heading: 'JSON Formatter',
-    description:
-      'Format, validate and minify JSON documents with syntax highlighting, tree view and error location hints.',
-    href: '#json',
-    hot: false,
-    hotLabel: 'HOT',
+    heading: '降噪耳機 Pro',
+    description: '主動降噪搭配通透模式，單次充電可連續播放 30 小時，支援多點連線與快速充電。',
+    href: '#product',
+    featured: false,
     headingLevel: 3,
     lines: 2,
   },
@@ -83,73 +83,79 @@ export const Default: Story = {
         heading=${args.heading}
         description=${args.description}
         href=${args.href || nothing}
-        ?hot=${args.hot}
-        hot-label=${args.hotLabel}
+        ?featured=${args.featured}
         .headingLevel=${args.headingLevel}
         .lines=${args.lines}
       >
-        <aui-tag slot="tags" variant="brand">json</aui-tag>
-        <aui-tag slot="tags">format</aui-tag>
+        <aui-tag slot="tags" variant="brand">耳機</aui-tag>
+        <aui-tag slot="tags">藍牙</aui-tag>
       </aui-card>
     </div>
   `,
 };
 
-const TOOLS = [
+const ARTICLES = [
   {
-    name: 'JSON Formatter',
-    desc: 'Format, validate and minify JSON documents with syntax highlighting and error location hints.',
+    title: '在 Web Components 中處理表單',
+    desc: '以 ElementInternals 讓自訂元素參與表單送出、驗證與重設，並在不支援的環境退回隱藏欄位。',
     tags: [
-      ['brand', 'json'],
-      ['neutral', 'format'],
+      ['brand', '前端'],
+      ['neutral', '表單'],
     ],
-    hot: true,
+    badge: '精選',
   },
   {
-    name: 'UUID Generator',
-    desc: 'Generate v4 / v7 UUIDs in bulk.',
-    tags: [['purple', 'uuid']],
-    hot: false,
+    title: '設計 token 的命名',
+    desc: '從色彩、間距到動態，整理一套可同時用於 SCSS 與 CSS 自訂屬性的命名規則。',
+    tags: [['purple', '設計系統']],
+    badge: '',
   },
   {
-    name: 'Base64',
-    desc: 'Encode and decode Base64 text and files.',
-    tags: [['success', 'encode']],
-    hot: false,
+    title: '無障礙的對話框',
+    desc: '原生 dialog 的焦點管理、ESC 關閉與背景鎖定，以及常見的螢幕閱讀器問題。',
+    tags: [['success', 'a11y']],
+    badge: '',
   },
   {
-    name: 'JWT Decoder',
-    desc: 'Inspect the header, payload and signature of a JSON Web Token without sending it anywhere.',
+    title: 'SSR 與自訂元素',
+    desc: '伺服器端輸出自訂元素時要注意的事：升級前的版面、light DOM 內容與 hydration 的順序。',
     tags: [
-      ['info', 'jwt'],
-      ['neutral', 'security'],
+      ['info', 'SSR'],
+      ['neutral', '效能'],
     ],
-    hot: true,
+    badge: '新',
   },
   {
-    name: 'Regex Tester',
-    desc: 'Test regular expressions with live match highlighting.',
-    tags: [['warning', 'regex']],
-    hot: false,
+    title: '容器查詢實戰',
+    desc: '以元件自身寬度切換版面，取代依視窗寬度的 Media Query。',
+    tags: [['warning', 'CSS']],
+    badge: '',
   },
   {
-    name: 'Hash Calculator',
-    desc: 'MD5, SHA-1, SHA-256 and SHA-512 digests computed locally with WebAssembly.',
+    title: '發布流程自動化',
+    desc: '以 Conventional Commits 與 release-please 產生版號與變更紀錄，並在 CI 驗證後發布。',
     tags: [
-      ['purple', 'wasm'],
-      ['neutral', 'hash'],
+      ['purple', 'CI'],
+      ['neutral', '發布'],
     ],
-    hot: false,
+    badge: '',
   },
 ] as const;
 
-const toolGrid = () => html`
+// 文章標題放在 heading slot 的 <a>：伺服器輸出看得到連結，整張卡片可點擊
+const articleGrid = () => html`
   <ul class="card-grid">
-    ${TOOLS.map(
-      (tool) => html`
+    ${ARTICLES.map(
+      (article) => html`
         <li>
-          <aui-card heading=${tool.name} description=${tool.desc} href="#tool" ?hot=${tool.hot}>
-            ${tool.tags.map(
+          <aui-card description=${article.desc} ?featured=${article.badge === '精選'}>
+            <a slot="heading" href="#article">${article.title}</a>
+            ${
+              article.badge
+                ? html`<aui-tag slot="badge" variant="warning">${article.badge}</aui-tag>`
+                : nothing
+            }
+            ${article.tags.map(
               ([variant, label]) =>
                 html`<aui-tag slot="tags" .variant=${variant}>${label}</aui-tag>`,
             )}
@@ -167,7 +173,7 @@ export const ResponsiveGrid: Story = {
       data-testid="resizable"
       style="resize: horizontal; overflow: auto; width: 900px; max-width: 100%; min-width: 180px; padding: 16px; border: 1px dashed var(--color-border);"
     >
-      ${toolGrid()}
+      ${articleGrid()}
     </div>
   `,
   play: async ({ canvasElement, step }) => {
@@ -196,25 +202,59 @@ export const ResponsiveGrid: Story = {
   },
 };
 
-export const HotAndStatic: Story = {
+/** 精選外框與徽章：`featured` 只加外框，徽章以 `badge` slot 放入（可放任何文字或元件） */
+export const FeaturedAndBadge: Story = {
   render: () => html`
     <div class="card-grid" style="max-width: 640px;">
-      <aui-card heading="Link card" description="設定 href：整張卡片可點擊" href="#link"></aui-card>
+      <aui-card heading="一般卡片" description="未設定 featured"></aui-card>
+      <aui-card heading="精選卡片" description="featured：琥珀色外框" featured></aui-card>
       <aui-card
-        heading="HOT link card"
-        description="hot：琥珀色外框與徽標"
-        href="#hot"
-        hot
-      ></aui-card>
-      <aui-card heading="Static card" description="未設定 href：靜態容器，無懸停回饋"></aui-card>
-      <aui-card
-        heading="自訂徽標文字"
-        description="hot-label 可改為在地化文字"
-        hot
-        hot-label="熱門"
-      ></aui-card>
+        heading="限時優惠"
+        description="badge slot 放入徽章；設定 href 時徽章會納入連結名稱"
+        featured
+      >
+        <aui-tag slot="badge" variant="warning">-30%</aui-tag>
+      </aui-card>
+      <aui-card heading="開源專案" description="徽章不一定搭配精選外框">
+        <aui-tag slot="badge" variant="success">v2.0</aui-tag>
+      </aui-card>
     </div>
   `,
+};
+
+/**
+ * 兩種連結做法：heading slot 放入 `<a>`（建議，點擊範圍延伸到整張卡片）或設定 `href`。
+ * 第一張卡片的「加入收藏」按鈕加上 `position: relative; z-index: 1`，可在卡片內單獨點擊。
+ */
+export const Links: Story = {
+  render: () => html`
+    <div class="card-grid" style="max-width: 640px;">
+      <aui-card description="連結在 light DOM：伺服器輸出看得到，整張卡片可點擊">
+        <a slot="heading" href="#project">專案：Anchor UI</a>
+        <button slot="tags" type="button" style="position: relative; z-index: 1">加入收藏</button>
+      </aui-card>
+      <aui-card heading="設定 href" description="整張卡片包在元件內部的連結中" href="#href">
+      </aui-card>
+      <aui-card heading="靜態卡片" description="未設定連結：靜態容器，無懸停回饋"></aui-card>
+    </div>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const [stretched] = canvasElement.querySelectorAll('aui-card');
+    const link = stretched.querySelector('a')!;
+    const button = stretched.querySelector('button')!;
+    const base = inShadow(stretched, '[part="base"]');
+
+    await step('卡片角落點到的是 slot 中的連結', async () => {
+      const box = base.getBoundingClientRect();
+      await expect(document.elementFromPoint(box.right - 4, box.bottom - 4)).toBe(link);
+    });
+
+    await step('position: relative; z-index: 1 的按鈕疊在延伸範圍之上', async () => {
+      const box = button.getBoundingClientRect();
+      const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+      await expect(hit).toBe(button);
+    });
+  },
 };
 
 const trendIcon = html`

@@ -196,7 +196,7 @@ describe('AuiHeader (<aui-header>)', () => {
       );
       expect(part(el, 'actions').hidden).to.be.true;
       // 標題組佔滿整列，沒有被空的操作容器與間距擠掉
-      const group = el.shadowRoot!.querySelector('.header__title-group')!;
+      const group = el.shadowRoot!.querySelector('.page-header__title-group')!;
       expect(group.getBoundingClientRect().width).to.equal(400);
     });
 

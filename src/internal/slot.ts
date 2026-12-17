@@ -27,7 +27,13 @@ export function hasLightContent(host: Element, slotName = ''): boolean {
 export class LightContentController implements ReactiveController {
   private observer?: MutationObserver;
 
-  constructor(private host: ReactiveControllerHost & Element) {
+  /**
+   * @param attributes 除了 `slot` 之外也要監看的 light DOM 屬性（例如 Card 依 slot 中連結的 `href` 決定版面）
+   */
+  constructor(
+    private host: ReactiveControllerHost & Element,
+    private attributes: readonly string[] = [],
+  ) {
     host.addController(this);
   }
 
@@ -41,7 +47,7 @@ export class LightContentController implements ReactiveController {
       characterData: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['slot'],
+      attributeFilter: ['slot', ...this.attributes],
     });
   }
 

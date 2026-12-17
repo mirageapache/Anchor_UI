@@ -50,6 +50,20 @@ describe('AuiTag (<aui-tag>)', () => {
     expect(wrapper.querySelector<AuiTag>('[preserve-case]')!.preserveCase).to.be.true;
   });
 
+  it('uses the monospace font unless --aui-tag-font-family is set', async () => {
+    const wrapper = await fixture<HTMLDivElement>(html`
+      <div>
+        <aui-tag>mono</aui-tag>
+        <aui-tag style="--aui-tag-font-family: serif">serif</aui-tag>
+      </div>
+    `);
+    const [mono, serif] = [...wrapper.querySelectorAll<AuiTag>('aui-tag')].map(
+      (el) => getComputedStyle(el.shadowRoot!.querySelector('.tag')!).fontFamily,
+    );
+    expect(mono).to.include('monospace');
+    expect(serif).to.equal('serif');
+  });
+
   it('supports prefix and suffix slots', async () => {
     const el = await fixture<AuiTag>(html`
       <aui-tag>
