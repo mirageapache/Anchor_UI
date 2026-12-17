@@ -136,7 +136,8 @@
 
   - 文字屬性（`close-label`、`search-label`、`confirm-text` 等）的預設值改為未設定（多數為 `undefined`，`<aui-favorite-btn>` 的 `label` 為空字串），
     畫面上的文字改由訊息表提供，沒有註冊時與先前相同；屬性設為空字串時的結果也與先前相同。
-    以 JavaScript 讀取這些 property 會得到 `''` 而不是預設文字；需要目前顯示的文字時請讀渲染結果。
+    以 JavaScript 讀取這些 property 會得到 `undefined`（`<aui-favorite-btn>` 的 `label` 為 `''`）而不是預設文字，
+    TypeScript 型別也從 `string` 變為 `string | undefined`；需要目前顯示的文字時請讀渲染結果。
   - `copy-label`、`clear-label` 等會接上欄位標題的屬性，值不含 `{label}` 時沿用舊的組合方式，既有設定的結果不變。
 
 - **`<aui-output>` 新增中性狀態 `status="none"`**：灰底、不顯示圖示，螢幕閱讀器不念狀態前綴。預設值 `success` 會把一般結果讀成「成功：…」，

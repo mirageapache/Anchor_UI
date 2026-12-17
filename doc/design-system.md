@@ -1066,7 +1066,7 @@ JetBrains Mono 專屬等寬標籤，代表性的 IDE 語義色 Token 外觀：
     transform: translateY(-2px);
   }
 
-  &.card--hot {
+  &.card--featured {
     border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-border));
   }
 

@@ -91,7 +91,7 @@ _非獨立 UI 元件，但為所有元件實作之外觀基礎與依賴單一事
 12. **Card（卡片）**
     - **自訂標籤**：`<aui-card>`
     - **說明**：用於首頁、列表或分類導覽的內容卡片（文章、產品、工具等），展示標題、簡介描述、標籤群與連結。
-    - **狀態與能力**：支援 Hover 微抬升（`translateY(-2px)`）與外框品牌色高亮、HOT 推薦外框特效、文字行數裁切（Line Clamp）。
+    - **狀態與能力**：支援 Hover 微抬升（`translateY(-2px)`）與外框品牌色高亮、精選外框（`featured`）與徽章 slot、文字行數裁切（Line Clamp）。
 
 13. **Accordion（手風琴說明與 FAQ）**
     - **自訂標籤**：`<aui-accordion>`
@@ -186,7 +186,7 @@ _來源為 `1.0.0-beta` 的整合測試回饋；排程與驗收條件見 [`ancho
 |  14  | **FileUpload Dropzone**  | `<aui-dropzone>`              |    Molecule     | 虛線框拖放上傳區，Dragover 琥珀金背景與邊框染色提示。                                              |
 |  15  | **Favorite Toggle**      | `<aui-favorite-btn>`          |    Molecule     | 星號收藏按鈕，微縮放彈跳動態與實心琥珀金高亮。                                                     |
 |  16  | **Code View**            | `<aui-code-view>`             |    Molecule     | IDE 風格代碼檢視區，Sticky 黏性行號列與程式碼摺疊。                                                |
-|  17  | **Header**               | `<aui-header>`                |    Molecule     | 整合標籤、HOT 徽標、H1 標題、收藏鈕與簡述的頁首展示容器。                                          |
+|  17  | **Page Header**          | `<aui-page-header>`           |    Molecule     | 頁面標題區（H1 與簡述），階層導覽、標籤、操作等以 slot 放入；取代已棄用的 `<aui-header>`。         |
 |  18  | **Drawer**               | `<aui-drawer>`                |   Navigation    | 可收合抽屜側邊欄，支援側滑展開/收合、遮罩與背景捲動鎖定。                                          |
 |  19  | **Navbar**               | `<aui-navbar>`                |   Navigation    | 64px 獨立頂部導覽列，整合 Logo、搜尋按鈕、導覽選單與主題切換。                                     |
 |  20  | **Footer**               | `<aui-footer>`                |   Navigation    | 獨立通用頁尾，整合版權宣告、版本資訊、外部連結與次要選單。                                         |
