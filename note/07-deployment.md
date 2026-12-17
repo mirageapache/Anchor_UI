@@ -1,6 +1,6 @@
 # 部署與發布操作筆記
 
-> 對應任務：Phase 2 TASK-205（發布）；Phase 3 TASK-308（Storybook 預覽部署）；Phase 4 TASK-405（自動發布流程 release-please；npm registry 發布尚未建置）
+> 對應任務：Phase 2 TASK-205（發布）；Phase 3 TASK-308（Storybook 預覽部署）；Phase 4 TASK-405（自動發布流程：`v1.2.0-beta` 之前為 release-please，之後改為推送 tag 發布；npm registry 發布尚未建置）
 > 正式流程規範見 [`doc/anchor-ui-release-guide.md`](../doc/anchor-ui-release-guide.md)，版號觀念見 [06-semver-release.md](./06-semver-release.md)。本篇是「忘記怎麼做時照著做」的操作速查。
 
 ## 1. 這個專案的「部署」是什麼
@@ -9,7 +9,7 @@ Anchor UI 是元件庫，不是網站，所以沒有「部署到伺服器」這�
 
 | 項目                         | 現況                                                                                           |
 | ---------------------------- | ---------------------------------------------------------------------------------------------- |
-| 版本發布                     | ✅ 合併 release-please 開的 release PR → 自動打 tag、建立 GitHub Release 並附上 tarball        |
+| 版本發布                     | ✅ 推送 `v<版號>` tag → CI 驗證、打包並建立附上 tarball 的 GitHub Release                      |
 | 交付給其他專案               | ✅ 以 Release 的 tarball 網址安裝（見第 3 節），或本機用 yalc                                  |
 | Storybook 線上文件與 PR 預覽 | ✅ 已啟用（Phase 3 TASK-308，見第 6 節）：PR 預覽自動部署並留言連結，`main` 更新時發布線上文件 |
 | 發布到 npm registry          | ❌ 尚未建置                                                                                    |
@@ -18,23 +18,29 @@ Phase 1 做過的那次部署，就是發布 `v0.1.0-alpha`（PR #2 + tag），�
 
 ## 2. 發布一個版本
 
-自 `v0.3.0-beta` 之後由 release-please 自動處理，不再手動改版號、打 tag（手動建立的版本會讓 release-please 的版號計算錯亂）。完整說明見 [`doc/anchor-ui-release-guide.md`](../doc/anchor-ui-release-guide.md) 第二節。
+何時發布、版號為何由自己決定：推送 `v<版號>` tag 後，驗證、CI、打包與發布全部自動完成。版號只來自 tag，`package.json` 的 `version` 固定為 `0.0.0-development`，不要修改。完整說明見 [`doc/anchor-ui-release-guide.md`](../doc/anchor-ui-release-guide.md) 第二節。
 
-1. 變更照常經 `develop` → PR 合併進 `main`。
-2. Release Please workflow 會開啟或更新唯一的 release PR「`chore(release): v<下一版>`」（版號一律是預覽版）。只有 `docs`、`ci`、`chore` 等不列入 CHANGELOG 的變更時不會開 PR。
-3. 要發布時，檢查 release PR 的版號與 CHANGELOG（版號由 release-please 改，不要手動改）。CI 若停在等待核准，在 PR 頁面按「Approve workflows to run」；必要檢查全部通過後合併。
-4. 之後自動完成：打 tag → 草稿 Release → 等 CI、`pnpm release:pack` → 附上 tarball 並公開 → `main` 合併回 `develop`。本機記得 `git pull`。
-5. 查看結果：
+1. **預覽版**：在 `develop` 上（已 pull、已 push）
 
    ```bash
-   gh run list --workflow release-please.yml --limit 3
+   pnpm release:tag                 # 顯示上一個版本與建議的版號
+   pnpm release:tag 1.3.0-beta.1    # 檢查並預覽版本說明，確認後建立並推送 tag
+   ```
+
+2. **正式版**：先開 `develop → main` 的 PR 並合併（merge commit），再到 `main` 上 `git pull` 後 `pnpm release:tag 1.3.0`。
+3. 之後自動完成：驗證 tag（格式、分支、版號順序）→ 等該 commit 的 CI → 以 tag 的版號建置打包 → 產生版本說明 → 公開附上 tarball 的 Release（預覽版標為 Pre-release）。
+4. 查看結果：
+
+   ```bash
+   gh run list --workflow release.yml --limit 3
    gh release view v<版號>
    ```
 
-6. 預覽版測試通過、要發正式版時：在 `develop` 上 `git commit --allow-empty -m "chore(release): 發布 0.4.0 正式版" -m "Release-As: 0.4.0"`，經 PR 合併進 `main`，release PR 就會改成正式版號。type 與 scope 必須是 `chore(release)`（才會列入 CHANGELOG 並開出 release PR）；`"prerelease"` 固定為 `true`，不需修改也不需改回。
-7. 發布後更新 `doc/anchor-ui-release-guide.md` 的里程碑表格。
+5. 發布後更新 `doc/anchor-ui-release-guide.md` 的里程碑表格。
 
-（建議）合併 release PR 前在本機預演：`pnpm release:pack` 與 `pnpm smoke`。
+規則：預覽版可從 `develop` 或 `main` 發布，且必須比所有既有版本新；正式版只能從 `main` 發布，且必須比所有既有正式版新。不符合時 CI 在打包前就會中止。
+
+（建議）推送前預演：`pnpm release:tag <版號> --dry-run`、`RELEASE_TAG=v<版號> pnpm release:pack` 與 `pnpm smoke`。
 
 ## 3. 在其他專案導入元件庫
 
@@ -87,17 +93,16 @@ pnpm dev:yalc
 
 ## 4. 常見陷阱
 
-| 狀況                                         | 原因與處理                                                                                                                                                                                                                 |
-| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 手動建立了 tag 或 Release                    | 不要這樣做：release-please 不知道這個版本，版號計算與 CI 的 `release:verify --all-tags` 都會出錯。刪除該 Release 與 tag（`gh release delete <tag> --cleanup-tag --yes`、`git tag -d <tag>`），改走 release PR。            |
-| release-please 沒有開 release PR             | Settings → Actions → General 未勾選「Allow GitHub Actions to create and approve pull requests」（log 會顯示權限錯誤）；或自上次發布以來沒有會列入 CHANGELOG 的 commit（log 顯示 `No user facing commits found`，正常）。   |
-| release PR 無法合併（`Merging was blocked`） | 必要檢查還沒通過。CI 停在等待核准時按「Approve workflows to run」；完全沒有 CI 時 Close → Reopen 該 PR。手動 Run workflow 的檢查不算進 PR。                                                                                |
-| CHANGELOG 同一筆出現兩次                     | develop → main 的 PR 標題用了 Conventional Commits 格式，被寫進合併 commit 的內文而再讀一次。這類 PR 標題改用一般描述（例如 `合併 develop：Phase 4 Drawer`），並以「Create a merge commit」合併（發布指南第二節第 1 點）。 |
-| `Publish release` job 失敗                   | Release 仍是草稿，消費端看不到。修正後重跑失敗的 job，或 Actions → Release → Run workflow 輸入 tag；Release 已存在時只會覆蓋上傳 tarball 並公開。                                                                          |
-| `Merge main back into develop` job 失敗      | 有衝突或 `develop` 剛好被更新。手動 `git switch develop && git pull && git merge origin/main && git push`。                                                                                                                |
-| Windows 建置時找不到 `#module-sync-enabled`  | 目錄太深超過 260 字元路徑限制，換到路徑較短的目錄建置。                                                                                                                                                                    |
-| 手動 `npm pack` 產出壞掉的 tarball           | 建置失敗時 `npm pack` 仍會打包。一律用 `pnpm release:pack`，任一步驟失敗就不會打包。                                                                                                                                       |
-| 發布後切回 `develop` 時 `package.json` 擋住  | commit 時 lint-staged 的 prettier 改寫了換行符號，內容沒變；`git diff` 確認無實質差異後 `git restore package.json`。                                                                                                       |
+| 狀況                                        | 原因與處理                                                                                                                                                                                                          |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| tag 推錯了（版號或 commit），還沒發布       | 刪除遠端與本機的 tag 後重打：`git push origin :refs/tags/<tag> && git tag -d <tag>`。已經發布的版本不要刪除或移動 tag，改發下一個版號。                                                                             |
+| `Verify the tag can be released` 失敗       | tag 不符合發布規則（分支或版號順序，log 列出原因）。此時還沒有 Release，刪除 tag 改正後再推送。                                                                                                                     |
+| `Wait for required CI checks to pass` 失敗  | 該 commit 的 CI 未通過。修正後在新的 commit 上打新的版號；偶發失敗時重跑 CI，再重跑 Release workflow。                                                                                                              |
+| `Publish GitHub Release` job 失敗           | 修正後重跑失敗的 job，或 Actions → Release → Run workflow 輸入 tag。已公開的 Release 不會被覆蓋（需要時勾選 `overwrite-published`）。                                                                               |
+| 從 GitHub 網頁建立了 Release                | 網頁發布 Release 時會建立 tag 並觸發發布，但 Release 已公開，workflow 不會覆蓋，結果沒有 tarball。刪除該 Release 與 tag（`gh release delete <tag> --cleanup-tag --yes`、`git tag -d <tag>`），改用推送 tag 的方式。 |
+| Windows 建置時找不到 `#module-sync-enabled` | 目錄太深超過 260 字元路徑限制，換到路徑較短的目錄建置。                                                                                                                                                             |
+| 手動 `npm pack` 產出壞掉的 tarball          | 建置失敗時 `npm pack` 仍會打包。一律用 `pnpm release:pack`，任一步驟失敗就不會打包。                                                                                                                                |
+| 發布後切回 `develop` 時 `package.json` 擋住 | commit 時 lint-staged 的 prettier 改寫了換行符號，內容沒變；`git diff` 確認無實質差異後 `git restore package.json`。                                                                                                |
 
 ## 5. 之後會改變的部分
 

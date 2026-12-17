@@ -23,7 +23,7 @@
 
 ```text
 Anchor_UI/
-├── .github/workflows/           # CI、發布（release-please）、Storybook 部署、通知、Dependabot 自動合併
+├── .github/workflows/           # CI、發布（推送 tag 觸發）、Storybook 部署、通知、Dependabot 自動合併
 ├── .husky/                      # Git Hooks (pre-commit, commit-msg)
 ├── .storybook/                  # Storybook 配置與雙主題切換工具列
 ├── doc/                         # 規格規劃文件
@@ -31,7 +31,7 @@ Anchor_UI/
 │   ├── design-system.md         # 樣式系統與 Design Tokens 字典
 │   ├── anchor-ui-components-list.md # 共用元件規格清單
 │   ├── anchor-ui-development-schedule.md # Phase 0 ~ 6 開發排程
-│   ├── anchor-ui-release-guide.md # 發布流程（release-please）
+│   ├── anchor-ui-release-guide.md # 發布流程（以 tag 發布）
 │   ├── anchor-ui-upgrade-guide.md # 升級遷移手冊（給使用端）
 │   └── development.md           # 本文件
 ├── examples/                    # Vue 3 / Angular / React 整合範例與測試
@@ -132,10 +132,12 @@ pnpm verify:package
 
 | 指令                  | 說明                                                                                                                                                                                                                           |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `pnpm release:verify` | 檢查版號是否為合法 SemVer；`--tag v<版號>` 檢查與 tag 一致，`--all-tags` 檢查所有既有 tag                                                                                                                                      |
-| `pnpm release:pack`   | 發布預演：建置 → 套件驗證 → 體積 → 版號檢查 → 產出 tarball 至 `release/`（不含安裝時會執行的生命週期腳本）                                                                                                                     |
+| `pnpm release:tag`    | 發布：不帶版號時顯示建議的下一個版號；`pnpm release:tag 1.3.0-beta.1` 檢查、預覽版本說明，確認後建立並推送 tag（推送後由 CI 發布）                                                                                             |
+| `pnpm release:verify` | 檢查版號是否為合法 SemVer；`--tag v<版號>` 檢查這個 tag 能否發布（所在分支、版號順序）                                                                                                                                         |
+| `pnpm release:notes`  | 依 Conventional Commits 產生某個 tag 的版本說明（`--tag v<版號>`）                                                                                                                                                             |
+| `pnpm release:pack`   | 發布預演：建置 → 套件驗證 → 體積 → 版號檢查 → 產出 tarball 至 `release/`（不含安裝時會執行的生命週期腳本；`RELEASE_TAG=v<版號>` 時寫入該版號）                                                                                 |
 | `pnpm smoke`          | 跨框架冒煙測試：以 tarball 安裝到 `smoke/` 的 Vue 3 / Angular / React / Angular SSR 專案並做型別檢查與正式建置，`angular-ssr` 另外檢查伺服器輸出與 hydration（需先 build；可指定 `vue3`、`angular`、`react` 或 `angular-ssr`） |
-| `pnpm test:scripts`   | 部署腳本的測試（`scripts/*.test.mjs`：gh-pages 發布與 PR 預覽留言，對本機暫存 repo 與假 API 驗證）                                                                                                                             |
+| `pnpm test:scripts`   | 部署與發布腳本的測試（`scripts/*.test.mjs`：gh-pages 發布、PR 預覽留言、版號規則與版本說明，對本機暫存 repo 與假 API 驗證）                                                                                                    |
 
 **開發與程式碼品質**
 
@@ -190,8 +192,9 @@ Storybook 由 `.github/workflows/storybook-preview.yml` 自動部署到 GitHub P
 ## 版本與發布
 
 - 版號遵循 SemVer，每個 Phase 先發布 `-beta` 預覽版，測試通過後再發布正式版（例如 `v0.3.0-beta` → `v0.3.0`）。
-- 發布由 [release-please](https://github.com/googleapis/release-please) 自動化：變更合併進 `main` 後，會依 Conventional Commits 自動開啟或更新一個 release PR（版號與 `CHANGELOG.md`）；合併該 PR 即自動打 tag，並建立附上 tarball 的 [GitHub Release](https://github.com/mirageapache/Anchor_UI/releases)。
-- 完整流程、預覽版切換為正式版的方式與檢查清單見 [`anchor-ui-release-guide.md`](anchor-ui-release-guide.md)。
+- 以 tag 發布：何時發布、版號為何由維護者決定。預覽版在 `develop` 上、正式版在 `main` 上執行 `pnpm release:tag <版號>`（或直接推送 `v<版號>` tag），CI 驗證 tag 與該 commit 後打包，建立附上 tarball 的 [GitHub Release](https://github.com/mirageapache/Anchor_UI/releases)，版本說明依 Conventional Commits 產生。
+- 版號只來自 tag：repo 中 `package.json` 的 `version` 固定為 `0.0.0-development`，不隨發布修改。
+- 完整流程、發布規則與失敗處理見 [`anchor-ui-release-guide.md`](anchor-ui-release-guide.md)。
 
 ---
 

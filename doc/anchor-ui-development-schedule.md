@@ -485,9 +485,9 @@
 
 ### 3. CD 發布流水線標準 (Continuous Delivery)
 
-1. **Version Bump**：合併至 `main` 後，release-please 依 Conventional Commits 自動開啟或更新 release PR（版號、`CHANGELOG.md`）；預覽版自動計算，正式版以 `Release-As` 指定。
-2. **Release & Tag**：release PR 合併後，自動建立 Git Tag 與草稿 Release。
-3. **Package Publishing**：等待必要 CI、建置驗證並打包後，附上 tarball 公開 GitHub Release（不發布至 npm registry）；`main` 的推送同時將最新 Storybook 部署至 GitHub Pages。
+1. **Version & Tag**：由維護者決定發布時機與版號，推送 `v<版號>` tag（預覽版在 `develop` 或 `main`，正式版只在 `main`）。`v1.2.0-beta` 之前由 release-please 依 Conventional Commits 開 release PR 計算版號，之後改為以 tag 發布。
+2. **Verify**：CI 檢查 tag 的格式、所在分支與版號順序，並等待該 commit 的必要 CI 通過。
+3. **Package Publishing**：以 tag 的版號建置、驗證並打包後，附上 tarball 與依 Conventional Commits 產生的版本說明公開 GitHub Release（不發布至 npm registry）；`main` 的推送同時將最新 Storybook 部署至 GitHub Pages。
 4. **Lockstep Deployment**：消費端改用新版的 tarball 網址重新安裝，即鎖定於該版本。
 5. 詳細流程與失敗處理見 `doc/anchor-ui-release-guide.md`。
 

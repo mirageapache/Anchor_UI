@@ -3,8 +3,8 @@ name: Dependabot Auto-merge
 # Dependabot 的版本更新 PR（目標 develop）通過 CI 後自動合併。
 #
 # 不採用官方範例的 gh pr merge --auto：develop 沒有必要檢查（Ruleset 只保護 main），對這樣的分支開啟自動合併
-# 會立刻合併、不等 CI；而為 develop 加上必要檢查，又會擋住 release-please.yml 的 sync-develop
-# （以 GITHUB_TOKEN 直接推送 develop）與手動推送。因此改在 CI 完成後檢查條件，合併 CI 驗證過的那個 commit。
+# 會立刻合併、不等 CI；而為 develop 加上必要檢查，又會擋住直接推送到 develop。
+# 因此改在 CI 完成後檢查條件，合併 CI 驗證過的那個 commit。
 #
 # 只合併同時符合下列條件的 PR，其餘留給人工處理（在 log 以 notice 說明原因，不視為失敗）：
 # - CI 成功，且由 dependabot[bot] 的推送觸發（有人推送到 Dependabot 的分支時不合併）

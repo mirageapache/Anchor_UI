@@ -7,6 +7,8 @@
 //
 // 做法是把要發布的檔案複製到暫存目錄、寫入清理後的 package.json 再打包，
 // 全程不修改工作目錄中的 package.json（中途失敗也不會留下變更）。
+// 版號：有 RELEASE_TAG（release.yml 傳入要發布的 tag）時寫入 tag 的版號，否則沿用 package.json 的 version
+// （見 scripts/release-version.mjs；repo 中的 package.json 不隨發布修改）。
 // 由 `pnpm release:pack` 與 `pnpm smoke`（scripts/smoke-test.mjs）共用。
 import {
   cpSync,
@@ -22,6 +24,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { npm } from './npm.mjs';
+import { releaseVersion } from './release-version.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 
@@ -52,6 +55,7 @@ export function pack({ destination = join(root, 'release') } = {}) {
   }
 
   const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf-8'));
+  const version = releaseVersion();
   const files = publishedFiles(root);
 
   const staging = mkdtempSync(join(tmpdir(), 'aui-pack-'));
@@ -67,7 +71,7 @@ export function pack({ destination = join(root, 'release') } = {}) {
     for (const name of INSTALL_LIFECYCLE_SCRIPTS) delete scripts[name];
     writeFileSync(
       join(staging, 'package.json'),
-      `${JSON.stringify({ ...pkg, scripts }, null, 2)}\n`,
+      `${JSON.stringify({ ...pkg, version, scripts }, null, 2)}\n`,
     );
 
     // 暫存目錄打包出的檔案清單必須與原本完全相同，確保只有 package.json 的內容不同
