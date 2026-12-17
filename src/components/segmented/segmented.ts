@@ -58,6 +58,9 @@ const normalizeOption = (item: SegmentedOption): SegmentedOption =>
  * @csspart option-checked - 選中的選項
  * @csspart option-disabled - 停用的選項
  *
+ * @cssprop [--aui-segmented-reserved-height=40px] - 元件升級前（SSR、JS 載入前）預留的高度，由 `styles.css` 的
+ *   `:not(:defined)` 規則使用，避免升級時版面跳動；請設定在元件本身或其祖先上
+ *
  * @fires {Event} input - 使用者改變選取時分派，觸發時 `value` 已更新
  * @fires {Event} change - 使用者改變選取時於 `input` 之後分派，觸發時 `value` 已更新
  */

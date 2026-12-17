@@ -1,5 +1,10 @@
 import { LitElement, html, nothing, svg, type PropertyValues, type SVGTemplateResult } from 'lit';
-import { formatMessage, localeStrings, LocaleController } from '../../internal/locale.js';
+import {
+  formatMessage,
+  legacyTemplate,
+  localeStrings,
+  LocaleController,
+} from '../../internal/locale.js';
 import { navbarStrings } from '../../locales/zh-tw.js';
 import { property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
@@ -229,7 +234,10 @@ export class AuiNavbar extends LitElement {
   @property({ type: Boolean, attribute: 'theme-system' })
   themeSystem = false;
 
-  /** 三態主題按鈕的無障礙名稱，`{mode}` 代入目前模式的名稱；未設定時使用訊息表（預設「主題：{mode}」） */
+  /**
+   * 三態主題按鈕的無障礙名稱，`{mode}` 代入目前模式的名稱（不含 `{mode}` 時接在名稱之後）；
+   * 未設定時使用訊息表（預設「主題：{mode}」）
+   */
   @property({ type: String, attribute: 'theme-mode-label' })
   themeModeLabel?: string;
 
@@ -485,7 +493,11 @@ export class AuiNavbar extends LitElement {
         class="navbar__icon-button"
         part="theme-toggle"
         type="button"
-        aria-label=${formatMessage(this.themeModeLabel || strings.themeMode, { mode })}
+        aria-label=${formatMessage(
+          // 不含 {mode} 時把模式接在後面：名稱必須隨模式改變，否則三種狀態聽起來一樣
+          legacyTemplate(this.themeModeLabel ?? strings.themeMode, 'mode', 'prefix', ' '),
+          { mode },
+        )}
         @click=${this.handleThemeToggle}
       >
         ${icon(modeIcon)}

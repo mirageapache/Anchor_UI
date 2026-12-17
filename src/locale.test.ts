@@ -5,7 +5,8 @@ import { ToastService } from './components/toast/index.js';
 import type { AuiField } from './components/field/field.js';
 import type { AuiFooter } from './components/footer/footer.js';
 import type { AuiNavbar } from './components/navbar/navbar.js';
-import { localeState } from './internal/locale.js';
+import { formatMessage, localeState } from './internal/locale.js';
+import { setTheme } from './theme.js';
 import { DEFAULT_LOCALE_STRINGS, registerLocale } from './locale.js';
 import { en } from './locales/en.js';
 import { zhTW } from './locales/zh-tw.js';
@@ -48,7 +49,7 @@ const searchButton = (el: AuiNavbar) =>
 describe('locale (registerLocale)', () => {
   afterEach(async () => {
     html_.removeAttribute('lang');
-    localeState.tables = {};
+    localeState.tables = Object.create(null);
     localeState.version++;
     await ToastService.closeAll();
     await settle();
@@ -245,6 +246,35 @@ describe('locale (registerLocale)', () => {
     expect(footer.shadowRoot!.querySelector('a[target="_blank"]')!.textContent).to.equal(
       'GitHub (extern)',
     );
+  });
+
+  it('keeps the status and the theme mode when their registered templates lack the placeholder', async () => {
+    setTheme('light', { transition: false });
+    registerLocale('de', {
+      status: { error: 'Fehler', prefix: ': ' },
+      navbar: { themeMode: 'Design', themeLight: 'Hell' },
+    });
+    html_.lang = 'de';
+    const output = await fixture<HTMLElement>(
+      html`<aui-output status="error" value="x"></aui-output>`,
+    );
+    expect(output.shadowRoot!.querySelector('.sr-only')!.textContent).to.equal('Fehler: ');
+    const navbar = await fixture<AuiNavbar>(html`<aui-navbar brand="X" theme-system></aui-navbar>`);
+    expect(
+      navbar.shadowRoot!.querySelector('[part="theme-toggle"]')!.getAttribute('aria-label'),
+    ).to.equal('Design Hell');
+  });
+
+  it('treats language tags, group names and placeholders such as __proto__ as plain keys', async () => {
+    registerLocale('__proto__', { dialog: { close: 'X' } });
+    registerLocale('en', JSON.parse('{"__proto__": {"x": 1}, "dialog": {"close": "Close"}}'));
+    expect(Object.getPrototypeOf(localeState.tables)).to.equal(null);
+    expect(Object.getPrototypeOf(localeState.tables.en)).to.equal(null);
+    expect(formatMessage('{toString}', {})).to.equal('{toString}');
+
+    html_.lang = 'constructor';
+    const el = await fixture<AuiNavbar>(html`<aui-navbar brand="X"></aui-navbar>`);
+    expect(searchButton(el).getAttribute('aria-label')).to.equal('搜尋');
   });
 
   it('re-syncs the Segmented validation message when the language changes', async () => {

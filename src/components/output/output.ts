@@ -1,5 +1,5 @@
 import { LitElement, html, nothing } from 'lit';
-import { formatMessage, localeStrings, LocaleController } from '../../internal/locale.js';
+import { localeStrings, LocaleController, statusPrefix } from '../../internal/locale.js';
 import { statusStrings } from '../../locales/zh-tw.js';
 import { property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
@@ -81,8 +81,7 @@ export class AuiOutput extends LitElement {
   private statusPrefix(status: OutputStatus): string {
     if (this.statusLabel) return `${this.statusLabel} `;
     if (status === 'none') return '';
-    const strings = { status: localeStrings('status', statusStrings) };
-    return formatMessage(strings.status.prefix, { status: strings.status[status] });
+    return statusPrefix(localeStrings('status', statusStrings), status);
   }
 
   private renderPrefix(status: OutputStatus) {

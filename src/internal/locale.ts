@@ -17,7 +17,12 @@ export const localeState = sharedState<{
   version: number;
   listeners: Set<() => void>;
   observer?: MutationObserver;
-}>('locale@1', () => ({ tables: {}, version: 0, listeners: new Set() }));
+}>('locale@1', () => ({
+  // 沒有原型的物件：語言標籤來自使用端與 <html lang>，`__proto__`、`constructor` 等名稱不會查到或改到 Object.prototype
+  tables: Object.create(null) as Record<string, AuiLocalePartial>,
+  version: 0,
+  listeners: new Set(),
+}));
 
 /** 語言標籤以小寫比對（BCP 47 不分大小寫），底線視同連字號 */
 export function normalizeLang(lang: string): string {
@@ -68,8 +73,21 @@ export function localeStrings<G extends keyof AuiLocaleStrings>(
 /** 以 `values` 代入樣板中的 `{name}`；不認得的名稱原樣保留 */
 export function formatMessage(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (match, name: string) =>
-    name in values ? String(values[name]) : match,
+    Object.hasOwn(values, name) ? String(values[name]) : match,
   );
+}
+
+/**
+ * 螢幕閱讀器在狀態內容之前讀到的前綴（Output、Toast、Alert 共用），例如「成功：」。
+ * 訊息表的 `status.prefix` 不含 `{status}` 時視為接在狀態文字之後（如 `: `），狀態文字不會消失
+ */
+export function statusPrefix(
+  strings: AuiLocaleStrings['status'],
+  status: Exclude<keyof AuiLocaleStrings['status'], 'prefix'>,
+): string {
+  return formatMessage(legacyTemplate(strings.prefix, 'status', 'suffix'), {
+    status: strings[status],
+  });
 }
 
 /** 開始觀察 `<html lang>`（整頁一個 observer） */

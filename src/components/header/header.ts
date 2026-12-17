@@ -86,16 +86,13 @@ export class AuiHeader extends AuiPageHeader {
 
   protected override renderTagsExtra() {
     return this.hot
-      ? html`<aui-tag class="header__hot" part="hot-badge" variant="warning"
-          >${this.hotLabel}</aui-tag
-        >`
+      ? html`<aui-tag part="hot-badge" variant="warning">${this.hotLabel}</aui-tag>`
       : nothing;
   }
 
   protected override renderSuffixExtra() {
     return this.favoritable
       ? html`<aui-favorite-btn
-          class="header__fav"
           part="favorite-button"
           size="lg"
           .label=${this.favoriteLabel}

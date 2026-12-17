@@ -45,6 +45,9 @@ const isRecord = <T extends object>(item: T | null | undefined): item is T =>
  * @csspart version - 版本資訊
  * @csspart links - 次要選單的 `<nav>`
  * @csspart social - 社群連結容器
+ *
+ * @cssprop [--aui-footer-reserved-height=0] - 元件升級前（SSR、JS 載入前）預留的高度，由 `styles.css` 的
+ *   `:not(:defined)` 規則使用；預設不預留（頁尾通常在頁面最後），下方還有內容時可設為升級後的高度
  */
 export class AuiFooter extends LitElement {
   static override styles = footerStyles;

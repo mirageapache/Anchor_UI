@@ -1,5 +1,5 @@
 import { LitElement, html, nothing, svg, type PropertyValues, type SVGTemplateResult } from 'lit';
-import { formatMessage, localeStrings, LocaleController } from '../../internal/locale.js';
+import { localeStrings, LocaleController, statusPrefix } from '../../internal/locale.js';
 import { alertStrings, statusStrings } from '../../locales/zh-tw.js';
 import { property, query } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
@@ -408,18 +408,14 @@ export class AuiAlert extends LitElement {
 
   /** 無障礙名稱：標題（有圖示時前綴狀態，如「錯誤：刪除失敗」），否則為圖示狀態或模式名稱 */
   private get accessibleName(): string {
-    const strings = {
-      status: localeStrings('status', statusStrings),
-      alert: localeStrings('alert', alertStrings),
-    };
+    const status = localeStrings('status', statusStrings);
     // 圖示狀態的文字讓狀態不只依賴圖示與顏色
-    const iconText = this.icon ? strings.status[this.icon] : '';
     if (this.heading) {
-      return iconText
-        ? formatMessage(strings.status.prefix, { status: iconText }) + this.heading
-        : this.heading;
+      return this.icon ? statusPrefix(status, this.icon) + this.heading : this.heading;
     }
-    return iconText || strings.alert[MODE_NAME_KEY[this.mode]];
+    return this.icon
+      ? status[this.icon]
+      : localeStrings('alert', alertStrings)[MODE_NAME_KEY[this.mode]];
   }
 
   private renderIcon() {

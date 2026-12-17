@@ -1,5 +1,5 @@
 import { LitElement, html, nothing } from 'lit';
-import { formatMessage, localeStrings, LocaleController } from '../../internal/locale.js';
+import { localeStrings, LocaleController, statusPrefix } from '../../internal/locale.js';
 import { statusStrings, toastStrings } from '../../locales/zh-tw.js';
 import { property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
@@ -111,8 +111,7 @@ export class AuiToast extends LitElement {
 
   private renderContent(variant: ToastVariant) {
     if (!this.announced) return nothing;
-    const strings = { status: localeStrings('status', statusStrings) };
-    const status = formatMessage(strings.status.prefix, { status: strings.status[variant] });
+    const status = statusPrefix(localeStrings('status', statusStrings), variant);
     return html`
       <span class="sr-only">${status}</span>
       ${this.heading ? html`<div part="title" class="toast__title">${this.heading}</div>` : nothing}

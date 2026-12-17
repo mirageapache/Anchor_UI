@@ -135,7 +135,8 @@ export const DEFAULT_LOCALE_STRINGS: {
 export function registerLocale(lang: string, strings: AuiLocalePartial): void {
   const key = normalizeLang(lang);
   if (!key) return;
-  const table: AuiLocalePartial = { ...localeState.tables[key] };
+  // 沒有原型的物件：來自 JSON 的 `__proto__` 群組名稱成為一般的鍵，不會改掉訊息表的原型
+  const table: AuiLocalePartial = Object.assign(Object.create(null), localeState.tables[key]);
   for (const group of Object.keys(strings) as (keyof AuiLocaleStrings)[]) {
     const values = strings[group];
     if (!values) continue;

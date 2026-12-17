@@ -33,6 +33,9 @@ const isItem = (value: unknown): value is BreadcrumbItem =>
  * @csspart text - 沒有連結的層級
  * @csspart current - 目前頁面（另帶有 `link` 或 `text`）
  * @csspart separator - 分隔符號
+ *
+ * @cssprop [--aui-breadcrumb-reserved-height=calc(var(--text-sm) * var(--leading-normal))] - 元件升級前（SSR、JS 載入前）
+ *   預留的高度（預設一行），由 `styles.css` 的 `:not(:defined)` 規則使用；窄螢幕上會換行時請調高
  */
 export class AuiBreadcrumb extends LitElement {
   static override styles = breadcrumbStyles;

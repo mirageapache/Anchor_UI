@@ -381,6 +381,12 @@ describe('AuiIconButton (<aui-icon-button>)', () => {
       el.triggerFeedback('error');
       await el.updateComplete;
       expect(live()).to.equal('重新整理失敗');
+
+      // 空字串不會讓播報變成空白
+      el.errorLabel = '';
+      el.triggerFeedback('error');
+      await el.updateComplete;
+      expect(live()).to.equal('操作失敗');
     });
 
     it('lets the consumer take over a download by cancelling aui-download', async () => {
