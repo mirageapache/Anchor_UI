@@ -3,6 +3,7 @@
 //
 // - 必要檢查清單取自該分支 Ruleset 的「Require status checks」，與「合併所需的檢查」為同一來源。
 // - CI 仍在執行時每 20 秒輪詢一次，直到全部完成或逾時；任一檢查失敗即立刻結束。
+//   被取消（cancelled）的檢查視為等待中，等新的一次執行取代它（見 evaluateChecks）。
 // - 只看 check run（GitHub Actions 的 job）。Ruleset 若加入以 commit status 回報的檢查，
 //   這裡找不到對應的 check run，會等到逾時後失敗（寧可擋下發布，也不放行）。
 // - 環境變數：GITHUB_TOKEN（或 GH_TOKEN）、GITHUB_REPOSITORY（owner/repo）；未指定 --sha 時使用 GITHUB_SHA；
@@ -27,9 +28,13 @@ export function requiredChecks(rules) {
 
 /**
  * 依 check run 判斷必要檢查的狀態。同名檢查可能跑過多次（例如重跑），以最新的一次為準。
- * `skipped`、`cancelled`、`neutral` 等任何不是 `success` 的結論都算未通過。
+ * `cancelled` 不是結論，而是還沒有結果：同一個 commit 先前被取消的執行（例如推過又刪掉的
+ * 測試 tag）會留在 commit 上，而這次推送觸發的 CI 要等前面的 job 完成才會建立後面的
+ * check run，在那之前最新的一次就是被取消的那次。所以把它當成等待中，直到有新的一次取代它；
+ * 一直沒有就逾時失敗。`skipped`、`neutral` 等其他不是 `success` 的結論都算未通過。
  *
  * @returns {{ failed: { name: string, conclusion: string }[], pending: string[] }}
+ *   `pending` 中被取消的檢查會標上「（cancelled）」
  */
 export function evaluateChecks(required, runs) {
   const latest = new Map();
@@ -44,6 +49,7 @@ export function evaluateChecks(required, runs) {
   for (const name of required) {
     const run = latest.get(name);
     if (run?.status !== 'completed') pending.push(name);
+    else if (run.conclusion === 'cancelled') pending.push(`${name}（cancelled）`);
     else if (run.conclusion !== 'success') failed.push({ name, conclusion: run.conclusion });
   }
   return { failed, pending };
