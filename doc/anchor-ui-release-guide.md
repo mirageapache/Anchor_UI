@@ -119,7 +119,7 @@ pnpm release:tag 1.3.0-beta.1    # 檢查、預覽版本說明，確認後建立
 ## 三、一次性設定
 
 - **不需要額外的 secret**：全程使用 `GITHUB_TOKEN`。維護者推送的 tag 會觸發 workflow（以 `GITHUB_TOKEN` 建立的 tag 不會，所以不要讓 workflow 代為打 tag）。
-- **必要檢查清單**取自 `main` 的 Ruleset，`release.yml` 以 `scripts/wait-for-ci.mjs` 等待同一份清單；改 job 名稱時要一併更新 Ruleset。
+- **必要檢查清單**取自 `main` 的 Ruleset，`release.yml` 以 `scripts/wait-for-ci.mjs` 等待同一份清單；改 job 名稱時要一併更新 Ruleset。每項檢查以最新一次執行為準；被取消（cancelled）的視為尚未完成，會繼續等新的一次（同一個 commit 先前推過又刪掉的 tag 會留下被取消的執行），但先前**失敗**的執行仍會讓等待立刻失敗，這時等 CI 跑完後重跑 Release workflow 即可。
 - （建議）**保護 `v*` tag**：Settings → Rules → Rulesets 新增 tag ruleset，目標 `v*`，啟用「Restrict updates」與「Restrict deletions」，避免已發布的 tag 被移動或刪除（需要刪除推錯的 tag 時，由 repo 管理員 bypass）。
 
 ---
