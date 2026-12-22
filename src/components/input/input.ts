@@ -6,7 +6,7 @@ import { live } from 'lit/directives/live.js';
 import { inputStyles } from './input.styles.js';
 import { FormControlController } from '../../internal/form-control.js';
 import { afterDispatch, submitImplicitly } from '../../internal/implicit-submit.js';
-import type { InputType } from './input.types.js';
+import type { InputMode, InputStep, InputType } from './input.types.js';
 
 /** 支援的單行類型（與 InputType 一致）；其他類型（如 file、checkbox）無法以文字值運作 */
 const INPUT_TYPES: ReadonlySet<string> = new Set<InputType>([
@@ -16,12 +16,28 @@ const INPUT_TYPES: ReadonlySet<string> = new Set<InputType>([
   'search',
   'tel',
   'password',
+  'number',
 ]);
+
+/** HTML 的「有效浮點數」：`type="number"` 只接受這種字串，其他內容一律視為空值（與原生 input 的值清理相同） */
+const VALID_NUMBER = /^-?(\d+(\.\d+)?|\.\d+)([eE][-+]?\d+)?$/;
+
+/** `step` 屬性：數字或 `any` */
+const stepConverter = {
+  fromAttribute: (value: string | null): InputStep | undefined => {
+    if (value === null) return undefined;
+    if (value.trim().toLowerCase() === 'any') return 'any';
+    const step = Number(value);
+    return Number.isFinite(step) ? step : undefined;
+  },
+};
 
 /**
  * Anchor UI — Input 元件 (`<aui-input>`)
  *
  * 等寬字體的單行／多行文字輸入框，具備 Focus 雙層光環與錯誤狀態。
+ * `type="number"` 為數值輸入：`value` 仍是字串（不是數字的內容視為空字串），數值以 `valueAsNumber` 讀寫，
+ * 範圍與間距由 `min` / `max` / `step` 驗證；未設定 `step` 時只接受整數，小數請設定 `step`（如 `0.1` 或 `any`）。
  * 為 form-associated custom element：可參與原生 `<form>` 提交、`required` 等驗證、
  * `form.reset()` 與 `<fieldset disabled>`；不支援 ElementInternals 時退回以 light DOM 隱藏 input 提交。
  * 單行輸入時按 Enter 會送出所屬表單（與原生 `<input>` 相同：有送出按鈕時等同點擊它，
@@ -33,6 +49,8 @@ const INPUT_TYPES: ReadonlySet<string> = new Set<InputType>([
  * @element aui-input
  *
  * @csspart control - 內部原生 `<input>` 或 `<textarea>` 元素
+ *
+ * @cssprop [--aui-input-font-family=var(--font-mono)] - 輸入文字的字型（名稱、說明等一般文字欄位可設為 `var(--font-ui)`）
  *
  * @fires {Event} input - 每次輸入時分派（原生事件穿出 Shadow DOM），觸發時 `value` 已更新
  * @fires {Event} change - 內容提交時（失焦或 Enter）於 host 重新分派，觸發時 `value` 已更新
@@ -97,6 +115,17 @@ export class AuiInput extends LitElement {
   }
 
   /**
+   * 以數字讀寫目前的值（`type="number"` 使用）；空值或不是數字時為 `NaN`，設為 `NaN` 即清空
+   */
+  get valueAsNumber(): number {
+    return this.currentValue.trim() === '' ? NaN : Number(this.currentValue);
+  }
+
+  set valueAsNumber(next: number) {
+    this.value = Number.isFinite(next) ? String(next) : '';
+  }
+
+  /**
    * 預設值，對應 HTML 的 `value` 屬性；`form.reset()` 時還原為此值
    */
   @property({ attribute: 'value' })
@@ -109,7 +138,7 @@ export class AuiInput extends LitElement {
   name = '';
 
   /**
-   * 單行輸入框的原生類型；不支援的類型（如 `file`、`checkbox`、`number`）以 `text` 呈現
+   * 單行輸入框的原生類型；不支援的類型（如 `file`、`checkbox`、`date`）以 `text` 呈現
    */
   @property({ type: String, reflect: true })
   type: InputType = 'text';
@@ -185,6 +214,31 @@ export class AuiInput extends LitElement {
    */
   @property({ type: String })
   pattern?: string;
+
+  /**
+   * 數值輸入（`type="number"`）的最小值
+   */
+  @property({ type: Number })
+  min?: number;
+
+  /**
+   * 數值輸入（`type="number"`）的最大值
+   */
+  @property({ type: Number })
+  max?: number;
+
+  /**
+   * 數值輸入（`type="number"`）的間距：值必須是 `min`（未設定時為 0）加上間距的整數倍。
+   * 未設定時為 1（只接受整數）；`any` 不限制小數位數
+   */
+  @property({ converter: stepConverter })
+  step?: InputStep;
+
+  /**
+   * 螢幕鍵盤的類型提示，例如以 `type="text"` 輸入驗證碼時設為 `numeric`
+   */
+  @property({ type: String, attribute: 'inputmode' })
+  override inputMode: InputMode | '' = '';
 
   /**
    * 瀏覽器自動完成提示（如 'email'、'off'）
@@ -277,7 +331,7 @@ export class AuiInput extends LitElement {
   /** 更新目前值並同步表單值（同步執行，事件監聽者讀取 FormData 時即為最新值） */
   private applyValue(next: string): void {
     const previous = this.currentValue;
-    this.currentValue = String(next ?? '');
+    this.currentValue = this.sanitize(String(next ?? ''));
     this.syncFormValue();
     // 驗證以內部控制項為準：先把值寫入控制項再同步，設定 value 後立刻 checkValidity() 才是最新結果
     // （否則要等下一次渲染）。首次渲染前還沒有控制項，由 updated() 同步
@@ -285,6 +339,12 @@ export class AuiInput extends LitElement {
     if (control && control.value !== this.currentValue) control.value = this.currentValue;
     this.syncValidity();
     this.requestUpdate('value', previous);
+  }
+
+  /** 數值輸入只保留有效的數字字串，否則元件的值會與內部控制項（瀏覽器會清空它）不一致 */
+  private sanitize(value: string): string {
+    if (this.type !== 'number' || this.multiline) return value;
+    return VALID_NUMBER.test(value) ? value : '';
   }
 
   /**
@@ -348,6 +408,12 @@ export class AuiInput extends LitElement {
     // 未被改動前，value 跟隨預設值（與原生 input 的 value 屬性相同）
     if (changed.has('defaultValue') && !this.dirty) {
       this.applyValue(this.defaultValue);
+    } else if (
+      (changed.has('type') || changed.has('multiline')) &&
+      this.sanitize(this.currentValue) !== this.currentValue
+    ) {
+      // 改為數值輸入時，目前的值若不是數字即清空（與原生 input 切換 type 相同）
+      this.applyValue(this.currentValue);
     } else if (changed.has('type') || changed.has('autocomplete')) {
       // 是否保存狀態取決於這兩個屬性：改變時以目前的值重新提交
       this.syncFormValue();
@@ -379,6 +445,7 @@ export class AuiInput extends LitElement {
             placeholder=${ifDefined(placeholder)}
             minlength=${ifDefined(this.minLength)}
             maxlength=${ifDefined(this.maxLength)}
+            inputmode=${ifDefined(this.inputMode || undefined)}
             autocomplete=${ifDefined(this.autocomplete)}
             aria-describedby=${ifDefined(describedBy)}
             aria-invalid=${ifDefined(ariaInvalid)}
@@ -401,6 +468,10 @@ export class AuiInput extends LitElement {
             minlength=${ifDefined(this.minLength)}
             maxlength=${ifDefined(this.maxLength)}
             pattern=${ifDefined(this.pattern)}
+            min=${ifDefined(this.min)}
+            max=${ifDefined(this.max)}
+            step=${ifDefined(this.step)}
+            inputmode=${ifDefined(this.inputMode || undefined)}
             autocomplete=${ifDefined(this.autocomplete)}
             aria-describedby=${ifDefined(describedBy)}
             aria-invalid=${ifDefined(ariaInvalid)}

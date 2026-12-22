@@ -52,6 +52,8 @@ function onWrongDetail(event: CustomEvent<{ value: number }>): number {
   <!-- 靜態 attribute：數值、布林與 JSON 以字串撰寫 -->
   <aui-card heading="Card" heading-level="2" lines="3"></aui-card>
   <aui-input rows="4" multiline disabled=""></aui-input>
+  <aui-input type="number" min="1" max="50" step="any" inputmode="decimal"></aui-input>
+  <aui-input type="number" :min="1" :max="50" :step="0.5"></aui-input>
   <aui-tooltip content="tip" delay="300"></aui-tooltip>
   <aui-modal close-on-escape="false" close-on-backdrop="false"></aui-modal>
   <aui-segmented options='[{"value":"a","label":"A"}]'></aui-segmented>

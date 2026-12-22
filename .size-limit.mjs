@@ -15,7 +15,7 @@ const BASELINES = {
   'icon-button': 16933, // 含相依的 Tooltip 與 @floating-ui/dom；作為彈出式元件的觸發元素（原 16704）
   tag: 4121, // TASK-604 訊息表與 LocaleController（原 3390）
   tooltip: 10807, // 含 @floating-ui/dom（約 6 KB）
-  input: 4087, // 驗證被擋下後的錯誤狀態、密碼不保存狀態（先前累積到 +10% 上限邊緣；原 3622）
+  input: 4538, // type="number"（min / max / step / valueAsNumber）、inputmode、--aui-input-font-family 與含中日韓字型的字型清單（原 4087）；驗證被擋下後的錯誤狀態、密碼不保存狀態（先前累積到 +10% 上限邊緣；原 3622）
   field: 19600, // 含相依的 Icon Button、Tooltip 與 @floating-ui/dom；TASK-604 訊息表與 LocaleController（原 18058）
   output: 3547, // 字型清單加入中日韓字型與各平台等寬字型（internal/fonts，先前累積到 +10% 上限邊緣）（原 3173）；TASK-604 訊息表與 LocaleController（原 2501）
   segmented: 4689, // 強制色彩樣式與修飾鍵判斷（先前累積到 +10% 上限邊緣；原 3722）；TASK-604 訊息表與 LocaleController（原 4097）

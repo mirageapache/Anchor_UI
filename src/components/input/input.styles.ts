@@ -17,7 +17,7 @@ export const inputStyles = css`
     width: 100%;
     margin: 0;
     padding: 12px 14px;
-    font-family: ${fontMono};
+    font-family: var(--aui-input-font-family, ${fontMono});
     font-size: var(--text-sm, 0.875rem);
     line-height: var(--leading-normal, 1.5);
     color: var(--color-text-primary, #0f172a);
