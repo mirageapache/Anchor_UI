@@ -38,7 +38,7 @@ Anchor UI 是一套以 **Web Component（[Lit](https://lit.dev/)）** 實作的�
 | 表單 | 輸入框、欄位、下拉選單、分段控制器、開關、核取方塊、輸出框   | `aui-input`、`aui-field`、`aui-select`、`aui-segmented`、`aui-switch`、`aui-checkbox`、`aui-output` | `input`、`field`、`select`、`segmented`、`switch`、`checkbox`、`output`     |
 | 浮層 | 提示氣泡、彈出面板、下拉選單、通知、彈窗、確認對話框         | `aui-tooltip`、`aui-popover`、`aui-menu`、`aui-toast`、`aui-modal`、`aui-alert`                     | `tooltip`、`popover`、`menu`、`toast`、`modal`、`alert`                     |
 | 複合 | 卡片、摺疊面板、檔案拖放區、收藏鈕、頁面標題區、程式碼檢視區 | `aui-card`、`aui-accordion`、`aui-dropzone`、`aui-favorite-btn`、`aui-page-header`、`aui-code-view` | `card`、`accordion`、`dropzone`、`favorite-btn`、`page-header`、`code-view` |
-| 導覽 | 側邊抽屜、頂部導覽列、頁尾、麵包屑導覽                       | `aui-drawer`、`aui-navbar`、`aui-footer`、`aui-breadcrumb`                                          | `drawer`、`navbar`、`footer`、`breadcrumb`                                  |
+| 導覽 | 側邊抽屜、頂部導覽列、頁尾、麵包屑導覽、分頁                 | `aui-drawer`、`aui-navbar`、`aui-footer`、`aui-breadcrumb`、`aui-tabs`                              | `drawer`、`navbar`、`footer`、`breadcrumb`、`tabs`                          |
 
 `aui-header`（`header`）自 `1.2.0` 起棄用，請改用 `aui-page-header`，`2.0.0` 將移除。
 
@@ -286,6 +286,7 @@ import '@anchor-ui/core/dropzone';
 - **可以用 `v-model` / `ngModel` 的只有 `<aui-input>`、`<aui-select>` 與 `<aui-segmented>`**（都以 `value` 加 `input` 事件同步）。其他元件的狀態請以屬性加事件綁定，例如 Vue：
   - `<aui-modal>`、`<aui-drawer>`、`<aui-popover>`、`<aui-menu>`：`:open="isOpen" @aui-after-hide="isOpen = false"`
   - `<aui-switch>`、`<aui-checkbox>`：`:checked="enabled" @change="enabled = $event.target.checked"`（狀態是 `checked` 不是 `value`；Angular 為 `[checked]="enabled" (change)="enabled = $any($event.target).checked"`，React 為 `checked={enabled} onChange={(e) => setEnabled(e.currentTarget.checked)}`）
+  - `<aui-tabs>`：`:value="tab" @aui-change="tab = $event.detail.value"`
   - `<aui-favorite-btn>`：`:favorite="isFavorite" @aui-change="isFavorite = $event.detail.favorite"`
 - **選項寫原生的 `<option>`**：`<aui-select>` 的選項是直接子層的 `<option>`（可用 `<optgroup>`、`<hr>`），`<aui-segmented>` 除了 `options` 屬性也接受 `<option>`；`v-for` / `@for` / `map` 照常使用，增減會自動同步：
 

@@ -7,6 +7,7 @@ import type {
   ButtonVariant,
   FileDropDetail,
   ModalHideDetail,
+  TabsChangeDetail,
   SegmentedOption,
 } from '@anchor-ui/core';
 
@@ -21,6 +22,9 @@ function onDrop(event: CustomEvent<FileDropDetail>): number {
 }
 function onHide(event: CustomEvent<ModalHideDetail>): string {
   return event.detail.reason;
+}
+function onTabChange(event: CustomEvent<TabsChangeDetail>): string {
+  return event.detail.value;
 }
 function onAnyEvent(event: Event): string {
   return event.type;
@@ -41,6 +45,14 @@ function onWrongDetail(event: CustomEvent<{ value: number }>): number {
   <aui-segmented :options="options" value="a"></aui-segmented>
   <!-- @vue-expect-error options 必須是 SegmentedOption[] -->
   <aui-segmented :options="['a', 'b']"></aui-segmented>
+
+  <!-- Tabs：value 加 aui-change -->
+  <aui-tabs value="a" activation="manual" @aui-change="onTabChange">
+    <button slot="tab" value="a">A</button>
+    <div>a</div>
+  </aui-tabs>
+  <!-- @vue-expect-error activation 只能是 auto / manual -->
+  <aui-tabs activation="click"></aui-tabs>
 
   <!-- Select：選項為原生 <option>，值以 v-model 或 value 綁定 -->
   <aui-select value="a" name="model" placeholder="Pick" required="" @change="onAnyEvent">

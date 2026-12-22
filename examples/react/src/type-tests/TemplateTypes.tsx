@@ -35,6 +35,15 @@ export function TemplateTypes() {
       {/* @ts-expect-error options 必須是 SegmentedOption[] */}
       <aui-segmented options={['a']}></aui-segmented>
 
+      <aui-tabs value="a" activation="manual" onaui-change={(e) => e.detail.previousValue}>
+        <button slot="tab" value="a">
+          A
+        </button>
+        <div>a</div>
+      </aui-tabs>
+      {/* @ts-expect-error activation 只能是 auto / manual */}
+      <aui-tabs activation="click"></aui-tabs>
+
       <aui-select value="a" name="model" required onInput={(e) => e.currentTarget.value}>
         <option value="a">A</option>
       </aui-select>

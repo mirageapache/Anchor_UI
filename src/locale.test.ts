@@ -339,6 +339,10 @@ describe('locale (registerLocale)', () => {
         <aui-select label="Model" placeholder="Pick one" required
           ><option value="a">A</option></aui-select
         >
+        <aui-tabs label="Sections"
+          ><button slot="tab">One</button>
+          <div>Panel</div></aui-tabs
+        >
         <aui-switch checked>Sync</aui-switch>
         <aui-checkbox indeterminate required>All</aui-checkbox>
         <aui-dropzone accept=".json,.csv"></aui-dropzone>

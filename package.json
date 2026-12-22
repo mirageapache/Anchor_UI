@@ -137,6 +137,11 @@
       "import": "./dist/components/switch/index.js",
       "default": "./dist/components/switch/index.js"
     },
+    "./tabs": {
+      "types": "./dist/components/tabs/index.d.ts",
+      "import": "./dist/components/tabs/index.js",
+      "default": "./dist/components/tabs/index.js"
+    },
     "./tag": {
       "types": "./dist/components/tag/index.d.ts",
       "import": "./dist/components/tag/index.js",
@@ -228,6 +233,8 @@
     "./dist/components/select/select.js",
     "./dist/components/switch/index.js",
     "./dist/components/switch/switch.js",
+    "./dist/components/tabs/index.js",
+    "./dist/components/tabs/tabs.js",
     "./dist/components/tag/index.js",
     "./dist/components/tag/tag.js",
     "./dist/components/toast/index.js",

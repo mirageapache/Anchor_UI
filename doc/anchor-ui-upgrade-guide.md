@@ -69,6 +69,13 @@
   先前 `type="number"` 會退回 `text`：已經這樣寫的地方升級後會變成真正的數值輸入，非數字的值會被清空。
 - **`<aui-input>` 新增 `inputmode`**：螢幕鍵盤的類型提示（如 `numeric`、`decimal`），會傳給內部的輸入框。
   先前寫在 `<aui-input>` 上的 `inputmode` 沒有作用（留在外層元素上），升級後開始生效。
+- **新元件 `<aui-tabs>`（分頁）**：入口 `@anchor-ui/core/tabs`。分頁按鈕以 `slot="tab"` 放入，其餘的直接子元素依序是各分頁的面板；
+  元件加上 WAI-ARIA Tabs 的角色、狀態與鍵盤操作（← → Home End；`activation="manual"` 時按 Enter / Space 才切換）。
+  以 `value` 指定選取的分頁（分頁的 `value` 屬性或順序），使用者切換時觸發 `aui-change`。
+  - 未選取的面板以 `hidden="until-found"` 隱藏：內容仍在頁面中，「在頁面中尋找」找得到並自動切換。
+    面板的內距、邊框請寫在面板裡面的元素上（寫在面板本身的，隱藏時會被歸零）。
+  - 分頁放不下時分頁列水平捲動。元件的寬度是容器的 100%，放在依內容決定寬度的容器（inline-block、彈出面板）裡時請自行指定寬度。
+  - SSR 時 `styles.css` 在升級前只顯示第一個面板；選取的不是第一個分頁時，請在未選取的面板上先寫 `hidden`。
 - **新元件 `<aui-select>`（下拉選單）**：入口 `@anchor-ui/core/select`。選項直接寫原生的 `<option>`（可用 `<optgroup>`、`<hr>`），
   增減與文字變更自動同步；`placeholder` 為尚未選擇時的提示文字，搭配 `required` 即為必填。表單元件，可用 `v-model` /
   `ngModel`（加 `ngDefaultControl`），也可放進 `<aui-field>`。

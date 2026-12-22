@@ -196,3 +196,4 @@ _來源為 `1.0.0-beta` 的整合測試回饋；排程與驗收條件見 [`ancho
 |  24  | **Switch**               | `<aui-switch>`                |      Atom       | 立即生效的開／關設定，`role="switch"` 的表單元件。                                                 |
 |  25  | **Checkbox**             | `<aui-checkbox>`              |      Atom       | 隨表單送出的核取方塊，支援部分選取（indeterminate）。                                              |
 |  26  | **Select**               | `<aui-select>`                |      Atom       | 下拉選單：原生 `<option>` 為選項，原生 `<select>` 加自訂面板樣式。                                 |
+|  27  | **Tabs**                 | `<aui-tabs>`                  |   Navigation    | 分頁：`slot="tab"` 的按鈕與依序對應的面板，WAI-ARIA Tabs 鍵盤操作。                                |

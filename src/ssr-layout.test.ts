@@ -129,6 +129,29 @@ describe('layout before upgrade (styles.css)', () => {
     expect(select.querySelector('option')!.matches(rule.selectorText), 'upgraded').to.be.false;
   });
 
+  it('shows only the first tab panel before the upgrade', () => {
+    const rule = [...document.styleSheets]
+      .filter((styleSheet) => styleSheet.href?.endsWith('/dist/styles.css'))
+      .flatMap((styleSheet) => [...styleSheet.cssRules])
+      .find(
+        (candidate): candidate is CSSStyleRule =>
+          candidate instanceof CSSStyleRule && candidate.selectorText.includes('aui-tabs'),
+      )!;
+    expect(rule.style.display).to.equal('none');
+    // 沒有 customElements 登錄的文件：其中的自訂元素標籤一律不是 :defined
+    const doc = document.implementation.createHTMLDocument();
+    const host = doc.createElement('aui-tabs');
+    host.innerHTML =
+      '<button slot="tab">A</button><button slot="tab">B</button><div>a</div><div>b</div><div>c</div>';
+    const hidden = [...host.children].map((child) => child.matches(rule.selectorText));
+    expect(hidden).to.deep.equal([false, false, false, true, true]);
+
+    // 作者自己在未選取的面板上寫了 hidden（選取的不是第一個）：以作者的標記為準
+    host.innerHTML =
+      '<button slot="tab">A</button><button slot="tab">B</button><div hidden>a</div><div>b</div>';
+    expect([...host.children].some((child) => child.matches(rule.selectorText))).to.be.false;
+  });
+
   for (const tag of ['aui-switch', 'aui-checkbox'] as const) {
     it(`reserves the indicator and text position of <${tag}>`, async () => {
       const wrapper = await fixture<HTMLDivElement>(html`<div style="font-size: 20px;"></div>`);

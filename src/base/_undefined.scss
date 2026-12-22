@@ -65,3 +65,9 @@
 :where(:is(aui-select, aui-segmented):not(:defined)) > :where(option, optgroup, hr) {
   display: none;
 }
+
+// 分頁：升級前所有面板都會顯示；先只留第一個面板（接在另一個面板之後的面板都隱藏）。
+// 選取的不是第一個分頁時，請在未選取的面板上自行寫 hidden：有面板寫了 hidden 就以作者的標記為準，這條規則不套用
+:where(aui-tabs:not(:defined, :has(> [hidden]))) > :where(:not([slot='tab']) ~ :not([slot='tab'])) {
+  display: none;
+}
