@@ -48,6 +48,28 @@
 
 ## 三、各版本注意事項
 
+### 下一版（尚未發布）
+
+> 發布時改為實際版號。
+
+新增功能，沒有不相容的變更：
+
+- **新 Design Token `--font-cjk`，`--font-ui` / `--font-mono` 加入中日韓字型**：中文不再交給 `system-ui` 依系統語系挑選，
+  預設使用各平台內建的繁體中文字型（`'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei'`），不需要載入字型檔。
+  簡體中文、日文等網站在 `:root` 覆寫 `--font-cjk`，見 README「載入字型」。
+  - 自行覆寫 `--font-ui` / `--font-mono` 的專案不受影響，原本為了中文字型而覆寫的可以移除。
+  - 有載入 Inter 與 JetBrains Mono 的頁面，英數字的顯示不變。沒有載入時，退回的拉丁字型順序略有調整：
+    `--font-ui` 在 Windows 仍是 Segoe UI、Android 仍是 Roboto，macOS / iOS 改由 PingFang TC 的英數字顯示（原為 San Francisco）；
+    `--font-mono` 在 Windows 改為 Cascadia Mono / Consolas（原為瀏覽器預設的等寬字型）。
+- **`<aui-field>` 標題的大寫轉換與字距可調整**：`--aui-field-label-text-transform`（預設 `uppercase`）與
+  `--aui-field-label-letter-spacing`（預設 `0.04em`）。中文或中英混排的介面可在 `:root` 設為 `none` / `normal`。
+- **`<aui-input>` 的字型可調整**：`--aui-input-font-family`（預設為等寬字型 `--font-mono`），名稱、說明等一般文字欄位可設為 `var(--font-ui)`。
+- **`<aui-input type="number">`**：數值輸入，新增 `min` / `max` / `step`（數字或 `any`）與 `valueAsNumber`。
+  `value` 仍是字串，不是數字的內容視為空字串（與原生 input 相同）；未設定 `step` 時只接受整數。
+  先前 `type="number"` 會退回 `text`：已經這樣寫的地方升級後會變成真正的數值輸入，非數字的值會被清空。
+- **`<aui-input>` 新增 `inputmode`**：螢幕鍵盤的類型提示（如 `numeric`、`decimal`），會傳給內部的輸入框。
+  先前寫在 `<aui-input>` 上的 `inputmode` 沒有作用（留在外層元素上），升級後開始生效。
+
 ### `1.2.0`
 
 Phase 6 的正式版，元件程式碼與 `1.2.0-beta`、`1.2.0-beta.1` 相同。相對於 `1.1.0` 只有新增功能，沒有不相容的變更。

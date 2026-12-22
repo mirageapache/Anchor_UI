@@ -117,6 +117,27 @@ import '@fontsource/jetbrains-mono/400.css';
 />
 ```
 
+**中文字型**：中日韓字元使用 `--font-cjk`，預設為各平台內建的繁體中文字型（`'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei'`），不需要另外載入。
+其他語系的網站在 `:root` 覆寫這個變數（寫在載入 `styles.css` / `tokens.css` 之後）：
+
+```css
+:root {
+  --font-cjk: 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei'; /* 簡體中文 */
+  /* 日文：'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI' */
+}
+```
+
+輸入框與標籤預設使用等寬字型，欄位標題預設轉成大寫並加寬字距；以中文為主的介面可以整站調整：
+
+```css
+:root {
+  --aui-input-font-family: var(--font-ui); /* <aui-input> 改用一般字型 */
+  --aui-tag-font-family: var(--font-ui); /* <aui-tag> 改用一般字型 */
+  --aui-field-label-text-transform: none; /* <aui-field> 標題不轉大寫 */
+  --aui-field-label-letter-spacing: normal;
+}
+```
+
 ### 5. 註冊元件
 
 ```ts
@@ -262,6 +283,18 @@ import '@anchor-ui/core/dropzone';
 <aui-segmented [formControl]="mode" [options]="modes" ngDefaultControl></aui-segmented>
 ```
 
+- **可以用 `v-model` / `ngModel` 的只有 `<aui-input>` 與 `<aui-segmented>`**（兩者都以 `value` 加 `input` 事件同步）。其他元件的狀態請以屬性加事件綁定，例如 Vue：
+  - `<aui-modal>`、`<aui-drawer>`、`<aui-popover>`、`<aui-menu>`：`:open="isOpen" @aui-after-hide="isOpen = false"`
+  - `<aui-favorite-btn>`：`:favorite="isFavorite" @aui-change="isFavorite = $event.detail.favorite"`
+- **`label` 不會顯示在畫面上**：`<aui-input>`、`<aui-segmented>` 的 `label` / `description` 只是給螢幕閱讀器的無障礙名稱與描述。需要看得見的標題時，請用 `<aui-field label="…">` 包住控制項（標題會自動成為控制項的無障礙名稱，不必再寫一次 `label`）：
+
+  ```html
+  <aui-field label="名稱" description="顯示在清單中的名稱">
+    <aui-input name="name" required></aui-input>
+  </aui-field>
+  ```
+
+- **數值欄位**：`<aui-input type="number" min="1" max="50">`。`value` 仍是字串（`v-model` 得到字串，需要數字時用 `v-model.number` 或讀取元素的 `valueAsNumber`）；未設定 `step` 時只接受整數，小數請設定 `step="0.1"` 或 `step="any"`。
 - 也可以直接放在原生 `<form>` 中：值會隨表單提交，`required` 等驗證、`form.reset()` 與 `<fieldset disabled>` 皆有效，單行輸入框按 Enter 會送出表單。
 - Angular 的驗證器（如 `required`）、touched 狀態與 `control.disable()` 皆可運作；其他事件請直接綁定原生 `(change)` 或 `aui-` 前綴的自訂事件。
 - 與原生 `<input>` 相同，同一個元素不可同時設定 `value` 屬性與 `v-model`。

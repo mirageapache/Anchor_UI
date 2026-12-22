@@ -27,6 +27,8 @@ const meta: Meta<SegmentedStoryArgs> = {
         component: `
 **Anchor UI — Segmented Control 分段控制器 (\`<aui-segmented>\`)**
 
+> **\`label\` 不會顯示在畫面上**，它只是給螢幕閱讀器的無障礙名稱。需要看得見的標題時，請用 \`<aui-field label="…">\` 包住元件。
+
 膠囊軌道單選切換器，選中項以品牌色實心高亮並平滑過渡，常用於編碼／解碼、格式或檢視模式切換。
 採 WAI-ARIA radiogroup 模式：Tab 只停留在選中項，方向鍵、Home、End 巡覽並自動選取，停用的選項會被略過。
 為 form-associated custom element，於 host 分派 \`input\` / \`change\`（觸發時 \`value\` 已更新），可直接搭配 Vue \`v-model\` 與 Angular \`ngModel\`。

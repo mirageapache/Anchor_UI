@@ -321,8 +321,11 @@
 ```scss
 :root {
   /* 字型家族 (Font Families) */
-  --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', 'Menlo', monospace;
+  --font-cjk: 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei'; // 中日韓字型，預設繁體中文
+  --font-ui: 'Inter', 'Segoe UI', Roboto, var(--font-cjk), system-ui, -apple-system, sans-serif;
+  --font-mono:
+    'JetBrains Mono', ui-monospace, 'SF Mono', 'Menlo', 'Cascadia Mono', Consolas,
+    'Liberation Mono', var(--font-cjk), monospace;
 
   /* Tailwind CSS 標準字體階層 (Font Sizes) */
   --text-2xs: 0.6875rem; // 11px: 微型標籤、區塊微標籤、次要徽章
@@ -368,9 +371,15 @@
 #### 字型應用準則
 
 1. **Inter**：用於所有標題、按鈕、導覽列、說明段落與表單標籤。
-2. **JetBrains Mono**：專門用於輸入框（Input）、輸出框（Output）、程式碼（Code/Pre）、分類標籤（Tag，一般文字標籤可用 `--aui-tag-font-family` 改為 Inter）與鍵盤鍵帽（Kbd）。
-3. **大小寫規範**：
+2. **JetBrains Mono**：專門用於輸入框（Input，一般文字欄位可用 `--aui-input-font-family` 改為 Inter）、輸出框（Output）、程式碼（Code/Pre）、分類標籤（Tag，一般文字標籤可用 `--aui-tag-font-family` 改為 Inter）與鍵盤鍵帽（Kbd）。
+3. **中日韓字型（`--font-cjk`）**：Inter 與 JetBrains Mono 沒有中文字，中日韓字元由 `--font-cjk` 指定的系統內建字型顯示（預設繁體中文：macOS / iOS 的 PingFang TC、Android / Linux 的 Noto Sans TC、Windows 的 Microsoft JhengHei），不需要載入字型檔。
+   - 排列順序為「拉丁字型 → `--font-cjk` → `system-ui`」：`system-ui` 會自行處理中日韓字元並依系統語系挑選字型（可能是簡體或日文字形），所以必須排在 `--font-cjk` 之後。
+   - 等寬字型在 `--font-cjk` 之前列出各平台的等寬字型，未載入 JetBrains Mono 時英數字仍是等寬。
+   - 其他語系在 `:root` 覆寫 `--font-cjk`（與 tokens 同一層；在子層覆寫不會影響已經算好的 `--font-ui`）。
+   - 元件樣式的退回值（未載入 tokens 時使用）集中在 `src/internal/fonts.ts`，與 token 的清單相同。
+4. **大小寫規範**：
    - 內文與描述採用句首大寫（Sentence case）。
+   - 欄位標題（Field）預設轉為大寫並加寬字距，適合英文短標題；中文或中英混排的介面以 `--aui-field-label-text-transform: none`、`--aui-field-label-letter-spacing: normal` 關閉。
    - 技術分類標籤（Tag）以小寫書寫（例：`json`, `uuid`, `wasm`）；專有名詞、代碼與狀態文字保留原本的大小寫（例：`US`, `HTTP 200`, `Verified`）。
      `<aui-tag>` 不轉換大小寫，文字照原樣顯示，由使用端依內容決定寫法。
    - 區塊標題（Section Label）為唯一全大寫例外（例：`INPUT`, `OUTPUT`），並搭配 `letter-spacing: 0.1em`。

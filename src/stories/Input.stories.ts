@@ -27,11 +27,15 @@ const meta: Meta<InputStoryArgs> = {
         component: `
 **Anchor UI — Input 等寬輸入框 (\`<aui-input>\`)**
 
+> **\`label\` 不會顯示在畫面上**，它只是給螢幕閱讀器的無障礙名稱。需要看得見的標題時，請用 \`<aui-field label="…">\` 包住輸入框
+> （標題會自動成為輸入框的無障礙名稱，不必再寫 \`label\`），見 [Field](?path=/docs/components-field--docs)。
+
 以 JetBrains Mono 呈現的單行／多行文字輸入框，具備 Focus 雙層光環（品牌色邊框 + 3px 淡色光暈）與錯誤狀態。
 為 form-associated custom element：可參與原生 \`<form>\` 提交、\`required\` 驗證、\`form.reset()\` 與 \`<fieldset disabled>\`，
 並於 host 分派 \`input\` / \`change\` 事件（觸發時 \`value\` 已更新），可直接搭配 Vue \`v-model\` 與 Angular \`ngModel\`。
 
-\`label\` / \`description\` 僅供螢幕閱讀器使用；需要畫面上的標題時請搭配 \`<aui-field>\`。
+\`type="number"\` 為數值輸入（\`min\` / \`max\` / \`step\`）：\`value\` 仍是字串，數值以 \`valueAsNumber\` 讀寫；未設定 \`step\` 時只接受整數。
+名稱、說明等一般文字欄位可用 \`--aui-input-font-family: var(--font-ui)\` 改為一般字型（設在 \`:root\` 即整站套用）。
         `,
       },
     },
@@ -43,7 +47,7 @@ const meta: Meta<InputStoryArgs> = {
     description: { control: 'text', description: '無障礙描述（不顯示）' },
     type: {
       control: 'select',
-      options: ['text', 'email', 'url', 'search', 'tel', 'password'],
+      options: ['text', 'email', 'url', 'search', 'tel', 'password', 'number'],
       description: '單行輸入的原生類型',
       table: { defaultValue: { summary: 'text' } },
     },
@@ -125,6 +129,44 @@ export const Multiline: Story = {
         rows="6"
         value=${'{\n  "name": "anchor-ui",\n  "version": "0.1.0-alpha"\n}'}
       ></aui-input>
+    </div>
+  `,
+};
+
+/** 數值輸入：範圍與間距由瀏覽器驗證，`value` 仍是字串 */
+export const NumberInput: Story = {
+  name: 'Number',
+  render: () => html`
+    <div style="display: flex; flex-direction: column; gap: 12px; max-width: 420px;">
+      <aui-input
+        label="最大步數（整數 1–50）"
+        type="number"
+        min="1"
+        max="50"
+        value="25"
+      ></aui-input>
+      <aui-input
+        label="溫度（0–2，間距 0.1）"
+        type="number"
+        min="0"
+        max="2"
+        step="0.1"
+        value="0.7"
+      ></aui-input>
+      <aui-input label="任意小數" type="number" step="any" placeholder='step="any"'></aui-input>
+    </div>
+  `,
+};
+
+/** 一般文字欄位：以 `--aui-input-font-family` 改用 UI 字型 */
+export const UiFont: Story = {
+  name: 'UI Font',
+  render: () => html`
+    <div
+      style="display: flex; flex-direction: column; gap: 12px; max-width: 420px; --aui-input-font-family: var(--font-ui);"
+    >
+      <aui-input label="名稱" value="知識庫同步設定"></aui-input>
+      <aui-input label="說明" multiline value="每天凌晨同步一次，失敗時通知管理員。"></aui-input>
     </div>
   `,
 };
