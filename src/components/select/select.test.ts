@@ -469,3 +469,50 @@ describe('AuiSelect (<aui-select>)', () => {
     });
   }
 });
+
+describe('AuiSelect size custom properties', () => {
+  const fixtureWith = (style: string) =>
+    fixture<AuiSelect>(html`
+      <aui-select label="A" style=${style}>
+        <option value="a">Alpha</option>
+      </aui-select>
+    `);
+
+  it('matches the input metrics by default', async () => {
+    const el = await fixtureWith('');
+    const control = el.shadowRoot!.querySelector<HTMLElement>('.control')!;
+    const style = getComputedStyle(control);
+    expect(control.getBoundingClientRect().height).to.equal(47);
+    expect(style.paddingInlineStart).to.equal('14px');
+    expect(style.paddingInlineEnd).to.equal('40px');
+  });
+
+  it('applies padding, font size and radius and keeps room for the arrow', async () => {
+    const el = await fixtureWith(
+      '--aui-select-padding-block: 6px; --aui-select-padding-inline: 10px; --aui-select-font-size: 16px; --aui-select-radius: 4px',
+    );
+    const control = el.shadowRoot!.querySelector<HTMLElement>('.control')!;
+    const style = getComputedStyle(control);
+    expect(control.getBoundingClientRect().height).to.equal(38);
+    expect(style.paddingInlineStart).to.equal('10px');
+    expect(style.paddingInlineEnd).to.equal('36px');
+    expect(style.fontSize).to.equal('16px');
+    expect(style.borderTopLeftRadius).to.equal('4px');
+    const icon = el.shadowRoot!.querySelector<HTMLElement>('.icon')!;
+    const gap = control.getBoundingClientRect().right - icon.getBoundingClientRect().right;
+    expect(Math.round(gap)).to.equal(10); // 與內距相同
+  });
+
+  it('puts the arrow room on the left in RTL', async () => {
+    const wrapper = await fixture<HTMLDivElement>(html`
+      <div dir="rtl">
+        <aui-select label="A"><option value="a">Alpha</option></aui-select>
+      </div>
+    `);
+    const el = wrapper.querySelector<AuiSelect>('aui-select')!;
+    await el.updateComplete;
+    const style = getComputedStyle(el.shadowRoot!.querySelector('.control')!);
+    expect(style.paddingLeft).to.equal('40px');
+    expect(style.paddingRight).to.equal('14px');
+  });
+});

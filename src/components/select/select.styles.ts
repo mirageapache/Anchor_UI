@@ -21,9 +21,11 @@ export const selectStyles = css`
     width: 100%;
     margin: 0;
     /* 右側留給箭頭圖示 */
-    padding: 12px 40px 12px 14px;
+    padding-block: var(--aui-select-padding-block, 12px);
+    padding-inline: var(--aui-select-padding-inline, 14px)
+      calc(var(--aui-select-padding-inline, 14px) + 26px);
     font-family: var(--aui-select-font-family, ${fontUi});
-    font-size: var(--text-sm, 0.875rem);
+    font-size: var(--aui-select-font-size, var(--text-sm, 0.875rem));
     line-height: var(--leading-normal, 1.5);
     color: var(--color-text-primary, #0f172a);
     text-overflow: ellipsis;
@@ -35,17 +37,13 @@ export const selectStyles = css`
     cursor: pointer;
     background: var(--color-base, #ffffff);
     border: 1px solid var(--color-border, #e2e8f0);
-    border-radius: var(--radius-md, 8px);
+    border-radius: var(--aui-select-radius, var(--radius-md, 8px));
     outline: none;
     transition:
       background-color var(--transition-theme, 200ms ease),
       border-color var(--transition-base, 150ms ease),
       box-shadow var(--transition-base, 150ms ease),
       color var(--transition-theme, 200ms ease);
-  }
-
-  :host(:dir(rtl)) .control {
-    padding: 12px 14px 12px 40px;
   }
 
   .control--placeholder {
@@ -78,7 +76,7 @@ export const selectStyles = css`
   .icon {
     position: absolute;
     inset-block-start: 50%;
-    inset-inline-end: 14px;
+    inset-inline-end: var(--aui-select-padding-inline, 14px);
     color: var(--color-text-muted, #64748b);
     pointer-events: none;
     translate: 0 -50%;
@@ -123,7 +121,7 @@ export const selectStyles = css`
       margin-block: var(--space-xs, 4px);
       overflow-y: auto;
       font-family: var(--aui-select-font-family, ${fontUi});
-      font-size: var(--text-sm, 0.875rem);
+      font-size: var(--aui-select-font-size, var(--text-sm, 0.875rem));
       color: var(--color-text-primary, #0f172a);
       background: var(--color-base, #ffffff);
       border: 1px solid var(--color-border, #e2e8f0);
@@ -188,7 +186,7 @@ export const selectStyles = css`
     }
 
     optgroup option {
-      font-size: var(--text-sm, 0.875rem);
+      font-size: var(--aui-select-font-size, var(--text-sm, 0.875rem));
       font-weight: var(--weight-regular, 400);
       color: var(--color-text-primary, #0f172a);
     }

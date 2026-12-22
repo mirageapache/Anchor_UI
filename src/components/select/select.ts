@@ -37,6 +37,10 @@ const OPTION_SELECTOR = ':scope > option, :scope > optgroup, :scope > hr';
  * @csspart control - 內部的 `<select>`
  * @csspart icon - 右側的箭頭圖示
  *
+ * @cssprop [--aui-select-padding-block=12px] - 上下內距（決定選單的高度）
+ * @cssprop [--aui-select-padding-inline=14px] - 左右內距（箭頭一側另外保留圖示的空間）
+ * @cssprop [--aui-select-font-size=var(--text-sm)] - 文字大小（自訂面板裡的選項也套用）
+ * @cssprop [--aui-select-radius=var(--radius-md)] - 選單本體的圓角（下拉面板維持 `--radius-md`）
  * @cssprop [--aui-select-font-family=var(--font-ui)] - 字型
  * @cssprop [--aui-select-picker-max-height=320px] - 下拉面板的最大高度（僅自訂面板）
  * @cssprop [--aui-select-reserved-height] - 元件升級前（SSR）預留的高度，預設為升級後的高度；設定在元件或其祖先上，需載入 `styles.css`

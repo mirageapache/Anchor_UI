@@ -173,6 +173,7 @@
     "./react": {
       "types": "./dist/frameworks/react.d.ts"
     },
+    "./bundle.js": "./dist/anchor-ui.bundle.js",
     "./styles.css": "./dist/styles.css",
     "./tokens.css": "./dist/tokens.css",
     "./tokens": "./src/tokens/index.scss",
@@ -183,6 +184,7 @@
     "**/*.css",
     "**/*.scss",
     "./dist/index.js",
+    "./dist/anchor-ui.bundle.js",
     "./dist/components/accordion/index.js",
     "./dist/components/accordion/accordion.js",
     "./dist/components/alert/index.js",
@@ -250,7 +252,8 @@
   ],
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && pnpm build:tokens && pnpm build:framework-types",
+    "build": "tsc --noEmit && vite build && pnpm build:tokens && pnpm build:framework-types && pnpm build:bundle",
+    "build:bundle": "node scripts/build-bundle.mjs",
     "build:tokens": "sass src/tokens/index.scss dist/tokens.css --style=compressed --no-source-map",
     "build:framework-types": "pnpm analyze && node scripts/generate-framework-types.mjs",
     "verify:package": "node scripts/verify-package.mjs",

@@ -69,6 +69,14 @@
   先前 `type="number"` 會退回 `text`：已經這樣寫的地方升級後會變成真正的數值輸入，非數字的值會被清空。
 - **`<aui-input>` 新增 `inputmode`**：螢幕鍵盤的類型提示（如 `numeric`、`decimal`），會傳給內部的輸入框。
   先前寫在 `<aui-input>` 上的 `inputmode` 沒有作用（留在外層元素上），升級後開始生效。
+- **控制項的尺寸與圓角可用 CSS 變數調整**（會繼承，可設定在 `:root` 或任一容器上）：`<aui-button>` 的
+  `--aui-button-min-height` / `-padding-inline` / `-font-size` / `-radius`（未設定時維持各 `size` 的預設值），
+  `<aui-input>` 的 `--aui-input-padding-block` / `-padding-inline` / `-font-size` / `-radius`，`<aui-select>` 同名的
+  `--aui-select-*`。見 README「調整控制項的尺寸與圓角」。
+  - `size="sm"` 的 `<aui-button>` 在繼承的字級大於按鈕字級時，外層元素原本比按鈕高 1px（33px），現在是 32px。
+- **不需打包工具的單一檔案 `dist/anchor-ui.bundle.js`**（`@anchor-ui/core/bundle.js`）：含 Lit 與相依套件、已壓縮，
+  可直接以 `<script type="module">` 載入並註冊所有元件，匯出內容與全量入口相同。使用打包工具的專案不需要也不應改用它。
+  見 README「不使用打包工具」。
 - **新元件 `<aui-tabs>`（分頁）**：入口 `@anchor-ui/core/tabs`。分頁按鈕以 `slot="tab"` 放入，其餘的直接子元素依序是各分頁的面板；
   元件加上 WAI-ARIA Tabs 的角色、狀態與鍵盤操作（← → Home End；`activation="manual"` 時按 Enter / Space 才切換）。
   以 `value` 指定選取的分頁（分頁的 `value` 屬性或順序），使用者切換時觸發 `aui-change`。

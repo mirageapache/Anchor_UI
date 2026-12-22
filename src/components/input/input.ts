@@ -50,6 +50,10 @@ const stepConverter = {
  *
  * @csspart control - 內部原生 `<input>` 或 `<textarea>` 元素
  *
+ * @cssprop [--aui-input-padding-block=12px] - 上下內距（決定輸入框的高度）
+ * @cssprop [--aui-input-padding-inline=14px] - 左右內距
+ * @cssprop [--aui-input-font-size=var(--text-sm)] - 文字大小
+ * @cssprop [--aui-input-radius=var(--radius-md)] - 圓角
  * @cssprop [--aui-input-font-family=var(--font-mono)] - 輸入文字的字型（名稱、說明等一般文字欄位可設為 `var(--font-ui)`）
  *
  * @fires {Event} input - 每次輸入時分派（原生事件穿出 Shadow DOM），觸發時 `value` 已更新

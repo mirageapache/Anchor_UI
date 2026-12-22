@@ -111,6 +111,17 @@ describe('layout before upgrade (styles.css)', () => {
     await select.updateComplete;
     expect(height(probe('aui-select', wrapper))).to.equal(height(select));
 
+    // 尺寸變數會繼承：設定在祖先上時，升級前預留的高度跟著改變
+    const compact = await fixture<HTMLDivElement>(html`
+      <div style="--aui-select-padding-block: 6px; --aui-select-font-size: 16px">
+        <aui-select><option value="a">A</option></aui-select>
+      </div>
+    `);
+    const compactSelect = compact.querySelector('aui-select')!;
+    await compactSelect.updateComplete;
+    expect(height(compactSelect)).to.equal(38);
+    expect(height(probe('aui-select', compact))).to.equal(38);
+
     // 沒有 customElements 登錄的文件：其中的自訂元素標籤一律不是 :defined
     const doc = document.implementation.createHTMLDocument();
     const rule = [...document.styleSheets]

@@ -943,3 +943,34 @@ describe('AuiInput (<aui-input>)', () => {
     });
   });
 });
+
+describe('AuiInput size custom properties', () => {
+  it('applies padding, font size and radius to the single-line and multiline control', async () => {
+    const wrapper = await fixture<HTMLDivElement>(html`
+      <div
+        style="--aui-input-padding-block: 6px; --aui-input-padding-inline: 10px; --aui-input-font-size: 16px; --aui-input-radius: 4px"
+      >
+        <aui-input label="A"></aui-input>
+        <aui-input label="B" multiline rows="1"></aui-input>
+      </div>
+    `);
+    const [single, multi] = [...wrapper.querySelectorAll<AuiInput>('aui-input')];
+    const control = single.shadowRoot!.querySelector<HTMLElement>('.control')!;
+    const style = getComputedStyle(control);
+    expect(style.paddingTop).to.equal('6px');
+    expect(style.paddingLeft).to.equal('10px');
+    expect(style.fontSize).to.equal('16px');
+    expect(style.borderTopLeftRadius).to.equal('4px');
+    // 一行文字（16px × 1.5）+ 上下內距 6px + 邊框
+    expect(control.getBoundingClientRect().height).to.equal(38);
+    const textarea = multi.shadowRoot!.querySelector<HTMLElement>('textarea')!;
+    expect(getComputedStyle(textarea).minHeight).to.equal('38px');
+  });
+
+  it('keeps the default metrics without custom properties', async () => {
+    const el = await fixture<AuiInput>(html`<aui-input label="A"></aui-input>`);
+    const control = el.shadowRoot!.querySelector<HTMLElement>('.control')!;
+    expect(control.getBoundingClientRect().height).to.equal(47);
+    expect(getComputedStyle(control).borderTopLeftRadius).to.equal('8px');
+  });
+});

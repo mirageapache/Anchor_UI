@@ -461,3 +461,65 @@ describe('AuiButton (<aui-button>)', () => {
     expect(submitted).to.be.false;
   });
 });
+
+describe('AuiButton size custom properties', () => {
+  const metrics = (el: AuiButton) => {
+    const style = getComputedStyle(el.shadowRoot!.querySelector('button')!);
+    return {
+      height: el.getBoundingClientRect().height,
+      padding: style.paddingLeft,
+      fontSize: style.fontSize,
+      radius: style.borderTopLeftRadius,
+    };
+  };
+
+  it('keeps the per-size defaults when no custom property is set', async () => {
+    const wrapper = await fixture<HTMLDivElement>(html`
+      <div>
+        <aui-button size="sm">A</aui-button>
+        <aui-button>A</aui-button>
+        <aui-button size="lg">A</aui-button>
+      </div>
+    `);
+    const [sm, md, lg] = [...wrapper.querySelectorAll<AuiButton>('aui-button')].map(metrics);
+    expect(sm).to.deep.equal({ height: 32, padding: '12px', fontSize: '12px', radius: '6px' });
+    expect(md).to.deep.equal({ height: 40, padding: '24px', fontSize: '14px', radius: '8px' });
+    expect(lg).to.deep.equal({ height: 48, padding: '40px', fontSize: '16px', radius: '12px' });
+  });
+
+  it('keeps the host as tall as the button and the sizes on one baseline', async () => {
+    // 基線對齊的列：三種尺寸的文字（同為 14px 的 <span>）底邊一致，host 不因繼承的字級而比按鈕高。
+    // 註：按鈕的基線取自第一個 flex 項目（空的 prefix 容器），與一般文字的基線仍有落差，這是既有行為
+    const wrapper = await fixture<HTMLDivElement>(html`
+      <div style="display: flex; align-items: baseline; font-size: 20px; line-height: 2">
+        <aui-button><span style="font-size: 14px">Label</span></aui-button>
+        <aui-button size="sm"><span style="font-size: 14px">Label</span></aui-button>
+        <aui-button size="lg"><span style="font-size: 14px">Label</span></aui-button>
+      </div>
+    `);
+    const bottoms = [...wrapper.querySelectorAll('span')].map(
+      (span) => span.getBoundingClientRect().bottom,
+    );
+    expect(Math.abs(bottoms[0] - bottoms[1])).to.be.lessThan(0.6);
+    expect(Math.abs(bottoms[0] - bottoms[2])).to.be.lessThan(0.6);
+    const heights = [...wrapper.querySelectorAll('aui-button')].map(
+      (button) => button.getBoundingClientRect().height,
+    );
+    expect(heights).to.deep.equal([40, 32, 48]);
+  });
+
+  it('applies --aui-button-* set on the button or inherited from an ancestor', async () => {
+    const wrapper = await fixture<HTMLDivElement>(html`
+      <div style="--aui-button-min-height: 36px; --aui-button-radius: 999px">
+        <aui-button style="--aui-button-padding-inline: 16px; --aui-button-font-size: 13px">
+          A
+        </aui-button>
+        <aui-button size="lg">A</aui-button>
+      </div>
+    `);
+    const [first, large] = [...wrapper.querySelectorAll<AuiButton>('aui-button')].map(metrics);
+    expect(first).to.deep.equal({ height: 36, padding: '16px', fontSize: '13px', radius: '999px' });
+    // 其他尺寸也套用；未設定的變數維持該尺寸的預設值
+    expect(large).to.deep.equal({ height: 36, padding: '40px', fontSize: '16px', radius: '999px' });
+  });
+});

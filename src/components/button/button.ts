@@ -36,6 +36,11 @@ import type { ButtonSize, ButtonType, ButtonVariant } from './button.types.js';
  * @csspart prefix - 前綴內容包裝容器
  * @csspart label - 主內容包裝容器
  * @csspart suffix - 後綴內容包裝容器
+ *
+ * @cssprop [--aui-button-min-height] - 按鈕的最小高度，預設依 `size` 為 32px / 40px / 48px
+ * @cssprop [--aui-button-padding-inline] - 左右內距，預設依 `size` 為 12px / 24px / 40px
+ * @cssprop [--aui-button-font-size] - 文字大小，預設依 `size` 為 `--text-xs` / `--text-sm` / `--text-base`
+ * @cssprop [--aui-button-radius] - 圓角，預設依 `size` 為 `--radius-sm` / `--radius-md` / `--radius-lg`
  */
 export class AuiButton extends LitElement implements PopupTrigger {
   static override styles = [spinnerStyles, buttonStyles];

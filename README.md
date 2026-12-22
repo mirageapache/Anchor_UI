@@ -414,6 +414,58 @@ Segmented 的寬度依選項而定無法預留：與它同一行的後續內容�
 
 完整可執行的設定可參考 [`smoke/angular-ssr`](smoke/angular-ssr)（Angular 21、zoneless；CI 中以 tarball 安裝並檢查伺服器輸出與 hydration）。
 
+### 12. 調整控制項的尺寸與圓角
+
+按鈕、輸入框與下拉選單的高度、內距、字級與圓角可以用 CSS 變數調整。變數會繼承：設定在 `:root` 影響整個網站，設定在某個容器上只影響其中的元件。
+
+```css
+/* 例：較緊湊的工具列（36px 高），與膠囊形按鈕 */
+.toolbar {
+  --aui-button-min-height: 36px;
+  --aui-button-padding-inline: 16px;
+  --aui-input-padding-block: 6.5px; /* 一行文字 21px + 上下內距 13px + 邊框 2px = 36px */
+  --aui-select-padding-block: 6.5px;
+}
+.pill {
+  --aui-button-radius: 999px;
+}
+```
+
+- `<aui-button>`：`--aui-button-min-height`、`--aui-button-padding-inline`、`--aui-button-font-size`、`--aui-button-radius`。沒有設定的項目維持 `size`（`sm` / `md` / `lg`）的預設值；設定後對三種尺寸都生效。
+- `<aui-input>`：`--aui-input-padding-block`、`--aui-input-padding-inline`、`--aui-input-font-size`、`--aui-input-radius`（字型見「載入字型」的 `--aui-input-font-family`）。
+- `<aui-select>`：`--aui-select-padding-block`、`--aui-select-padding-inline`、`--aui-select-font-size`、`--aui-select-radius`。
+- `--aui-button-min-height` 是最小高度：小於文字高度的值沒有作用。
+- 變數只影響所在容器裡的元件：`AlertService` 產生的對話框加在 `<body>` 下，要一併調整請設定在 `:root`。
+- 輸入框與下拉選單的高度由「一行文字 + 上下內距 + 邊框」決定，沒有獨立的高度變數；可點擊的控制項建議至少維持 24px 高（WCAG 2.5.8）。
+
+### 13. 不使用打包工具：以 `<script>` 載入
+
+沒有打包工具的頁面（靜態網頁、後端範本、原型）可以改用套件裡的單一檔案 `dist/anchor-ui.bundle.js`：它已包含 Lit 與定位用的相依套件並經過壓縮，載入後註冊所有元件。把它與 `dist/styles.css` 從 `node_modules/@anchor-ui/core/dist/`（或解開的 tarball）複製到網站的靜態目錄即可：
+
+```html
+<link rel="stylesheet" href="/vendor/anchor-ui/styles.css" />
+<script type="module" src="/vendor/anchor-ui/anchor-ui.bundle.js"></script>
+
+<aui-button variant="primary">送出</aui-button>
+
+<script type="module">
+  // 匯出內容與 '@anchor-ui/core' 相同；同一個網址只會執行一次
+  import { setTheme, ToastService } from '/vendor/anchor-ui/anchor-ui.bundle.js';
+
+  setTheme('system');
+  document.querySelector('aui-button').addEventListener('click', () => {
+    ToastService.show({ message: '已送出', variant: 'success' });
+  });
+</script>
+```
+
+- 打包檔內含 Lit（BSD-3-Clause）與 Floating UI（MIT），散布時請連同 `dist/anchor-ui.bundle.LICENSE.txt` 一起放。
+- 英文介面：`dist/locales/en.js` 沒有相依，可以一併複製後 `import { en } from '/vendor/anchor-ui/locales/en.js'`，再以打包檔匯出的 `registerLocale('en', en)` 註冊。
+- 這是 ES module，必須以 `type="module"` 載入（支援度與元件庫本身相同），不提供 UMD / 全域變數版本。
+- 約 86 kB（gzip），不論用到幾個元件都是整份載入。**使用打包工具的專案請維持第 5 節的寫法**：從打包檔 import 會多帶一份 Lit，也無法 Tree-shaking。
+- 同一個頁面不要同時載入打包檔與個別入口（元件只會註冊一次，但程式會重複下載）。
+- 有 Vite 等工具、只是想取得檔案網址時可用 `import url from '@anchor-ui/core/bundle.js?url'`。
+
 ---
 
 ## 升級版本

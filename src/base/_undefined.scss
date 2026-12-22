@@ -52,12 +52,17 @@
 @include pending-checkable(aui-switch, 40px);
 @include pending-checkable(aui-checkbox, 18px);
 
-// 下拉選單：預留升級後的高度（與 <aui-input> 相同：一行文字 + 上下內距 12px + 邊框）
+// 下拉選單：預留升級後的高度（與 <aui-input> 相同：一行文字 + 上下內距 + 邊框）；
+// 尺寸變數會繼承，設定在元件或祖先上時升級前後的高度一致
+$select-line: calc(
+  var(--aui-select-font-size, var(--text-sm, 0.875rem)) * var(--leading-normal, 1.5)
+);
+
 :where(aui-select:not(:defined, [hidden])) {
   display: block;
   min-height: var(
     --aui-select-reserved-height,
-    calc(var(--text-sm, 0.875rem) * var(--leading-normal, 1.5) + 26px)
+    calc(#{$select-line} + var(--aui-select-padding-block, 12px) * 2 + 2px)
   );
 }
 

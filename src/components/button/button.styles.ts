@@ -2,13 +2,17 @@ import { css } from 'lit';
 import { fontUi } from '../../internal/fonts.js';
 
 export const buttonStyles = css`
+  /*
+   * host 是 flex 容器：按鈕成為 flex 項目，host 的高度就是按鈕的高度，基線也取自按鈕的文字。
+   * 用 inline-block 時按鈕排在 host 的行框裡，繼承的字級大於按鈕字級（如 sm）會讓 host 比按鈕高 1px
+   */
   :host {
-    display: inline-block;
+    display: inline-flex;
     vertical-align: middle;
   }
 
   :host([full-width]) {
-    display: block;
+    display: flex;
     width: 100%;
   }
 
@@ -25,16 +29,16 @@ export const buttonStyles = css`
     box-sizing: border-box;
     width: 100%;
     margin: 0;
-    padding: 0 var(--space-lg, 24px);
+    padding: 0 var(--aui-button-padding-inline, var(--space-lg, 24px));
     font-family: ${fontUi};
-    font-size: var(--text-sm, 0.875rem);
+    font-size: var(--aui-button-font-size, var(--text-sm, 0.875rem));
     font-weight: var(--weight-semibold, 600);
     line-height: var(--leading-normal, 1.5);
     text-align: center;
     text-decoration: none;
     white-space: nowrap;
     border: 1px solid transparent;
-    border-radius: var(--radius-md, 8px);
+    border-radius: var(--aui-button-radius, var(--radius-md, 8px));
     cursor: pointer;
     user-select: none;
     outline: none;
@@ -48,28 +52,32 @@ export const buttonStyles = css`
       transform var(--transition-fast, 100ms ease);
   }
 
-  /* ─── 尺寸變體 ─── */
+  /*
+   * ─── 尺寸變體 ───
+   * --aui-button-* 變數優先於各尺寸的預設值，可設定在按鈕或其祖先上（會繼承），
+   * 用來對齊同一列中其他高度的控制項，或做出膠囊形等外觀
+   */
   .btn--sm {
-    min-height: 32px;
-    padding: 0 var(--space-ms, 12px);
-    font-size: var(--text-xs, 0.75rem);
-    border-radius: var(--radius-sm, 6px);
+    min-height: var(--aui-button-min-height, 32px);
+    padding: 0 var(--aui-button-padding-inline, var(--space-ms, 12px));
+    font-size: var(--aui-button-font-size, var(--text-xs, 0.75rem));
+    border-radius: var(--aui-button-radius, var(--radius-sm, 6px));
     gap: var(--space-xs, 4px);
   }
 
   .btn--md {
-    min-height: 40px; /* 符合 40px 最低觸控規範 */
-    padding: 0 var(--space-lg, 24px);
-    font-size: var(--text-sm, 0.875rem);
-    border-radius: var(--radius-md, 8px);
+    min-height: var(--aui-button-min-height, 40px); /* 預設符合 40px 最低觸控規範 */
+    padding: 0 var(--aui-button-padding-inline, var(--space-lg, 24px));
+    font-size: var(--aui-button-font-size, var(--text-sm, 0.875rem));
+    border-radius: var(--aui-button-radius, var(--radius-md, 8px));
     gap: var(--space-sm, 8px);
   }
 
   .btn--lg {
-    min-height: 48px;
-    padding: 0 var(--space-xl, 40px);
-    font-size: var(--text-base, 1rem);
-    border-radius: var(--radius-lg, 12px);
+    min-height: var(--aui-button-min-height, 48px);
+    padding: 0 var(--aui-button-padding-inline, var(--space-xl, 40px));
+    font-size: var(--aui-button-font-size, var(--text-base, 1rem));
+    border-radius: var(--aui-button-radius, var(--radius-lg, 12px));
     gap: var(--space-sm, 8px);
   }
 
