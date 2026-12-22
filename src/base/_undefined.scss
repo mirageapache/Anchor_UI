@@ -76,3 +76,29 @@ $select-line: calc(
 :where(aui-tabs:not(:defined, :has(> [hidden]))) > :where(:not([slot='tab']) ~ :not([slot='tab'])) {
   display: none;
 }
+
+// 載入指示、進度條：升級前先佔住升級後的大小（圖形本身要等升級後才出現）
+:where(aui-spinner:not(:defined, [hidden])) {
+  display: inline-flex;
+  width: var(--aui-spinner-size, 24px);
+  height: var(--aui-spinner-size, 24px);
+  vertical-align: middle;
+}
+
+:where(aui-spinner[size='sm']:not(:defined, [hidden])) {
+  width: var(--aui-spinner-size, 16px);
+  height: var(--aui-spinner-size, 16px);
+}
+
+:where(aui-spinner[size='lg']:not(:defined, [hidden])) {
+  width: var(--aui-spinner-size, 40px);
+  height: var(--aui-spinner-size, 40px);
+}
+
+:where(aui-progress:not(:defined, [hidden])) {
+  display: block;
+
+  // 依內容決定寬度的位置（flex 列等）：與升級後相同的 160px
+  min-width: min(160px, 100%);
+  min-height: var(--aui-progress-reserved-height, var(--aui-progress-height, 8px));
+}

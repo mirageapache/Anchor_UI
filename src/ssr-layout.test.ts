@@ -185,6 +185,61 @@ describe('layout before upgrade (styles.css)', () => {
     });
   }
 
+  it('reserves the size of a spinner and the height of a progress bar', async () => {
+    const wrapper = await fixture<HTMLDivElement>(html`
+      <div style="width: 200px; font-size: 20px">
+        <aui-spinner></aui-spinner>
+        <aui-progress value="40"></aui-progress>
+        <div style="--aui-spinner-size: 20px; --aui-progress-height: 4px">
+          <aui-spinner size="lg"></aui-spinner>
+          <aui-progress></aui-progress>
+        </div>
+      </div>
+    `);
+    const custom = wrapper.querySelector('div')!;
+    const box = (element: Element) => {
+      const { width, height } = element.getBoundingClientRect();
+      return `${width}x${height}`;
+    };
+    const [spinner, customSpinner] = wrapper.querySelectorAll('aui-spinner');
+    const [progress, customProgress] = wrapper.querySelectorAll('aui-progress');
+    await customProgress.updateComplete;
+    expect(box(probe('aui-spinner', wrapper)))
+      .to.equal(box(spinner))
+      .and.to.equal('24x24');
+    expect(box(probe('aui-progress', wrapper)))
+      .to.equal(box(progress))
+      .and.to.equal('200x8');
+    // 尺寸變數會繼承：升級前後都套用
+    expect(box(probe('aui-spinner', custom)))
+      .to.equal(box(customSpinner))
+      .and.to.equal('20x20');
+    expect(box(probe('aui-progress', custom))).to.equal(box(customProgress));
+    expect(height(customProgress)).to.equal(4);
+
+    // 依內容決定寬度的位置：升級前後都是 160px
+    const row = await fixture<HTMLDivElement>(html`
+      <div style="display: flex; width: 400px"><aui-progress value="40"></aui-progress></div>
+    `);
+    await row.querySelector('aui-progress')!.updateComplete;
+    expect(box(probe('aui-progress', row)))
+      .to.equal(box(row.querySelector('aui-progress')!))
+      .and.to.equal('160x8');
+
+    // size 屬性在升級前就決定大小
+    const sized = (size: string) =>
+      [...document.styleSheets]
+        .filter((styleSheet) => styleSheet.href?.endsWith('/dist/styles.css'))
+        .flatMap((styleSheet) => [...styleSheet.cssRules])
+        .find(
+          (rule): rule is CSSStyleRule =>
+            rule instanceof CSSStyleRule &&
+            rule.selectorText === `:where(aui-spinner[size="${size}"]:not(:defined, [hidden]))`,
+        )!;
+    expect(sized('sm').style.width.replace(/\s/g, '')).to.equal('var(--aui-spinner-size,16px)');
+    expect(sized('lg').style.height.replace(/\s/g, '')).to.equal('var(--aui-spinner-size,40px)');
+  });
+
   it('matches only elements that are not upgraded and not hidden, with zero specificity', () => {
     // 沒有 customElements 登錄的文件：其中的自訂元素標籤一律不是 :defined
     const doc = document.implementation.createHTMLDocument();
@@ -195,6 +250,8 @@ describe('layout before upgrade (styles.css)', () => {
       'aui-switch',
       'aui-checkbox',
       'aui-select',
+      'aui-spinner',
+      'aui-progress',
     ]) {
       const { selectorText } = pendingRule(tag);
       const pending = doc.createElement(tag);

@@ -67,6 +67,17 @@ function onWrongDetail(event: CustomEvent<{ value: number }>): number {
   <!-- @vue-expect-error checked 必須是布林 -->
   <aui-switch :checked="'yes'"></aui-switch>
 
+  <!-- Spinner / Progress：value 是數字；不確定狀態用 indeterminate（:value 改回 null 時 Vue 會寫入 0） -->
+  <aui-spinner size="sm" label=""></aui-spinner>
+  <aui-progress :value="40" :max="200" label="上傳"></aui-progress>
+  <aui-progress :value="null"></aui-progress>
+  <aui-progress :value="0" :indeterminate="true"></aui-progress>
+  <aui-progress indeterminate=""></aui-progress>
+  <!-- @vue-expect-error size 只能是 sm / md / lg -->
+  <aui-spinner size="xl"></aui-spinner>
+  <!-- @vue-expect-error value 必須是數字 -->
+  <aui-progress :value="true"></aui-progress>
+
   <aui-card heading="Card" :heading-level="2"></aui-card>
   <!-- @vue-expect-error heading-level 只能是 1 ~ 6 -->
   <aui-card heading="Card" :heading-level="9"></aui-card>

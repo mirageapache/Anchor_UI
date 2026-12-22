@@ -343,6 +343,8 @@ describe('locale (registerLocale)', () => {
           ><button slot="tab">One</button>
           <div>Panel</div></aui-tabs
         >
+        <aui-spinner></aui-spinner>
+        <aui-progress value="40"></aui-progress>
         <aui-switch checked>Sync</aui-switch>
         <aui-checkbox indeterminate required>All</aui-checkbox>
         <aui-dropzone accept=".json,.csv"></aui-dropzone>

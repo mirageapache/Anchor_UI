@@ -122,6 +122,11 @@
       "import": "./dist/components/popover/index.js",
       "default": "./dist/components/popover/index.js"
     },
+    "./progress": {
+      "types": "./dist/components/progress/index.d.ts",
+      "import": "./dist/components/progress/index.js",
+      "default": "./dist/components/progress/index.js"
+    },
     "./segmented": {
       "types": "./dist/components/segmented/index.d.ts",
       "import": "./dist/components/segmented/index.js",
@@ -131,6 +136,11 @@
       "types": "./dist/components/select/index.d.ts",
       "import": "./dist/components/select/index.js",
       "default": "./dist/components/select/index.js"
+    },
+    "./spinner": {
+      "types": "./dist/components/spinner/index.d.ts",
+      "import": "./dist/components/spinner/index.js",
+      "default": "./dist/components/spinner/index.js"
     },
     "./switch": {
       "types": "./dist/components/switch/index.d.ts",
@@ -229,10 +239,14 @@
     "./dist/components/page-header/page-header.js",
     "./dist/components/popover/index.js",
     "./dist/components/popover/popover.js",
+    "./dist/components/progress/index.js",
+    "./dist/components/progress/progress.js",
     "./dist/components/segmented/index.js",
     "./dist/components/segmented/segmented.js",
     "./dist/components/select/index.js",
     "./dist/components/select/select.js",
+    "./dist/components/spinner/index.js",
+    "./dist/components/spinner/spinner.js",
     "./dist/components/switch/index.js",
     "./dist/components/switch/switch.js",
     "./dist/components/tabs/index.js",

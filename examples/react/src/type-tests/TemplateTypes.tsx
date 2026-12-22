@@ -50,6 +50,15 @@ export function TemplateTypes() {
       {/* @ts-expect-error placeholder 必須是字串 */}
       <aui-select placeholder={1}></aui-select>
 
+      <aui-spinner size="sm" label=""></aui-spinner>
+      <aui-progress value={40} max={200} label="上傳"></aui-progress>
+      <aui-progress value={null}></aui-progress>
+      <aui-progress value={0} indeterminate></aui-progress>
+      {/* @ts-expect-error size 只能是 sm / md / lg */}
+      <aui-spinner size="xl"></aui-spinner>
+      {/* @ts-expect-error value 必須是數字 */}
+      <aui-progress value={true}></aui-progress>
+
       <aui-switch checked name="sync" onChange={(e) => e.currentTarget.checked}></aui-switch>
       <aui-checkbox indeterminate required></aui-checkbox>
       {/* @ts-expect-error checked 必須是布林 */}

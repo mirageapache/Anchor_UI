@@ -74,6 +74,16 @@
   `<aui-input>` 的 `--aui-input-padding-block` / `-padding-inline` / `-font-size` / `-radius`，`<aui-select>` 同名的
   `--aui-select-*`。見 README「調整控制項的尺寸與圓角」。
   - `size="sm"` 的 `<aui-button>` 在繼承的字級大於按鈕字級時，外層元素原本比按鈕高 1px（33px），現在是 32px。
+- **新元件 `<aui-spinner>`（載入指示）與 `<aui-progress>`（進度條）**：入口 `@anchor-ui/core/spinner`、`@anchor-ui/core/progress`。
+  - `<aui-spinner>`：`size`（`sm` 16px / `md` 24px / `lg` 40px）或 `--aui-spinner-size`，顏色跟著文字色。
+    無障礙名稱預設為訊息表的「載入中」（`status.loading`），可用 `label` 指定；旁邊已有文字時設 `label=""`（純裝飾）。
+  - `<aui-progress>`：`value`（0 到 `max`，預設 100）；沒有 `value` 或設定 `indeterminate` 時為不確定狀態
+    （Vue 請用 `:indeterminate`：`:value` 從數字改回 `null` 時 Vue 會寫入 `0`）。寬度填滿容器，在 flex 列等位置為 160px。內部是原生 `<progress>`，
+    名稱用 `label`（預設為訊息表新增的 `progress.label`「進度」）。外觀以 `--aui-progress-height` / `-color` /
+    `-track-color` / `-radius` 調整。百分比文字與完成通知由使用端處理。
+  - `styles.css` 為兩者預留升級前（SSR）的大小。自訂語言表的專案可補上 `progress.label`（缺少時顯示預設的中文）。
+  - 型別：`AuiLocaleStrings` 多了必要的群組 `progress`。把整份語言表宣告為 `AuiLocaleStrings` 的專案升級後會有型別錯誤，
+    請補上 `progress: { label: '…' }`，或改用 `AuiLocalePartial`（`registerLocale` 接受的型別）。
 - **`styles.css` 新增表格樣式**：`.aui-table`（加在原生 `<table>` 上；修飾類別 `--striped` / `--hover` / `--compact` /
   `--nowrap`，數值欄 `.aui-table__numeric`）與捲動容器 `.aui-table-scroll`（水平捲動；設定 `--aui-table-max-height`
   後欄標題固定在頂端）。只影響加上這些 class 的元素。見 README「表格樣式」。

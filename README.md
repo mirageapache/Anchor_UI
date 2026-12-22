@@ -34,7 +34,7 @@ Anchor UI 是一套以 **Web Component（[Lit](https://lit.dev/)）** 實作的�
 
 | 分類 | 元件                                                         | 標籤                                                                                                | 入口                                                                        |
 | ---- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| 基礎 | 按鈕、圖示按鈕、標籤、鍵帽                                   | `aui-button`、`aui-icon-button`、`aui-tag`、`aui-kbd`                                               | `button`、`icon-button`、`tag`、`kbd`                                       |
+| 基礎 | 按鈕、圖示按鈕、標籤、鍵帽、載入指示、進度條                 | `aui-button`、`aui-icon-button`、`aui-tag`、`aui-kbd`、`aui-spinner`、`aui-progress`                | `button`、`icon-button`、`tag`、`kbd`、`spinner`、`progress`                |
 | 表單 | 輸入框、欄位、下拉選單、分段控制器、開關、核取方塊、輸出框   | `aui-input`、`aui-field`、`aui-select`、`aui-segmented`、`aui-switch`、`aui-checkbox`、`aui-output` | `input`、`field`、`select`、`segmented`、`switch`、`checkbox`、`output`     |
 | 浮層 | 提示氣泡、彈出面板、下拉選單、通知、彈窗、確認對話框         | `aui-tooltip`、`aui-popover`、`aui-menu`、`aui-toast`、`aui-modal`、`aui-alert`                     | `tooltip`、`popover`、`menu`、`toast`、`modal`、`alert`                     |
 | 複合 | 卡片、摺疊面板、檔案拖放區、收藏鈕、頁面標題區、程式碼檢視區 | `aui-card`、`aui-accordion`、`aui-dropzone`、`aui-favorite-btn`、`aui-page-header`、`aui-code-view` | `card`、`accordion`、`dropzone`、`favorite-btn`、`page-header`、`code-view` |
@@ -394,7 +394,7 @@ aui-card:not(:defined) {
 - **以 property 傳入內容的元件**：Segmented 的 `options`、Breadcrumb 的 `items`、Footer 的 `columns` 只在瀏覽器端套用，元件升級前是空的。
   `styles.css` 已為它們預留升級後的高度（Segmented 40px、Breadcrumb 一行、Footer 貼齊頁面底部），載入時下方內容不會被推開。
   內容較多時以 CSS 變數調整：例如窄螢幕上會換成兩行的階層導覽設定 `--aui-breadcrumb-reserved-height: calc(2 * var(--text-sm) * var(--leading-normal))`，沒有 `items` 時（例如首頁）不要輸出 `<aui-breadcrumb>` 或設為 `0`，
-  頁尾下方還有內容時設定 `--aui-footer-reserved-height`（預設不預留）。只載入 `tokens.css` 的專案可以自行加上同樣的規則：
+  頁尾下方還有內容時設定 `--aui-footer-reserved-height`（預設不預留）。`<aui-spinner>`、`<aui-progress>`、`<aui-select>`、`<aui-switch>`、`<aui-checkbox>` 同樣預留了升級後的大小。只載入 `tokens.css` 的專案可以自行加上同樣的規則：
 
 ```css
 :where(aui-segmented:not(:defined, [hidden])) {
@@ -498,7 +498,7 @@ Segmented 的寬度依選項而定無法預留：與它同一行的後續內容�
 - 打包檔內含 Lit（BSD-3-Clause）與 Floating UI（MIT），散布時請連同 `dist/anchor-ui.bundle.LICENSE.txt` 一起放。
 - 英文介面：`dist/locales/en.js` 沒有相依，可以一併複製後 `import { en } from '/vendor/anchor-ui/locales/en.js'`，再以打包檔匯出的 `registerLocale('en', en)` 註冊。
 - 這是 ES module，必須以 `type="module"` 載入（支援度與元件庫本身相同），不提供 UMD / 全域變數版本。
-- 約 86 kB（gzip），不論用到幾個元件都是整份載入。**使用打包工具的專案請維持第 5 節的寫法**：從打包檔 import 會多帶一份 Lit，也無法 Tree-shaking。
+- 約 88 kB（gzip），不論用到幾個元件都是整份載入。**使用打包工具的專案請維持第 5 節的寫法**：從打包檔 import 會多帶一份 Lit，也無法 Tree-shaking。
 - 同一個頁面不要同時載入打包檔與個別入口（元件只會註冊一次，但程式會重複下載）。
 - 有 Vite 等工具、只是想取得檔案網址時可用 `import url from '@anchor-ui/core/bundle.js?url'`。
 

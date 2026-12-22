@@ -27,3 +27,5 @@ export * from './kbd/index.js';
 export * from './popover/index.js';
 export * from './menu/index.js';
 export * from './breadcrumb/index.js';
+export * from './spinner/index.js';
+export * from './progress/index.js';
