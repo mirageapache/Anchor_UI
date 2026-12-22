@@ -19,13 +19,13 @@ function loadStyles(): Promise<void> {
   return sheet;
 }
 
-function pendingRule(tag: string): CSSStyleRule {
+function pendingRule(tag: string, extra = ''): CSSStyleRule {
   for (const styleSheet of document.styleSheets) {
     if (!styleSheet.href?.endsWith('/dist/styles.css')) continue;
     for (const rule of styleSheet.cssRules) {
       if (
         rule instanceof CSSStyleRule &&
-        rule.selectorText === `:where(${tag}:not(:defined, [hidden]))`
+        rule.selectorText === `:where(${tag}:not(:defined, [hidden]${extra}))`
       ) {
         return rule;
       }
@@ -101,10 +101,38 @@ describe('layout before upgrade (styles.css)', () => {
     expect(height(probe('aui-breadcrumb', wrapper))).to.equal(3 * 21);
   });
 
+  for (const tag of ['aui-switch', 'aui-checkbox'] as const) {
+    it(`reserves the indicator and text position of <${tag}>`, async () => {
+      const wrapper = await fixture<HTMLDivElement>(html`<div style="font-size: 20px;"></div>`);
+      const size = (element: Element) => {
+        const { width, height } = element.getBoundingClientRect();
+        return `${Math.round(width)}x${height}`;
+      };
+      for (const text of ['', 'Enable sync']) {
+        const control = document.createElement(tag) as HTMLElement & {
+          updateComplete: Promise<unknown>;
+        };
+        control.textContent = text;
+        wrapper.append(control);
+        await control.updateComplete;
+        const pending = probe(tag, wrapper);
+        pending.textContent = text;
+        if (text) pending.style.cssText += pendingRule(tag, ', :empty').style.cssText;
+        expect(size(pending), text || 'no text').to.equal(size(control));
+      }
+    });
+  }
+
   it('matches only elements that are not upgraded and not hidden, with zero specificity', () => {
     // 沒有 customElements 登錄的文件：其中的自訂元素標籤一律不是 :defined
     const doc = document.implementation.createHTMLDocument();
-    for (const tag of ['aui-segmented', 'aui-breadcrumb', 'aui-footer']) {
+    for (const tag of [
+      'aui-segmented',
+      'aui-breadcrumb',
+      'aui-footer',
+      'aui-switch',
+      'aui-checkbox',
+    ]) {
       const { selectorText } = pendingRule(tag);
       const pending = doc.createElement(tag);
       const hidden = doc.createElement(tag);

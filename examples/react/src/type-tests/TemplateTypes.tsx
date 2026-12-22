@@ -35,6 +35,11 @@ export function TemplateTypes() {
       {/* @ts-expect-error options 必須是 SegmentedOption[] */}
       <aui-segmented options={['a']}></aui-segmented>
 
+      <aui-switch checked name="sync" onChange={(e) => e.currentTarget.checked}></aui-switch>
+      <aui-checkbox indeterminate required></aui-checkbox>
+      {/* @ts-expect-error checked 必須是布林 */}
+      <aui-switch checked="yes"></aui-switch>
+
       <aui-card heading="Card" headingLevel={2} lines={3}></aui-card>
       {/* @ts-expect-error headingLevel 只能是 1 ~ 6 */}
       <aui-card heading="Card" headingLevel={9}></aui-card>

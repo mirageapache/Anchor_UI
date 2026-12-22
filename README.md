@@ -35,7 +35,7 @@ Anchor UI 是一套以 **Web Component（[Lit](https://lit.dev/)）** 實作的�
 | 分類 | 元件                                                         | 標籤                                                                                                | 入口                                                                        |
 | ---- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
 | 基礎 | 按鈕、圖示按鈕、標籤、鍵帽                                   | `aui-button`、`aui-icon-button`、`aui-tag`、`aui-kbd`                                               | `button`、`icon-button`、`tag`、`kbd`                                       |
-| 表單 | 輸入框、欄位、分段控制器、輸出框                             | `aui-input`、`aui-field`、`aui-segmented`、`aui-output`                                             | `input`、`field`、`segmented`、`output`                                     |
+| 表單 | 輸入框、欄位、分段控制器、開關、核取方塊、輸出框             | `aui-input`、`aui-field`、`aui-segmented`、`aui-switch`、`aui-checkbox`、`aui-output`               | `input`、`field`、`segmented`、`switch`、`checkbox`、`output`               |
 | 浮層 | 提示氣泡、彈出面板、下拉選單、通知、彈窗、確認對話框         | `aui-tooltip`、`aui-popover`、`aui-menu`、`aui-toast`、`aui-modal`、`aui-alert`                     | `tooltip`、`popover`、`menu`、`toast`、`modal`、`alert`                     |
 | 複合 | 卡片、摺疊面板、檔案拖放區、收藏鈕、頁面標題區、程式碼檢視區 | `aui-card`、`aui-accordion`、`aui-dropzone`、`aui-favorite-btn`、`aui-page-header`、`aui-code-view` | `card`、`accordion`、`dropzone`、`favorite-btn`、`page-header`、`code-view` |
 | 導覽 | 側邊抽屜、頂部導覽列、頁尾、麵包屑導覽                       | `aui-drawer`、`aui-navbar`、`aui-footer`、`aui-breadcrumb`                                          | `drawer`、`navbar`、`footer`、`breadcrumb`                                  |
@@ -155,7 +155,7 @@ import '@anchor-ui/core';
 <aui-button variant="primary">送出</aui-button>
 ```
 
-- 元件會自動註冊自己內部用到的元件，例如 `@anchor-ui/core/icon-button` 會一併註冊 `<aui-tooltip>`。但放進其他元件裡的元件需另行載入：`@anchor-ui/core/field` 不會註冊放在欄位中的 `<aui-input>` / `<aui-output>` / `<aui-segmented>`。
+- 元件會自動註冊自己內部用到的元件，例如 `@anchor-ui/core/icon-button` 會一併註冊 `<aui-tooltip>`。但放進其他元件裡的元件需另行載入：`@anchor-ui/core/field` 不會註冊放在欄位中的 `<aui-input>` / `<aui-output>` / `<aui-segmented>` / `<aui-switch>` / `<aui-checkbox>`。
 - 型別可從全量入口或個別入口取得，例如 `import type { ButtonVariant } from '@anchor-ui/core/button'`。
 - 全域服務從各自的入口取得：`import { ToastService } from '@anchor-ui/core/toast'`、`import { AlertService } from '@anchor-ui/core/alert'`。
 
@@ -285,8 +285,9 @@ import '@anchor-ui/core/dropzone';
 
 - **可以用 `v-model` / `ngModel` 的只有 `<aui-input>` 與 `<aui-segmented>`**（兩者都以 `value` 加 `input` 事件同步）。其他元件的狀態請以屬性加事件綁定，例如 Vue：
   - `<aui-modal>`、`<aui-drawer>`、`<aui-popover>`、`<aui-menu>`：`:open="isOpen" @aui-after-hide="isOpen = false"`
+  - `<aui-switch>`、`<aui-checkbox>`：`:checked="enabled" @change="enabled = $event.target.checked"`（狀態是 `checked` 不是 `value`；Angular 為 `[checked]="enabled" (change)="enabled = $any($event.target).checked"`，React 為 `checked={enabled} onChange={(e) => setEnabled(e.currentTarget.checked)}`）
   - `<aui-favorite-btn>`：`:favorite="isFavorite" @aui-change="isFavorite = $event.detail.favorite"`
-- **`label` 不會顯示在畫面上**：`<aui-input>`、`<aui-segmented>` 的 `label` / `description` 只是給螢幕閱讀器的無障礙名稱與描述。需要看得見的標題時，請用 `<aui-field label="…">` 包住控制項（標題會自動成為控制項的無障礙名稱，不必再寫一次 `label`）：
+- **`label` 不會顯示在畫面上**：`<aui-input>`、`<aui-segmented>` 的 `label` / `description` 只是給螢幕閱讀器的無障礙名稱與描述（`<aui-switch>`、`<aui-checkbox>` 看得見的文字寫在標籤內：`<aui-switch>自動同步</aui-switch>`，`label` 只用於沒有文字時）。需要看得見的標題時，請用 `<aui-field label="…">` 包住控制項（標題會自動成為控制項的無障礙名稱，不必再寫一次 `label`）：
 
   ```html
   <aui-field label="名稱" description="顯示在清單中的名稱">

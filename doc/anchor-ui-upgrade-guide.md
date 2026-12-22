@@ -69,6 +69,16 @@
   先前 `type="number"` 會退回 `text`：已經這樣寫的地方升級後會變成真正的數值輸入，非數字的值會被清空。
 - **`<aui-input>` 新增 `inputmode`**：螢幕鍵盤的類型提示（如 `numeric`、`decimal`），會傳給內部的輸入框。
   先前寫在 `<aui-input>` 上的 `inputmode` 沒有作用（留在外層元素上），升級後開始生效。
+- **新元件 `<aui-switch>`（開關）與 `<aui-checkbox>`（核取方塊）**：入口 `@anchor-ui/core/switch`、`@anchor-ui/core/checkbox`。
+  文字寫在標籤內（`<aui-switch>自動同步</aui-switch>`），點擊文字也會切換；兩者都是表單元件，
+  勾選時以 `value`（預設 `on`）提交，支援 `required`、`form.reset()`、`<fieldset disabled>`，也可放進 `<aui-field>`。
+  `<aui-checkbox>` 另有 `indeterminate`（部分選取）。
+  - 狀態是 `checked`，不是 `value`：`v-model` / `ngModel` 不適用，請以 `:checked` 加 `@change` 綁定（見 README「表單雙向綁定」）。
+  - 與原生 checkbox 相同，HTML 的 `checked` 屬性是預設值（`defaultChecked`），`checked` property 才是目前狀態。
+    Vue / React 範本裡寫的 `checked` 設定的是 property（目前狀態），與它們對原生 checkbox 的處理相同；
+    要讓 `form.reset()` 還原為勾選時，請另外綁定 `defaultChecked`（Vue：`:defaultChecked="true"`）。
+  - 有文字時無障礙名稱來自文字，`label`（或 `<aui-field>` 的標題）改為無障礙描述的一部分。
+  - `styles.css` 為兩者預留升級前（SSR）的指示圖形位置，載入時文字不會移動。
 
 ### `1.2.0`
 

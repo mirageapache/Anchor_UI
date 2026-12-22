@@ -336,6 +336,8 @@ describe('locale (registerLocale)', () => {
             { value: 'm', label: 'M' },
           ]}
         ></aui-segmented>
+        <aui-switch checked>Sync</aui-switch>
+        <aui-checkbox indeterminate required>All</aui-checkbox>
         <aui-dropzone accept=".json,.csv"></aui-dropzone>
         <aui-favorite-btn></aui-favorite-btn>
         <aui-icon-button preset="copy" copy-value="x"></aui-icon-button>

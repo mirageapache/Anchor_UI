@@ -42,6 +42,12 @@ function onWrongDetail(event: CustomEvent<{ value: number }>): number {
   <!-- @vue-expect-error options 必須是 SegmentedOption[] -->
   <aui-segmented :options="['a', 'b']"></aui-segmented>
 
+  <!-- Switch / Checkbox：綁定 checked（不是 v-model），靜態布林 attribute 以空字串撰寫 -->
+  <aui-switch :checked="true" name="sync" @change="onAnyEvent"></aui-switch>
+  <aui-checkbox checked="" indeterminate="" required=""></aui-checkbox>
+  <!-- @vue-expect-error checked 必須是布林 -->
+  <aui-switch :checked="'yes'"></aui-switch>
+
   <aui-card heading="Card" :heading-level="2"></aui-card>
   <!-- @vue-expect-error heading-level 只能是 1 ~ 6 -->
   <aui-card heading="Card" :heading-level="9"></aui-card>

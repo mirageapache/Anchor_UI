@@ -37,6 +37,11 @@
       "import": "./dist/components/card/index.js",
       "default": "./dist/components/card/index.js"
     },
+    "./checkbox": {
+      "types": "./dist/components/checkbox/index.d.ts",
+      "import": "./dist/components/checkbox/index.js",
+      "default": "./dist/components/checkbox/index.js"
+    },
     "./code-view": {
       "types": "./dist/components/code-view/index.d.ts",
       "import": "./dist/components/code-view/index.js",
@@ -122,6 +127,11 @@
       "import": "./dist/components/segmented/index.js",
       "default": "./dist/components/segmented/index.js"
     },
+    "./switch": {
+      "types": "./dist/components/switch/index.d.ts",
+      "import": "./dist/components/switch/index.js",
+      "default": "./dist/components/switch/index.js"
+    },
     "./tag": {
       "types": "./dist/components/tag/index.d.ts",
       "import": "./dist/components/tag/index.js",
@@ -173,6 +183,8 @@
     "./dist/components/button/button.js",
     "./dist/components/card/index.js",
     "./dist/components/card/card.js",
+    "./dist/components/checkbox/index.js",
+    "./dist/components/checkbox/checkbox.js",
     "./dist/components/code-view/index.js",
     "./dist/components/code-view/code-view.js",
     "./dist/components/drawer/index.js",
@@ -207,6 +219,8 @@
     "./dist/components/popover/popover.js",
     "./dist/components/segmented/index.js",
     "./dist/components/segmented/segmented.js",
+    "./dist/components/switch/index.js",
+    "./dist/components/switch/switch.js",
     "./dist/components/tag/index.js",
     "./dist/components/tag/tag.js",
     "./dist/components/toast/index.js",

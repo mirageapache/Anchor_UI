@@ -30,3 +30,24 @@
   min-height: var(--aui-footer-reserved-height, 0);
   margin-top: auto;
 }
+
+// 開關、核取方塊：文字在 light DOM，升級前就看得到。先留出指示圖形（開關 40px、核取方塊 18px）的位置，
+// 並套用升級後的行高與字級；有文字時再加上與文字的 8px 間距，升級時文字不會移動、高度不變
+@mixin pending-checkable($tag, $indicator) {
+  :where(#{$tag}:not(:defined, [hidden])) {
+    display: inline-block;
+    min-width: $indicator;
+    min-height: 24px;
+    font-family: var(--font-ui, sans-serif);
+    font-size: var(--text-sm, 0.875rem);
+    line-height: 24px;
+    vertical-align: middle;
+  }
+
+  :where(#{$tag}:not(:defined, [hidden], :empty)) {
+    padding-inline-start: calc(#{$indicator} + var(--space-sm, 8px));
+  }
+}
+
+@include pending-checkable(aui-switch, 40px);
+@include pending-checkable(aui-checkbox, 18px);

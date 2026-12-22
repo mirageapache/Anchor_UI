@@ -13,6 +13,7 @@ export default {
     'src/components/**/*.ts',
     // Modal 與 Drawer 繼承的共用基底：讓繼承的屬性、方法與事件也列入兩者的 API 表
     'src/internal/modal-dialog.ts',
+    'src/internal/checkable.ts',
   ],
   exclude: ['src/**/*.test.ts', 'src/**/*.styles.ts', 'src/**/*.types.ts'],
   outdir: '.',
