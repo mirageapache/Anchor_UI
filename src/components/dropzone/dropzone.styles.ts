@@ -1,4 +1,5 @@
 import { css } from 'lit';
+import { fontUi } from '../../internal/fonts.js';
 
 export const dropzoneStyles = css`
   :host {
@@ -22,7 +23,7 @@ export const dropzoneStyles = css`
     padding: var(--space-xl, 40px) var(--space-md, 16px);
     margin: 0;
     font: inherit;
-    font-family: var(--font-ui, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+    font-family: ${fontUi};
     font-size: var(--text-sm, 0.875rem);
     line-height: var(--leading-normal, 1.5);
     text-align: center;
@@ -108,7 +109,7 @@ export const dropzoneStyles = css`
 
   /* ─── 錯誤訊息 ─── */
   .dropzone__error {
-    font-family: var(--font-ui, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+    font-family: ${fontUi};
     font-size: var(--text-xs, 0.75rem);
     line-height: var(--leading-normal, 1.5);
     color: var(--color-danger-text, #b91c1c);

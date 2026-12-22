@@ -11,8 +11,18 @@
 /* ────────────────────────────────────────────────────────────────────── */
 :root {
   /* 字型家族 (Font Families) */
-  --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', 'Menlo', monospace;
+  /* 中日韓字型：預設為繁體中文。其他語系的網站在 :root 覆寫這個變數即可（須與 tokens 同一層，子層覆寫不會影響 --font-ui）， */
+  /* 例如簡體中文 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei'；日文 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI'。 */
+  --font-cjk: 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei';
+
+  /* 順序：拉丁字型 → 中日韓字型 → 系統字型。system-ui 會自行處理中日韓字元（依系統語系挑選，可能是簡體或日文字形）， */
+  /* 所以排在 --font-cjk 之後。元件樣式的退回值在 src/internal/fonts.ts，須與這裡相同（fonts.test.ts 會比對）。 */
+  --font-ui: 'Inter', 'Segoe UI', Roboto, var(--font-cjk), system-ui, -apple-system, sans-serif;
+
+  /* 等寬字型在 --font-cjk 之前列出各平台的等寬字型：未載入 JetBrains Mono 時英數字才不會落到非等寬的中文字型。 */
+  --font-mono:
+    'JetBrains Mono', ui-monospace, 'SF Mono', 'Menlo', 'Cascadia Mono', Consolas,
+    'Liberation Mono', var(--font-cjk), monospace;
 
   /* Tailwind CSS 標準字體階層 (Font Sizes) */
   --text-2xs: 0.6875rem; // 11px: 微型標籤、區塊微標籤、次要徽章

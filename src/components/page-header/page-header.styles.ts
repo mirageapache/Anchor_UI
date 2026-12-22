@@ -1,4 +1,5 @@
 import { css } from 'lit';
+import { fontUi } from '../../internal/fonts.js';
 
 export const pageHeaderStyles = css`
   :host {
@@ -20,7 +21,7 @@ export const pageHeaderStyles = css`
     flex-direction: column;
     gap: var(--space-sm, 8px);
     min-width: 0;
-    font-family: var(--font-ui, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+    font-family: ${fontUi};
     color: var(--color-text-primary, #0f172a);
   }
 

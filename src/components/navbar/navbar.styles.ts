@@ -1,4 +1,5 @@
 import { css } from 'lit';
+import { fontUi } from '../../internal/fonts.js';
 
 export const navbarStyles = css`
   /*
@@ -34,7 +35,7 @@ export const navbarStyles = css`
   .navbar {
     box-sizing: border-box;
     height: var(--nav-height, 64px);
-    font-family: var(--font-ui, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+    font-family: ${fontUi};
     color: var(--color-text-primary, #0f172a);
     background: var(--color-base, #ffffff);
     border-bottom: 1px solid var(--color-border, #e2e8f0);

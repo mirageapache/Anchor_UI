@@ -17,7 +17,7 @@ const BASELINES = {
   tooltip: 10807, // 含 @floating-ui/dom（約 6 KB）
   input: 4087, // 驗證被擋下後的錯誤狀態、密碼不保存狀態（先前累積到 +10% 上限邊緣；原 3622）
   field: 19600, // 含相依的 Icon Button、Tooltip 與 @floating-ui/dom；TASK-604 訊息表與 LocaleController（原 18058）
-  output: 3173, // TASK-604 訊息表與 LocaleController（原 2501）
+  output: 3547, // 字型清單加入中日韓字型與各平台等寬字型（internal/fonts，先前累積到 +10% 上限邊緣）（原 3173）；TASK-604 訊息表與 LocaleController（原 2501）
   segmented: 4689, // 強制色彩樣式與修飾鍵判斷（先前累積到 +10% 上限邊緣；原 3722）；TASK-604 訊息表與 LocaleController（原 4097）
   modal: 5802, // 範本與樣式改由 internal/modal-dialog 產生（單一入口 +228，全量入口因共用而 -527；原 5021）；TASK-604 訊息表與 LocaleController（原 5276）
   alert: 14054, // 含相依的 Modal、Button 與 Input（Modal 範本共用後 +309；Input 的 Enter 送出、Button 的表單動作與 fieldset 停用後 +1124；原 11141）；TASK-604 訊息表與 LocaleController（原 12574）
@@ -27,7 +27,7 @@ const BASELINES = {
   dropzone: 5305, // TASK-303；TASK-604 訊息表與 LocaleController（原 4616）
   'favorite-btn': 13662, // 提示改用內建的 Tooltip，含相依的 Tooltip 與 @floating-ui/dom（原 2423）；TASK-604 訊息表與 LocaleController（原 12693）
   header: 18043, // 已棄用；Page Header 的子類別，含相依的 Page Header、Favorite Btn（連同 Tooltip 與 @floating-ui/dom）與 Tag（原 17034）
-  kbd: 1494, // TASK-306
+  kbd: 1645, // 字型清單加入中日韓字型與各平台等寬字型（internal/fonts，先前累積到 +10% 上限邊緣）（原 1494）；TASK-306
   drawer: 5948, // TASK-402（與 Modal 共用 internal/modal-dialog 的範本與樣式；原 5150）；TASK-604 訊息表與 LocaleController（原 5376）
   navbar: 8258, // TASK-603 slot、快捷鍵設定、三態主題（實測；TASK-403 時為 6096，含相依的 Kbd）；TASK-604 訊息表與 LocaleController（原 7688）
   footer: 4310, // TASK-404；TASK-604 訊息表與 LocaleController（原 3575）

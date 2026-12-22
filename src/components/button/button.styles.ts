@@ -1,4 +1,5 @@
 import { css } from 'lit';
+import { fontUi } from '../../internal/fonts.js';
 
 export const buttonStyles = css`
   :host {
@@ -25,7 +26,7 @@ export const buttonStyles = css`
     width: 100%;
     margin: 0;
     padding: 0 var(--space-lg, 24px);
-    font-family: var(--font-ui, system-ui, sans-serif);
+    font-family: ${fontUi};
     font-size: var(--text-sm, 0.875rem);
     font-weight: var(--weight-semibold, 600);
     line-height: var(--leading-normal, 1.5);

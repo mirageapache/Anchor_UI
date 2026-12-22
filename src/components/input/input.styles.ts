@@ -1,4 +1,5 @@
 import { css } from 'lit';
+import { fontMono } from '../../internal/fonts.js';
 
 export const inputStyles = css`
   :host {
@@ -16,7 +17,7 @@ export const inputStyles = css`
     width: 100%;
     margin: 0;
     padding: 12px 14px;
-    font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, 'SF Mono', 'Menlo', monospace);
+    font-family: ${fontMono};
     font-size: var(--text-sm, 0.875rem);
     line-height: var(--leading-normal, 1.5);
     color: var(--color-text-primary, #0f172a);

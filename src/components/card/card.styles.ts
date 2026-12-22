@@ -1,4 +1,5 @@
 import { css } from 'lit';
+import { fontUi, fontMono } from '../../internal/fonts.js';
 
 export const cardStyles = css`
   :host {
@@ -21,7 +22,7 @@ export const cardStyles = css`
     height: 100%;
     min-width: 0;
     padding: var(--space-ms, 12px) 18px;
-    font-family: var(--font-ui, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+    font-family: ${fontUi};
     color: inherit;
     text-decoration: none;
     background-color: var(--color-base, #ffffff);
@@ -143,7 +144,7 @@ export const cardStyles = css`
 
   .card__hot {
     padding: 1px 6px;
-    font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, 'SF Mono', 'Menlo', monospace);
+    font-family: ${fontMono};
     font-size: var(--text-2xs, 0.6875rem);
     font-weight: var(--weight-medium, 500);
     line-height: var(--leading-normal, 1.5);

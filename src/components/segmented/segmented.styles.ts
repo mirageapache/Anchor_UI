@@ -1,4 +1,5 @@
 import { css } from 'lit';
+import { fontUi } from '../../internal/fonts.js';
 
 export const segmentedStyles = css`
   :host {
@@ -40,7 +41,7 @@ export const segmentedStyles = css`
     min-height: 32px;
     margin: 0;
     padding: 0 var(--space-ms, 12px);
-    font-family: var(--font-ui, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+    font-family: ${fontUi};
     font-size: var(--text-sm, 0.875rem);
     font-weight: var(--weight-medium, 500);
     line-height: var(--leading-normal, 1.5);

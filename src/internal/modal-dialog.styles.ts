@@ -1,4 +1,5 @@
 import { css, unsafeCSS, type CSSResult } from 'lit';
+import { fontUi } from './fonts.js';
 
 /**
  * `ModalDialogElement` 子類別共用的樣式（`<aui-modal>`、`<aui-drawer>`）：
@@ -64,15 +65,7 @@ export function dialogBaseStyles(prefix: string): CSSResult {
       display: flex;
       flex-direction: column;
       box-sizing: border-box;
-      font-family: var(
-        --font-ui,
-        'Inter',
-        system-ui,
-        -apple-system,
-        'Segoe UI',
-        Roboto,
-        sans-serif
-      );
+      font-family: ${fontUi};
       color: var(--color-text-primary, #0f172a);
       background: var(--color-base, #ffffff);
       overflow: hidden;
