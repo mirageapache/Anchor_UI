@@ -27,9 +27,9 @@
 2. 以新版本的 tarball 網址重新安裝（把兩處版號換成新版本）：
 
    ```bash
-   npm install https://github.com/mirageapache/Anchor_UI/releases/download/v1.1.0/anchor-ui-core-1.1.0.tgz
+   npm install https://github.com/mirageapache/Anchor_UI/releases/download/v1.2.0/anchor-ui-core-1.2.0.tgz
    # 或
-   pnpm add https://github.com/mirageapache/Anchor_UI/releases/download/v1.1.0/anchor-ui-core-1.1.0.tgz
+   pnpm add https://github.com/mirageapache/Anchor_UI/releases/download/v1.2.0/anchor-ui-core-1.2.0.tgz
    ```
 
    以網址安裝的相依不會被 `npm update` 自動升級，版本完全由網址決定。
