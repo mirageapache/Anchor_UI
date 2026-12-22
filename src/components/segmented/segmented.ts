@@ -51,6 +51,17 @@ const normalizeOption = (item: SegmentedOption): SegmentedOption =>
  * `form.reset()` 與 `<fieldset disabled>`；不支援 ElementInternals 時退回以 light DOM 隱藏 input 提交。
  * 使用者改變選取時於 host 分派 `input` 與 `change`，觸發時 `value` 已更新。
  *
+ * 選項有兩種給法：`options` 屬性（資料），或直接寫原生的 `<option>` 子元素（與 `<aui-select>` 相同）：
+ *
+ * ```html
+ * <aui-segmented value="encode">
+ *   <option value="encode">Encode</option>
+ *   <option value="decode">Decode</option>
+ * </aui-segmented>
+ * ```
+ *
+ * 設定過 `options` 之後以它為準，不再讀取 `<option>`。
+ *
  * @element aui-segmented
  *
  * @csspart base - 膠囊軌道（radiogroup）
@@ -98,6 +109,11 @@ export class AuiSegmented extends LitElement {
 
   private optionItems: SegmentedOption[] = [];
 
+  /** 是否設定過 `options`：設定後不再讀取 light DOM 的 `<option>` */
+  private explicitOptions = false;
+
+  private optionObserver?: MutationObserver;
+
   /**
    * 選項清單；於 HTML 中可用 JSON 字串設定 `options` 屬性。
    * 非陣列（如框架首幀綁定的 null / undefined、格式錯誤的 JSON 屬性）視為空清單，非物件的項目會被略過，
@@ -109,11 +125,16 @@ export class AuiSegmented extends LitElement {
   }
 
   set options(next: SegmentedOption[]) {
-    const previous = this.optionItems;
+    this.explicitOptions = true;
     const items: unknown[] = Array.isArray(next) ? next : [];
-    this.optionItems = items.every(isNormalizedOption)
-      ? items
-      : items.filter(isOptionLike).map(normalizeOption);
+    this.applyOptions(
+      items.every(isNormalizedOption) ? items : items.filter(isOptionLike).map(normalizeOption),
+    );
+  }
+
+  private applyOptions(items: SegmentedOption[]): void {
+    const previous = this.optionItems;
+    this.optionItems = items;
     // 選項改變可能讓目前的值對應或不再對應到選項：同步更新表單值，設定後立刻讀取 FormData 即為最新結果
     this.syncFormValue();
     this.requestUpdate('options', previous);
@@ -267,6 +288,64 @@ export class AuiSegmented extends LitElement {
       return { flags: { valueMissing: true }, message: radioValueMissingMessage() };
     }
     return null;
+  }
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    // 宣告式選項在 light DOM：增減、文字與屬性變更時重新讀取
+    this.optionObserver ??= new MutationObserver((records) => {
+      // 退回方案的隱藏 input 也是子元素（寫入它的值就是屬性變更）：只有它變動時不重讀
+      const isFallback = (node: Node) => node instanceof HTMLInputElement;
+      const relevant = records.some((record) =>
+        record.type === 'childList'
+          ? [...record.addedNodes, ...record.removedNodes].some((node) => !isFallback(node))
+          : !isFallback(record.target),
+      );
+      if (relevant) this.readChildOptions();
+    });
+    this.optionObserver.observe(this, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: ['value', 'disabled', 'label'],
+    });
+    this.readChildOptions();
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.optionObserver?.disconnect();
+  }
+
+  /** 由直接子層的 `<option>` 產生選項；設定過 `options` 時不讀取 */
+  private readChildOptions(): void {
+    if (this.explicitOptions) return;
+    const elements = [...this.querySelectorAll<HTMLOptionElement>(':scope > option')];
+    // 沒有 <option> 也從未由它們產生過選項：不動（保留空清單的同一個陣列，避免多餘的更新）
+    if (!elements.length && !this.optionItems.length) return;
+    const items = elements.map((element) => {
+      // 與原生 <option> 相同的規則：value 沒寫時取文字、label 沒寫（或空字串）時取文字，文字的空白會被收合。
+      // 不直接讀 element.label：happy-dom 沒有實作
+      const text = (element.textContent ?? '').replace(/\s+/g, ' ').trim();
+      const item: SegmentedOption = {
+        value: element.getAttribute('value') ?? text,
+        label: element.getAttribute('label') || text,
+      };
+      if (element.hasAttribute('disabled')) item.disabled = true;
+      return item;
+    });
+    const unchanged =
+      items.length === this.optionItems.length &&
+      items.every((item, index) => {
+        const current = this.optionItems[index];
+        return (
+          item.value === current.value &&
+          item.label === current.label &&
+          Boolean(item.disabled) === Boolean(current.disabled)
+        );
+      });
+    if (!unchanged) this.applyOptions(items);
   }
 
   private applyValue(next: string): void {

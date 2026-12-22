@@ -8,6 +8,7 @@ import type { AuiIconButton } from '../icon-button/icon-button.js';
 import type { AuiOutput } from '../output/output.js';
 import '../switch/index.js';
 import '../checkbox/index.js';
+import '../select/index.js';
 import type { AuiSwitch } from '../switch/switch.js';
 import { getAxNode } from '../../test-utils/ax.js';
 
@@ -50,7 +51,7 @@ describe('AuiField (<aui-field>)', () => {
     expect(getComputedStyle(part(field, 'label')!).textTransform).to.equal('uppercase');
   });
 
-  for (const tag of ['aui-switch', 'aui-checkbox'] as const) {
+  for (const tag of ['aui-switch', 'aui-checkbox', 'aui-select'] as const) {
     it(`names a slotted <${tag}> without text by the field label and focuses it on label click`, async () => {
       const field = await fixture<AuiField>(
         html`<aui-field label="Auto retrieval" description="Search first"></aui-field>`,

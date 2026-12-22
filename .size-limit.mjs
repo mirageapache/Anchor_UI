@@ -10,7 +10,7 @@ import { listComponents } from './scripts/components.mjs';
 
 /** 各入口的體積基準（bytes，gzip；TASK-202 建立於 2026-10-09） */
 const BASELINES = {
-  index: 71153, // Switch、Checkbox 與 1.2.0 之後的字型清單、Input 數字型別（實測；原 65270）；Phase 6 Page Header（實測；61866 為 Phase 5 結束時，其間 1.1.0 的修正一併計入）；Phase 5 Popover、Menu、Breadcrumb（Menu 後為 61213；Popover 後為 59752；之前為 56004：Phase 4 Drawer、Navbar、Footer、Code View；Footer 後為 53238；Navbar 後為 51400；Drawer 後為 47682；Phase 3 的 6 款元件與 Toast 位置設定後為 45950；Phase 2 結束時 35507，Phase 1 為 20838）
+  index: 73628, // Select 與 Segmented 的宣告式選項（原 71153）；Switch、Checkbox 與 1.2.0 之後的字型清單、Input 數字型別（實測；原 65270）；Phase 6 Page Header（實測；61866 為 Phase 5 結束時，其間 1.1.0 的修正一併計入）；Phase 5 Popover、Menu、Breadcrumb（Menu 後為 61213；Popover 後為 59752；之前為 56004：Phase 4 Drawer、Navbar、Footer、Code View；Footer 後為 53238；Navbar 後為 51400；Drawer 後為 47682；Phase 3 的 6 款元件與 Toast 位置設定後為 45950；Phase 2 結束時 35507，Phase 1 為 20838）
   button: 3634, // 作為 Popover 等彈出式元件的觸發元素（內部按鈕的 aria-expanded 等，實測 3462 → 3634；原基準 3189）
   'icon-button': 16933, // 含相依的 Tooltip 與 @floating-ui/dom；作為彈出式元件的觸發元素（原 16704）
   tag: 4121, // TASK-604 訊息表與 LocaleController（原 3390）
@@ -18,7 +18,7 @@ const BASELINES = {
   input: 4538, // type="number"（min / max / step / valueAsNumber）、inputmode、--aui-input-font-family 與含中日韓字型的字型清單（原 4087）；驗證被擋下後的錯誤狀態、密碼不保存狀態（先前累積到 +10% 上限邊緣；原 3622）
   field: 19600, // 含相依的 Icon Button、Tooltip 與 @floating-ui/dom；TASK-604 訊息表與 LocaleController（原 18058）
   output: 3547, // 字型清單加入中日韓字型與各平台等寬字型（internal/fonts，先前累積到 +10% 上限邊緣）（原 3173）；TASK-604 訊息表與 LocaleController（原 2501）
-  segmented: 4689, // 強制色彩樣式與修飾鍵判斷（先前累積到 +10% 上限邊緣；原 3722）；TASK-604 訊息表與 LocaleController（原 4097）
+  segmented: 5292, // 宣告式選項：讀取 <option> 子元素並觀察其變動（原 4689）；強制色彩樣式與修飾鍵判斷（先前累積到 +10% 上限邊緣；原 3722）；TASK-604 訊息表與 LocaleController（原 4097）
   modal: 5802, // 範本與樣式改由 internal/modal-dialog 產生（單一入口 +228，全量入口因共用而 -527；原 5021）；TASK-604 訊息表與 LocaleController（原 5276）
   alert: 14054, // 含相依的 Modal、Button 與 Input（Modal 範本共用後 +309；Input 的 Enter 送出、Button 的表單動作與 fieldset 停用後 +1124；原 11141）；TASK-604 訊息表與 LocaleController（原 12574）
   toast: 7111, // 新增 placement（六種位置與對應的堆疊、動畫方向；原 5750）；TASK-604 訊息表與 LocaleController（原 6437）
@@ -38,6 +38,7 @@ const BASELINES = {
   'page-header': 2693, // TASK-601（不依賴其他元件）
   switch: 4107, // 表單開關（含共用的 internal/checkable 與 form-control）
   checkbox: 4249, // 核取方塊（含共用的 internal/checkable 與 form-control）
+  select: 4944, // 下拉選單（原生 <select> 加自訂面板樣式；含共用的 form-control）
 };
 
 const TOLERANCE = 0.1;

@@ -127,6 +127,11 @@
       "import": "./dist/components/segmented/index.js",
       "default": "./dist/components/segmented/index.js"
     },
+    "./select": {
+      "types": "./dist/components/select/index.d.ts",
+      "import": "./dist/components/select/index.js",
+      "default": "./dist/components/select/index.js"
+    },
     "./switch": {
       "types": "./dist/components/switch/index.d.ts",
       "import": "./dist/components/switch/index.js",
@@ -219,6 +224,8 @@
     "./dist/components/popover/popover.js",
     "./dist/components/segmented/index.js",
     "./dist/components/segmented/segmented.js",
+    "./dist/components/select/index.js",
+    "./dist/components/select/select.js",
     "./dist/components/switch/index.js",
     "./dist/components/switch/switch.js",
     "./dist/components/tag/index.js",

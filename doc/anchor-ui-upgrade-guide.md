@@ -69,6 +69,16 @@
   先前 `type="number"` 會退回 `text`：已經這樣寫的地方升級後會變成真正的數值輸入，非數字的值會被清空。
 - **`<aui-input>` 新增 `inputmode`**：螢幕鍵盤的類型提示（如 `numeric`、`decimal`），會傳給內部的輸入框。
   先前寫在 `<aui-input>` 上的 `inputmode` 沒有作用（留在外層元素上），升級後開始生效。
+- **新元件 `<aui-select>`（下拉選單）**：入口 `@anchor-ui/core/select`。選項直接寫原生的 `<option>`（可用 `<optgroup>`、`<hr>`），
+  增減與文字變更自動同步；`placeholder` 為尚未選擇時的提示文字，搭配 `required` 即為必填。表單元件，可用 `v-model` /
+  `ngModel`（加 `ngDefaultControl`），也可放進 `<aui-field>`。
+  - 內部是原生 `<select>`：下拉面板在 Chrome / Edge 135、Safari 27 起套用元件庫的樣式，其餘瀏覽器顯示系統原生的下拉選單。
+  - 設定的 `value` 沒有對應的選項時不選取任何選項（顯示提示文字，也不提交），之後加入對應的選項即自動選取。
+  - 與原生 `<select>` 相同，選取的是停用的選項（含提示文字）時不提交。
+- **`<aui-segmented>` 可用 `<option>` 子元素宣告選項**：沒有設定 `options` 時，由直接子層的 `<option>` 產生選項
+  （`value`、文字、`disabled`）；設定過 `options` 之後以它為準。既有的 `options` 用法不變。
+- **`styles.css` 為 `<aui-select>` 預留升級前（SSR）的高度**，並在升級前隱藏 `<aui-select>` / `<aui-segmented>` 的 `<option>`
+  （否則會先以文字顯示）。高度可用 `--aui-select-reserved-height` 調整。
 - **新元件 `<aui-switch>`（開關）與 `<aui-checkbox>`（核取方塊）**：入口 `@anchor-ui/core/switch`、`@anchor-ui/core/checkbox`。
   文字寫在標籤內（`<aui-switch>自動同步</aui-switch>`），點擊文字也會切換；兩者都是表單元件，
   勾選時以 `value`（預設 `on`）提交，支援 `required`、`form.reset()`、`<fieldset disabled>`，也可放進 `<aui-field>`。

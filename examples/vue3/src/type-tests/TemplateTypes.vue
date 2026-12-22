@@ -42,6 +42,13 @@ function onWrongDetail(event: CustomEvent<{ value: number }>): number {
   <!-- @vue-expect-error options 必須是 SegmentedOption[] -->
   <aui-segmented :options="['a', 'b']"></aui-segmented>
 
+  <!-- Select：選項為原生 <option>，值以 v-model 或 value 綁定 -->
+  <aui-select value="a" name="model" placeholder="Pick" required="" @change="onAnyEvent">
+    <option value="a">A</option>
+  </aui-select>
+  <!-- @vue-expect-error placeholder 必須是字串 -->
+  <aui-select :placeholder="1"></aui-select>
+
   <!-- Switch / Checkbox：綁定 checked（不是 v-model），靜態布林 attribute 以空字串撰寫 -->
   <aui-switch :checked="true" name="sync" @change="onAnyEvent"></aui-switch>
   <aui-checkbox checked="" indeterminate="" required=""></aui-checkbox>

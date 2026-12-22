@@ -8,6 +8,7 @@ export * from './output/index.js';
 export * from './segmented/index.js';
 export * from './switch/index.js';
 export * from './checkbox/index.js';
+export * from './select/index.js';
 export * from './modal/index.js';
 export * from './navbar/index.js';
 export * from './alert/index.js';

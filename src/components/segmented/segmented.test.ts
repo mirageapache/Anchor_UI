@@ -71,6 +71,74 @@ describe('AuiSegmented (<aui-segmented>)', () => {
       expect(buttons(el)[1].getAttribute('part')).to.equal('option option-checked');
     });
 
+    it('reads native <option> children when options is not set', async () => {
+      const form = await fixture<HTMLFormElement>(html`
+        <form>
+          <aui-segmented name="mode" value="decode">
+            <option value="encode">Encode</option>
+            <option value="decode">Decode</option>
+            <option disabled>Auto</option>
+          </aui-segmented>
+        </form>
+      `);
+      // value / label 的規則與原生 <option> 相同：label 屬性只影響顯示，沒寫 value 時取文字
+      const labelled = await fixture<AuiSegmented>(html`
+        <aui-segmented><option label="Shown">real</option></aui-segmented>
+      `);
+      expect(labelled.options).to.deep.equal([{ value: 'real', label: 'Shown' }]);
+      const el = form.querySelector<AuiSegmented>('aui-segmented')!;
+      await el.updateComplete;
+      expect(el.options).to.deep.equal([
+        { value: 'encode', label: 'Encode' },
+        { value: 'decode', label: 'Decode' },
+        { value: 'Auto', label: 'Auto', disabled: true },
+      ]);
+      const radios = el.shadowRoot!.querySelectorAll<HTMLButtonElement>('.option');
+      expect(radios.length).to.equal(3);
+      expect(radios[1].getAttribute('aria-checked')).to.equal('true');
+      expect(new FormData(form).get('mode')).to.equal('decode');
+      // 選項不在原處顯示
+      expect(el.querySelector('option')!.getClientRects().length).to.equal(0);
+    });
+
+    it('follows <option> children that are added, removed or changed later', async () => {
+      const el = await fixture<AuiSegmented>(html`
+        <aui-segmented value="b"><option value="a">A</option></aui-segmented>
+      `);
+      const option = document.createElement('option');
+      option.value = 'b';
+      option.textContent = 'B';
+      el.append(option);
+      await Promise.resolve();
+      await el.updateComplete;
+      expect(el.options.map((item) => item.value)).to.deep.equal(['a', 'b']);
+      const radios = () => [...el.shadowRoot!.querySelectorAll<HTMLButtonElement>('.option')];
+      expect(radios()[1].getAttribute('aria-checked')).to.equal('true');
+
+      option.textContent = 'Beta';
+      el.querySelector('option')!.remove();
+      await Promise.resolve();
+      await el.updateComplete;
+      expect(el.options).to.deep.equal([{ value: 'b', label: 'Beta' }]);
+
+      const before = el.options;
+      el.setAttribute('data-unrelated', '');
+      el.append(document.createTextNode(' '));
+      await Promise.resolve();
+      expect(el.options === before, 'unchanged options keep the same array').to.be.true;
+    });
+
+    it('prefers the options property over <option> children once it is set', async () => {
+      const el = await fixture<AuiSegmented>(html`
+        <aui-segmented><option value="a">A</option></aui-segmented>
+      `);
+      el.options = MODES;
+      el.append(document.createElement('option'));
+      await Promise.resolve();
+      await el.updateComplete;
+      expect(el.options).to.equal(MODES);
+    });
+
     it('accepts options as a JSON attribute', async () => {
       const el = await fixture<AuiSegmented>(html`
         <aui-segmented

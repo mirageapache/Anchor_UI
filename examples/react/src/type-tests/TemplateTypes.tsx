@@ -35,6 +35,12 @@ export function TemplateTypes() {
       {/* @ts-expect-error options 必須是 SegmentedOption[] */}
       <aui-segmented options={['a']}></aui-segmented>
 
+      <aui-select value="a" name="model" required onInput={(e) => e.currentTarget.value}>
+        <option value="a">A</option>
+      </aui-select>
+      {/* @ts-expect-error placeholder 必須是字串 */}
+      <aui-select placeholder={1}></aui-select>
+
       <aui-switch checked name="sync" onChange={(e) => e.currentTarget.checked}></aui-switch>
       <aui-checkbox indeterminate required></aui-checkbox>
       {/* @ts-expect-error checked 必須是布林 */}

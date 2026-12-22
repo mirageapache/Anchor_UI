@@ -101,6 +101,34 @@ describe('layout before upgrade (styles.css)', () => {
     expect(height(probe('aui-breadcrumb', wrapper))).to.equal(3 * 21);
   });
 
+  it('reserves the height of a select and hides the declarative options until upgrade', async () => {
+    const wrapper = await fixture<HTMLDivElement>(html`
+      <div style="font-size: 20px;">
+        <aui-select><option value="a">A</option></aui-select>
+      </div>
+    `);
+    const select = wrapper.querySelector('aui-select')!;
+    await select.updateComplete;
+    expect(height(probe('aui-select', wrapper))).to.equal(height(select));
+
+    // 沒有 customElements 登錄的文件：其中的自訂元素標籤一律不是 :defined
+    const doc = document.implementation.createHTMLDocument();
+    const rule = [...document.styleSheets]
+      .filter((styleSheet) => styleSheet.href?.endsWith('/dist/styles.css'))
+      .flatMap((styleSheet) => [...styleSheet.cssRules])
+      .find(
+        (candidate): candidate is CSSStyleRule =>
+          candidate instanceof CSSStyleRule && candidate.selectorText.includes('> :where(option'),
+      )!;
+    expect(rule.style.display).to.equal('none');
+    for (const tag of ['aui-select', 'aui-segmented']) {
+      const host = doc.createElement(tag);
+      const option = host.appendChild(doc.createElement('option'));
+      expect(option.matches(rule.selectorText), tag).to.be.true;
+    }
+    expect(select.querySelector('option')!.matches(rule.selectorText), 'upgraded').to.be.false;
+  });
+
   for (const tag of ['aui-switch', 'aui-checkbox'] as const) {
     it(`reserves the indicator and text position of <${tag}>`, async () => {
       const wrapper = await fixture<HTMLDivElement>(html`<div style="font-size: 20px;"></div>`);
@@ -132,6 +160,7 @@ describe('layout before upgrade (styles.css)', () => {
       'aui-footer',
       'aui-switch',
       'aui-checkbox',
+      'aui-select',
     ]) {
       const { selectorText } = pendingRule(tag);
       const pending = doc.createElement(tag);

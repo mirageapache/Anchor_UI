@@ -51,3 +51,17 @@
 
 @include pending-checkable(aui-switch, 40px);
 @include pending-checkable(aui-checkbox, 18px);
+
+// 下拉選單：預留升級後的高度（與 <aui-input> 相同：一行文字 + 上下內距 12px + 邊框）
+:where(aui-select:not(:defined, [hidden])) {
+  display: block;
+  min-height: var(
+    --aui-select-reserved-height,
+    calc(var(--text-sm, 0.875rem) * var(--leading-normal, 1.5) + 26px)
+  );
+}
+
+// 宣告式選項（<option> 子元素）只是資料：升級前不顯示，升級後由元件畫出
+:where(:is(aui-select, aui-segmented):not(:defined)) > :where(option, optgroup, hr) {
+  display: none;
+}
