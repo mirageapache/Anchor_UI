@@ -31,8 +31,8 @@ export const fieldStyles = css`
     font-size: var(--text-sm, 0.875rem);
     font-weight: var(--weight-medium, 500);
     line-height: var(--leading-normal, 1.5);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    text-transform: var(--aui-field-label-text-transform, uppercase);
+    letter-spacing: var(--aui-field-label-letter-spacing, 0.04em);
     color: var(--color-text-secondary, #475569);
     overflow-wrap: break-word;
     transition: color var(--transition-theme, 200ms ease);

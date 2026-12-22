@@ -46,6 +46,17 @@ describe('AuiField (<aui-field>)', () => {
     expect(getComputedStyle(part(field, 'label')!).textTransform).to.equal('uppercase');
   });
 
+  it('lets the label case and letter spacing be changed with custom properties', async () => {
+    const wrapper = await fixture<HTMLDivElement>(html`
+      <div style="--aui-field-label-text-transform: none; --aui-field-label-letter-spacing: normal">
+        <aui-field label="最大 Step 數"><aui-input></aui-input></aui-field>
+      </div>
+    `);
+    const style = getComputedStyle(part(wrapper.querySelector<AuiField>('aui-field')!, 'label')!);
+    expect(style.textTransform).to.equal('none');
+    expect(style.letterSpacing).to.equal('normal');
+  });
+
   it('passes label and description to the slotted input', async () => {
     const field = await fixture<AuiField>(html`
       <aui-field label="Email" description="We never share it">

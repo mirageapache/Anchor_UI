@@ -67,6 +67,9 @@ const isInput = (control: FieldControl | null): control is AuiInput =>
  * @csspart clear-button - 內建清除鈕（`<aui-icon-button>`）
  * @csspart description - 次要描述文字
  *
+ * @cssprop [--aui-field-label-text-transform=uppercase] - 標題的大小寫轉換；中文或中英混排的介面可設為 `none`（設在 `:root` 即整站套用）
+ * @cssprop [--aui-field-label-letter-spacing=0.04em] - 標題的字距；中文標題可設為 `normal`
+ *
  * @fires {CustomEvent<CopyDetail>} aui-copy - 複製鈕成功複製控制項內容時觸發（來自內建 `<aui-icon-button>`）
  * @fires {CustomEvent<CopyErrorDetail>} aui-copy-error - 複製失敗或控制項為空時觸發（來自內建 `<aui-icon-button>`）
  */
