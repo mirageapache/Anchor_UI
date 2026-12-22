@@ -13,21 +13,23 @@
 - repo 中 `package.json` 的 `version` 固定為 `0.0.0-development`，不隨發布修改（本機建置、`pnpm smoke`、yalc 同步使用這個版號）。要知道目前發布到哪一版，看 tag 或 [GitHub Releases](https://github.com/mirageapache/Anchor_UI/releases)。
 - 每個 Phase 先發布預覽版（`-beta.N`）供導入專案試用，測試通過後再發布正式版。
 
-| 里程碑  | 版號            | 狀態                                                                                 |
-| ------- | --------------- | ------------------------------------------------------------------------------------ |
-| Phase 0 | `v0.0.1`        | —                                                                                    |
-| Phase 1 | `v0.1.0-alpha`  | ✅ 已發布（PR #2 補記，tag 指向合併 commit `d4ea1dd`）                               |
-| Phase 2 | `v0.2.0-beta`   | ✅ 已發布（PR #8，tag 指向合併 commit `4e71eb9`）                                    |
-| Phase 3 | `v0.3.0-beta`   | ✅ 已發布（PR #11，tag 指向合併 commit `c8af105`；最後一次手動發布）                 |
-| Phase 3 | `v0.3.0`        | ✅ 已發布（PR #17，第一次由 release-please 自動發布，tag 指向合併 commit `84ed768`） |
-| Phase 4 | `v1.0.0-beta`   | ✅ 已發布（PR #20，tag 指向合併 commit `f652daf`）                                   |
-| Phase 4 | `v1.0.0-beta.1` | ✅ 已發布（PR #38，tag 指向合併 commit `d622271`）                                   |
-| Phase 4 | `v1.0.0`        | ✅ 已發布（PR #40，以 `Release-As: 1.0.0` 發布，tag 指向合併 commit `2bf4299`）      |
-| Phase 5 | `v1.1.0-beta`   | ✅ 已發布（PR #42，tag 指向合併 commit `650c3dc`）                                   |
-| Phase 5 | `v1.1.0-beta.1` | ✅ 已發布（PR #48，tag 指向合併 commit `e72326e`）                                   |
-| Phase 5 | `v1.1.0-beta.2` | ✅ 已發布（PR #62，tag 指向合併 commit `58d2380`）                                   |
-| Phase 5 | `v1.1.0`        | ✅ 已發布（業務專案驗證 `v1.1.0-beta.2` 通過，以 `Release-As: 1.1.0` 發布）          |
-| Phase 6 | `v1.2.0-beta`   | ✅ 已發布（PR #71，最後一次由 release-please 發布，tag 指向合併 commit `0accaf2`）   |
+| 里程碑  | 版號            | 狀態                                                                                                           |
+| ------- | --------------- | -------------------------------------------------------------------------------------------------------------- |
+| Phase 0 | `v0.0.1`        | —                                                                                                              |
+| Phase 1 | `v0.1.0-alpha`  | ✅ 已發布（PR #2 補記，tag 指向合併 commit `d4ea1dd`）                                                         |
+| Phase 2 | `v0.2.0-beta`   | ✅ 已發布（PR #8，tag 指向合併 commit `4e71eb9`）                                                              |
+| Phase 3 | `v0.3.0-beta`   | ✅ 已發布（PR #11，tag 指向合併 commit `c8af105`；最後一次手動發布）                                           |
+| Phase 3 | `v0.3.0`        | ✅ 已發布（PR #17，第一次由 release-please 自動發布，tag 指向合併 commit `84ed768`）                           |
+| Phase 4 | `v1.0.0-beta`   | ✅ 已發布（PR #20，tag 指向合併 commit `f652daf`）                                                             |
+| Phase 4 | `v1.0.0-beta.1` | ✅ 已發布（PR #38，tag 指向合併 commit `d622271`）                                                             |
+| Phase 4 | `v1.0.0`        | ✅ 已發布（PR #40，以 `Release-As: 1.0.0` 發布，tag 指向合併 commit `2bf4299`）                                |
+| Phase 5 | `v1.1.0-beta`   | ✅ 已發布（PR #42，tag 指向合併 commit `650c3dc`）                                                             |
+| Phase 5 | `v1.1.0-beta.1` | ✅ 已發布（PR #48，tag 指向合併 commit `e72326e`）                                                             |
+| Phase 5 | `v1.1.0-beta.2` | ✅ 已發布（PR #62，tag 指向合併 commit `58d2380`）                                                             |
+| Phase 5 | `v1.1.0`        | ✅ 已發布（業務專案驗證 `v1.1.0-beta.2` 通過，以 `Release-As: 1.1.0` 發布）                                    |
+| Phase 6 | `v1.2.0-beta`   | ✅ 已發布（PR #71，最後一次由 release-please 發布，tag 指向合併 commit `0accaf2`）                             |
+| Phase 6 | `v1.2.0-beta.1` | ✅ 已發布（第一次以推送 tag 發布，tag 在 `develop` 的 commit `e370a2b`；元件程式碼與 `v1.2.0-beta` 相同）      |
+| Phase 6 | `v1.2.0`        | ✅ 已發布（業務專案驗證 `v1.2.0-beta.1` 通過，PR #80 合併後在 `main` 推送 tag，tag 指向合併 commit `66461d3`） |
 
 - Git Tag 名稱為 `v` + 版號。預覽版一律帶編號：`v1.3.0-beta.1`、`v1.3.0-beta.2`…（`v1.2.0-beta` 之前沿用 release-please 的 `-beta`、`-beta.1` 命名，`-beta` 視為第 0 個）。
 - 不使用建置資訊（`+…`）：套件管理器比較版本時會忽略它。
