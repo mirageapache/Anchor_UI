@@ -438,7 +438,43 @@ Segmented 的寬度依選項而定無法預留：與它同一行的後續內容�
 - 變數只影響所在容器裡的元件：`AlertService` 產生的對話框加在 `<body>` 下，要一併調整請設定在 `:root`。
 - 輸入框與下拉選單的高度由「一行文字 + 上下內距 + 邊框」決定，沒有獨立的高度變數；可點擊的控制項建議至少維持 24px 高（WCAG 2.5.8）。
 
-### 13. 不使用打包工具：以 `<script>` 載入
+### 13. 表格樣式
+
+資料表格沒有對應的元件：`styles.css` 提供加在原生 `<table>` 上的樣式，語意與無障礙維持原生的 `<thead>`、`<th scope>`、`<caption>`（只載入 `tokens.css` 的專案沒有這些樣式）。
+
+```html
+<div class="aui-table-scroll" tabindex="0" role="region" aria-labelledby="orders-caption">
+  <table class="aui-table aui-table--hover">
+    <caption id="orders-caption">
+      本月訂單
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">編號</th>
+        <th scope="col">客戶</th>
+        <th scope="col" class="aui-table__numeric">金額</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">ORD-1001</th>
+        <td>王小明</td>
+        <td class="aui-table__numeric">1,250</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+```
+
+- `.aui-table`：寬度填滿容器，欄標題有底色，列與列之間有分隔線。修飾類別：`aui-table--striped`（隔列底色）、`aui-table--hover`（滑鼠所在的列）、`aui-table--compact`（較小的內距）、`aui-table--nowrap`（儲存格不換行，搭配捲動容器）。
+- `.aui-table__numeric`：加在數值欄的 `<th>` / `<td>` 上，靠右對齊並使用等寬數字。
+- `.aui-table-scroll`：外框、圓角與捲動。欄位放不下時水平捲動；設定 `--aui-table-max-height` 後可垂直捲動，欄標題固定在頂端。鍵盤使用者要能捲動它，請加上 `tabindex="0"`、`role="region"` 與名稱（`aria-labelledby` 指向 `<caption>`，或 `aria-label`）。
+- 內距與字級：`--aui-table-cell-padding-block`（預設 12px）、`--aui-table-cell-padding-inline`（預設 16px）、`--aui-table-font-size`（預設 `--text-sm`）。個別儲存格的樣式用一個 class 就能覆寫。
+- 隔列底色可用 `--aui-table-stripe-color` 指定。樣式只套用到表格自己的儲存格，放在儲存格裡的另一個 `<table>` 不受影響。
+- `.aui-table-scroll` 放在 flex / grid 項目裡時，該項目需要 `min-width: 0`，否則表格的最小寬度會把版面撐開。列印時不捲動，整張表格都會印出。
+- 排序、分頁、選取列等行為請由專案自行實作（排序按鈕放在 `<th>` 裡，`aria-sort` 寫在該 `<th>` 上）；窄螢幕改成卡片式排列也不在範圍內。
+
+### 14. 不使用打包工具：以 `<script>` 載入
 
 沒有打包工具的頁面（靜態網頁、後端範本、原型）可以改用套件裡的單一檔案 `dist/anchor-ui.bundle.js`：它已包含 Lit 與定位用的相依套件並經過壓縮，載入後註冊所有元件。把它與 `dist/styles.css` 從 `node_modules/@anchor-ui/core/dist/`（或解開的 tarball）複製到網站的靜態目錄即可：
 

@@ -74,6 +74,9 @@
   `<aui-input>` 的 `--aui-input-padding-block` / `-padding-inline` / `-font-size` / `-radius`，`<aui-select>` 同名的
   `--aui-select-*`。見 README「調整控制項的尺寸與圓角」。
   - `size="sm"` 的 `<aui-button>` 在繼承的字級大於按鈕字級時，外層元素原本比按鈕高 1px（33px），現在是 32px。
+- **`styles.css` 新增表格樣式**：`.aui-table`（加在原生 `<table>` 上；修飾類別 `--striped` / `--hover` / `--compact` /
+  `--nowrap`，數值欄 `.aui-table__numeric`）與捲動容器 `.aui-table-scroll`（水平捲動；設定 `--aui-table-max-height`
+  後欄標題固定在頂端）。只影響加上這些 class 的元素。見 README「表格樣式」。
 - **不需打包工具的單一檔案 `dist/anchor-ui.bundle.js`**（`@anchor-ui/core/bundle.js`）：含 Lit 與相依套件、已壓縮，
   可直接以 `<script type="module">` 載入並註冊所有元件，匯出內容與全量入口相同。使用打包工具的專案不需要也不應改用它。
   見 README「不使用打包工具」。

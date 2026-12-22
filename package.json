@@ -254,6 +254,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build && pnpm build:tokens && pnpm build:framework-types && pnpm build:bundle",
     "build:bundle": "node scripts/build-bundle.mjs",
+    "build:styles": "sass src/styles.scss dist/styles.css --style=compressed --no-source-map",
     "build:tokens": "sass src/tokens/index.scss dist/tokens.css --style=compressed --no-source-map",
     "build:framework-types": "pnpm analyze && node scripts/generate-framework-types.mjs",
     "verify:package": "node scripts/verify-package.mjs",
