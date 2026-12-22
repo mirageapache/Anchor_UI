@@ -48,11 +48,15 @@
 
 ## 三、各版本注意事項
 
-### 下一版（尚未發布）
+### `1.2.0`
 
-> 發布時改為實際版號。
+Phase 6 的正式版，元件程式碼與 `1.2.0-beta`、`1.2.0-beta.1` 相同。相對於 `1.1.0` 只有新增功能，沒有不相容的變更。
 
-新增功能，沒有不相容的變更：
+- 從 `1.2.0-beta`、`1.2.0-beta.1` 升級：不需要改動。
+- 從 `1.1.0` 升級：不需要改動程式。下列標為棄用的寫法仍可使用，`2.0.0` 才會移除；
+  要移除的項目與改寫方式彙整在[四、`2.0.0` 預定移除清單](#四200-預定移除清單)。
+
+新增功能：
 
 - **新元件 `<aui-page-header>`（頁面標題區），`<aui-header>` 棄用**：Page Header 只負責標題與簡述的版面，其他內容都以 slot 放入，不依賴其他元件。
   slot 有 `breadcrumb`、`tags`、`prefix`（標題左側，如返回鈕）、`heading`、`suffix`（緊接標題之後，如徽章）、`actions`、預設 slot（簡述）與 `footer`（如分頁）。
@@ -296,3 +300,48 @@ Phase 5 的正式版，程式碼與 `1.1.0-beta.2` 相同。相對於 `1.0.0` �
 
 - 這些版本的 tarball 帶有元件庫開發用的 `prepare: husky` 腳本，安裝時套件管理器可能提示有腳本待核准
   （npm `install-scripts`、pnpm「Ignored build scripts」）。**不需要核准**，消費端用不到；之後的版本已不含此腳本。
+
+---
+
+## 四、`2.0.0` 預定移除清單
+
+`2.0.0` 尚未排定時程。下列項目在 `1.x` 都還能使用，建議在升級到 `2.0.0` 之前先改寫：改寫後的程式在 `1.2.0` 以上就能運作，
+升級 `2.0.0` 時不需要再動。編輯器會在標為 `@deprecated` 的屬性與型別上顯示刪除線。
+
+### 1. 移除 `<aui-header>` 與 `@anchor-ui/core/header` 入口
+
+`1.2.0` 起棄用，改用 `<aui-page-header>`（`@anchor-ui/core/page-header`）。一併移除的有 `AuiHeader` 類別、
+`hot` / `hot-label` / `favoritable` / `favorite` / `favorite-label` 屬性、`aui-favorite-change` 事件，
+以及型別 `HeaderHeadingLevel`、`HeaderFavoriteChangeDetail`。
+
+1. 標籤改為 `<aui-page-header>`，`heading`、`description`、`heading-level` 與所有 slot 的寫法不變。
+2. `hot` → 在 `tags` slot 放入 `<aui-tag variant="warning">HOT</aui-tag>`（`hot-label` 的文字改寫在標籤內）。
+3. `favoritable` → 在 `suffix` slot 放入 `<aui-favorite-btn size="lg">`；`favorite` 綁在收藏鈕上，
+   `favorite-label` 改為收藏鈕的 `label`，`aui-favorite-change` 改為監聽收藏鈕的 `aui-change`（`detail.favorite` 相同）。
+4. Page Header 不會註冊其他元件：按需載入的專案請自行載入 `@anchor-ui/core/tag` 與 `@anchor-ui/core/favorite-btn`。
+5. 型別 `HeaderHeadingLevel` 改用 `PageHeaderHeadingLevel`；`HeaderFavoriteChangeDetail` 改用 `FavoriteChangeDetail`。
+
+完整的對照範例與注意事項（`aui-change` 會冒泡到 Page Header 之外）見上方 [`1.2.0`](#120) 段落。
+
+### 2. 移除 `<aui-card>` 的 `hot` / `hot-label`
+
+`1.2.0` 起棄用。CSS part `hot-badge` 隨之移除。
+
+1. `hot` → `featured`（琥珀色外框），徽章改放進 `badge` slot：`<aui-tag slot="badge" variant="warning">HOT</aui-tag>`。
+2. `hot-label="熱門"` → 把文字寫在徽章內。
+3. 以 `aui-card::part(hot-badge)` 調整徽標的樣式，改為直接設定放進 `badge` slot 的元素。
+4. Card 不會註冊 `<aui-tag>`：按需載入的專案請自行載入 `@anchor-ui/core/tag`。
+
+### 3. `<aui-output>` 的 `status` 預設值改為 `none`
+
+目前的預設值是 `success`（綠色、打勾圖示，螢幕閱讀器念出「成功：」）。`2.0.0` 改為中性的 `none`（灰底、沒有圖示與狀態前綴）。
+
+- 需要成功樣式的地方，現在就明確寫上 `status="success"`。
+- 一般的結果（不是成功或失敗）現在可以先寫 `status="none"`，`2.0.0` 之後這個屬性可以省略。
+
+沒有寫 `status` 的 `<aui-output>` 是唯一在升級 `2.0.0` 後外觀會改變、卻不會有型別或建置錯誤提醒的項目，請以搜尋找出來逐一確認。
+
+### 4. 更早版本已棄用的項目
+
+- **`<aui-tag>` 的 `preserve-case`**（`1.0.0-beta.1` 起沒有作用）：直接刪除這個屬性，顯示結果不變。
+- **型別 `CodeFoldRange`**（`1.1.0` 起棄用）：元件沒有任何屬性、方法或事件使用它；專案若有引用，請改為自行宣告 `{ start: number; end: number }`。
