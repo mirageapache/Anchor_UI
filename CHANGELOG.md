@@ -1,5 +1,7 @@
 # Changelog
 
+> 這份紀錄到 `v1.2.0-beta` 為止（由 release-please 產生）。之後改為推送 tag 發布，各版本的說明見 [GitHub Releases](https://github.com/mirageapache/Anchor_UI/releases)。
+
 ## [1.2.0-beta](https://github.com/mirageapache/Anchor_UI/compare/v1.1.0...v1.2.0-beta) (2026-12-17)
 
 

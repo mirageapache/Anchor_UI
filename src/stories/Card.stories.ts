@@ -133,7 +133,7 @@ const ARTICLES = [
   },
   {
     title: '發布流程自動化',
-    desc: '以 Conventional Commits 與 release-please 產生版號與變更紀錄，並在 CI 驗證後發布。',
+    desc: '推送版本 tag 後在 CI 驗證並打包發布，變更紀錄由 Conventional Commits 產生。',
     tags: [
       ['purple', 'CI'],
       ['neutral', '發布'],

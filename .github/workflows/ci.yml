@@ -3,16 +3,18 @@ name: CI
 on:
   push:
     branches: [main]
+    # 發布用的 tag（release.yml 等待這次 CI 的必要檢查通過才打包）：develop 上的 commit 平常只有 PR 的 CI，
+    # 推送 tag 時在要發布的這個 commit 上再完整跑一次
+    tags: ['v*']
   # PR 到 develop 也執行完整 CI，讓問題在功能合併進 develop 時就被攔下，不必等到 develop → main 的 PR
   pull_request:
     branches: [main, develop]
-  # 手動重跑用（Actions → CI → Run workflow）。注意：以此執行的檢查不會算進 PR 的必要檢查，
-  # release PR 的 CI 請在 PR 頁面按「Approve workflows to run」（見 doc/anchor-ui-release-guide.md）
+  # 手動重跑用（Actions → CI → Run workflow）。注意：以此執行的檢查不會算進 PR 的必要檢查
   workflow_dispatch:
 
 # TASK-214：同一個 PR（或以 workflow_dispatch 執行的同一個分支）推送新 commit 時取消仍在執行的舊 run，
-# 讓最新一次不必排隊等候。main 的 push 每次自成一組、互不影響：同一組最多只保留一個等候中的 run，
-# 連續合併時較早的等候 run 會被取消，該 commit 便缺少必要檢查（release.yml 依此判斷能否發布）
+# 讓最新一次不必排隊等候。main 與 tag 的 push 每次自成一組、互不影響：同一組最多只保留一個等候中的 run，
+# 連續推送時較早的等候 run 會被取消，該 commit 便缺少必要檢查（release.yml 依此判斷能否發布）
 concurrency:
   group: ci-${{ github.event.pull_request.number || (github.event_name == 'workflow_dispatch' && github.ref) || github.run_id }}
   cancel-in-progress: ${{ github.event_name != 'push' }}
@@ -31,7 +33,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0 # 需要既有 tag 以檢查版號一致性
+          fetch-depth: 0 # 需要既有 tag 以檢查版號格式
           persist-credentials: false
 
       - name: Install pnpm
@@ -78,9 +80,9 @@ jobs:
       - name: Test deployment scripts
         run: pnpm test:scripts
 
-      # package.json 版號為合法 SemVer，且每個既有 v* tag 所指 commit 的版號都與 tag 一致
+      # package.json 版號與既有 v* tag 皆為合法 SemVer（發布時以 tag 比較版號順序）
       - name: Check release versions and existing tags
-        run: pnpm release:verify --all-tags
+        run: pnpm release:verify
 
   build:
     name: Build & Package Verification

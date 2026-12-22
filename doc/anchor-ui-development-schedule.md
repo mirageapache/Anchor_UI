@@ -387,7 +387,7 @@
 
 ### Phase 6：元件通用化與在地化 (Generalization & Localization)
 
-> **狀態：已排定（2026-12-16）**。依任務編號順序進行。TASK-601 的元件名稱與 slot 配置、TASK-602 的 `featured`、TASK-604 的 `registerLocale()` 已確認；TASK-608 的導入專案屆時再決定。
+> **狀態：TASK-601 ～ 607 已完成，以 `1.2.0` 發布（2026-12-22 決定）**。TASK-608 的第二個專案導入目前沒有合適的專案，改在 `1.2.0` 發布後進行，不作為發布條件；既有專案的相容性已由 ToolBox 導入 `v1.2.0-beta.1` 確認。
 
 - **階段定位**：`1.1.0` 之後，讓元件庫不依附單一專案。Phase 3 以「拼裝出完整工具產品頁面」為目標，部分複合元件因此帶有業務專案 ToolBox 的概念（工具頁標頭、HOT 推薦、收藏、工具卡片），內建文字也全是繁體中文且無法整批替換。本階段把這些概念改為由使用端以 slot 放入，補上在地化機制，並以 ToolBox 以外的專案驗證。
 - **版本策略**：本階段只新增 API、把舊用法標為 deprecated，以 `1.2.0` 發布，不破壞既有專案；移除舊用法留到 `2.0.0`（見本節最後的「2.0.0 移除清單」）。
@@ -397,11 +397,11 @@
   2. Card 與 Navbar 的內建業務概念改為可替換的 slot，連結等語意內容可放在 light DOM（SSR 與搜尋引擎可見）。
   3. 內建文字可整批替換為其他語言，並以樣板字串取代字串拼接。
   4. 以屬性傳入內容的元件在升級前不造成版面跳動（CLS）。
-  5. 在 ToolBox 以外的專案導入 `1.2.0-beta`，確認元件庫可通用。
+  5. 在 ToolBox 以外的專案導入，確認元件庫可通用（改在 `1.2.0` 發布後進行，見 TASK-608）。
 
 #### 任務拆解 (Task Breakdown)
 
-任務依執行順序編號：先做設計已確認、影響最大的 Page Header；接著是同類型的 Card、Navbar 通用化；在地化會改動多數元件的內建文字，放在元件 API 穩定之後；最後以第二個專案驗證並整理 `2.0.0` 的移除清單。
+任務依執行順序編號：先做設計已確認、影響最大的 Page Header；接著是同類型的 Card、Navbar 通用化；在地化會改動多數元件的內建文字，放在元件 API 穩定之後；最後整理 `2.0.0` 的移除清單，並在發布後以第二個專案驗證。
 
 | 任務代號     |   類別   | 工作項目                                            | 說明與具體內容                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | ------------ | :------: | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -412,7 +412,7 @@
 | **TASK-605** | 元件擴充 | 小幅通用化 [✅]                                     | 1. Output 新增中性狀態（`status="none"`，不顯示圖示、不加狀態前綴）；目前預設的 `success` 會把一般結果讀成「成功：」，`2.0.0` 改以中性狀態為預設值。<br>2. Icon Button 新增 `error-label`（「操作失敗」可覆寫）。<br>3. Tag 新增 `--tag-font-family`（目前強制使用等寬字型）。<br>4. Field 支援的控制項清單（目前固定為 Input、Output、Segmented）是否開放，待評估。<br>結果：1–3 完成；Tag 的變數依元件庫慣例命名為 `--aui-tag-font-family`。第 4 點評估後維持不開放：Field 必須把標題與描述「傳入」控制項，由控制項在自己的 Shadow DOM 內建立關聯（IDREF 與 `ariaLabelledByElements` 都無法指向 Field 的 Shadow DOM），也要讀寫 `value`、`disabled`、`readOnly` 與 `clear()` 才能提供複製與清除鈕；開放給任意元素需要訂出一份公開的控制項介面，原生 `<input>` / `<select>` 則只能由 Field 改寫使用者元素的 `aria-label` / `aria-description`，複製、清除鈕與焦點的行為也各不相同。目前沒有實際需求，等 TASK-608 導入的專案有具體案例時再訂介面（屆時以加入清單或公開介面的方式新增，不影響既有用法）。                                                                                                                                                                                                     |
 | **TASK-606** |   SSR    | 元件升級前的版面穩定 [✅]                           | 以屬性傳入內容的元件（Segmented 的 `options`、Breadcrumb 的 `items`、Footer 的 `columns`），伺服器端畫不出內容，元件升級前是空的，載入時會造成版面跳動。<br>1. 量測各元件升級前後的高度差。<br>2. 評估解法：預留高度的 CSS 變數與 `:not(:defined)` 樣式、或支援以 light DOM 子元素宣告內容。<br>3. README 的 SSR 段落補上做法，以 `smoke/angular-ssr` 驗證。<br>結果：升級前三者皆為 0px；升級後 Segmented 40px（固定）、Breadcrumb 一行 21px（窄螢幕可能換行）、Footer 51–384px（依欄數與寬度）。採用預留高度：`styles.css` 加入 `:not(:defined)` 規則（`src/base/_undefined.scss`），Segmented 與 Breadcrumb 預留升級後的高度，Footer 預設不預留但補上 `margin-top: auto`（通常在頁面最後），三者皆可用 `--aui-<元件>-reserved-height` 調整。以 light DOM 子元素宣告內容的做法暫不採用：要為每個元件訂出新的子元素結構與同步規則，而預留高度已能消除版面位移。`src/ssr-layout.test.ts` 比對預留值與實際高度；`smoke/angular-ssr` 延後 JS 載入，確認 Breadcrumb、Segmented 升級前後高度相同。Segmented 的寬度無法預留，README 建議讓它單獨一行。                                                                                                                                                            |
 | **TASK-607** |   文件   | 文件與 token 說明中性化 [✅]                        | `design-system.md`、`anchor-ui-components-list.md`、規格書中「工具卡片」「工具標頭列」等描述改為通用說法；元件 JSDoc 與 Storybook 的範例文字一併檢查。token 名稱不變。<br>結果：`design-system.md` 的 5.1 改為「卡片」、5.3 改寫為「頁面標題區 (Page Header)」（slot 結構與版面，舊 Header 標為棄用），token 註解（`--color-surface-plus`、`--radius-lg`、Purple）、元件清單、Favorite Button / Accordion 的 JSDoc 與 Storybook 說明改為通用說法；規格書沒有相關描述。範例資料（如 Breadcrumb 的「工具」、ToolPage 範例頁）是示範內容，保留。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| **TASK-608** |   導入   | 第二個專案導入與 `2.0.0` 移除清單                   | 1. 在 ToolBox 以外的專案（待定）以 Release tarball 導入 `1.2.0-beta`，記錄整合回饋（比照 TASK-509）。<br>2. 整理 `2.0.0` 移除清單與遷移步驟，寫入升級手冊。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| **TASK-608** |   導入   | 第二個專案導入與 `2.0.0` 移除清單                   | 1. 在 ToolBox 以外的專案（待定）以 Release tarball 導入 `1.2.0`，記錄整合回饋（比照 TASK-509）。**發布後進行**：2026-12-22 尚無可導入的專案，決定不延後 `1.2.0`；回饋中屬於新需求的項目排入下一個次要版本。<br>2. 整理 `2.0.0` 移除清單與遷移步驟，寫入升級手冊。[✅]（升級手冊「四、`2.0.0` 預定移除清單」：`<aui-header>`、Card 的 `hot` / `hot-label`、Output 的預設狀態，以及更早棄用的 Tag `preserve-case` 與型別 `CodeFoldRange`。）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 
 #### 交付成果 (Deliverables)
 
@@ -420,23 +420,25 @@
 - Card 的 `badge` slot 與 light DOM 連結、Navbar 的 `search` / `theme` slot 與三態主題。
 - `registerLocale()` 與英文訊息表。
 - 以屬性傳入內容的元件的 SSR 版面穩定做法。
-- Anchor UI **v1.2.0** 發布至 GitHub Releases（先以 `-beta` 預覽版驗證）。
+- Anchor UI **v1.2.0** 發布至 GitHub Releases（先以 `-beta` 預覽版驗證：`v1.2.0-beta`、`v1.2.0-beta.1`）。
 
 #### 驗收條件 (Acceptance Criteria)
 
-- [ ] 既有專案不修改程式即可升級到 `1.2.0`：`<aui-header>` 的 `hot` / `favoritable` 等舊用法仍可運作，使用時 Storybook 與升級手冊標示為 deprecated。
-- [ ] `<aui-page-header>` 不依賴其他元件；各 slot 沒有內容時不留空白間距；雙主題視覺基準圖與 axe 檢測通過。
-- [ ] 以 `registerLocale('en', …)` 註冊並把 `<html lang>` 設為 `en` 後，所有元件的內建文字（含螢幕閱讀器播報）都不再出現中文；改回 `zh-TW` 時恢復中文。
-- [ ] 伺服器輸出的 HTML 中看得到 Card 的連結（以 `smoke/angular-ssr` 或單元測試驗證）。
+- [✅] 既有專案不修改程式即可升級到 `1.2.0`：`<aui-header>` 的 `hot` / `favoritable` 等舊用法仍可運作，使用時 Storybook 與升級手冊標示為 deprecated。（2026-12-22 確認：ToolBox 安裝 `v1.2.0-beta.1` 測試無問題；`header.test.ts`、`card.test.ts` 的舊用法測試通過；Storybook 的 Header 頁標為「已棄用」，Card 頁與升級手冊列出改寫方式。）
+- [✅] `<aui-page-header>` 不依賴其他元件；各 slot 沒有內容時不留空白間距；雙主題視覺基準圖與 axe 檢測通過。（2026-12-22 確認：`pnpm test`（63 個檔案、1268 項，含 a11y）與 `pnpm test:visual:docker`（25 個檔案、114 項，基準圖無差異）通過；相依白名單中 `page-header` 沒有任何相依，由 CI 的 `pnpm verify:package` 檢查。）
+- [✅] 以 `registerLocale('en', …)` 註冊並把 `<html lang>` 設為 `en` 後，所有元件的內建文字（含螢幕閱讀器播報）都不再出現中文；改回 `zh-TW` 時恢復中文。（2026-12-22 確認：`src/locale.test.ts` 通過。）
+- [✅] 伺服器輸出的 HTML 中看得到 Card 的連結（以 `smoke/angular-ssr` 或單元測試驗證）。（2026-12-22 確認：`pnpm smoke angular-ssr` 通過，`scripts/smoke-ssr.mjs` 檢查伺服器 HTML 中 `heading` slot 的 `<a href>`。）
 - [✅] 以屬性傳入內容的元件，在 SSR 頁面上升級前後的版面位移符合 CLS < 0.1。（Breadcrumb、Segmented 升級前後高度相同，本身不造成版面位移；`smoke/angular-ssr` 延後 JS 驗證。同頁的 Input、Card 等元件升級前的高度不同，不在此項範圍）
-- [ ] ToolBox 以外的專案導入 `1.2.0-beta` 並通過正式建置。
+- [ ] ToolBox 以外的專案導入 `1.2.0` 並通過正式建置。（TASK-608，`1.2.0` 發布後進行，不作為發布條件）
 
 #### 2.0.0 移除清單（預定）
 
 - 移除 `<aui-header>`（`@anchor-ui/core/header` 入口），改用 `<aui-page-header>`。
 - 移除 Card 的 `hot` / `hot-label`。
 - Output 的 `status` 預設值改為中性狀態。
-- 其他在 Phase 6 標為 deprecated 的屬性。
+- 更早版本已標為 deprecated 的項目：Tag 的 `preserve-case`、型別 `CodeFoldRange`。
+
+遷移步驟見升級手冊「四、`2.0.0` 預定移除清單」。
 
 ---
 
@@ -450,7 +452,7 @@
 | **Phase 3** | 業務複合元件與自動化預覽        | 跨框架 CI 冒煙測試、Storybook 自動化 PR 預覽部署                      |  2.5 週  | 10.5 週  |          `v0.3.0`          | 組裝出完整工具頁、PR 自動產出 Storybook 預覽連結。                                                |
 | **Phase 4** | 進階功能、獨立導覽抽屜與正式 CD | release-please CD 自動發布、Dependabot 安全掃描、業務專案導入、授權檔 |  3.0 週  | 13.5 週  | **`v1.0.0`**<br>_(正式版)_ | GitHub Release 自動發布成功、業務頁面導入並通過正式建置、發布套件 0 漏洞。                        |
 | **Phase 5** | 框架整合強化與互動元件擴充      | Angular SSR 冒煙測試、模板型別宣告、React 19 範例與冒煙測試           |  4.0 週  | 17.5 週  |          `v1.1.0`          | Angular SSR 與 React 冒煙測試納入必要檢查、框架模板有型別檢查、Popover / Menu 符合 WAI-ARIA APG。 |
-| **Phase 6** | 元件通用化與在地化              | Page Header、Card / Navbar 通用化、內建文字在地化、SSR 版面穩定       |  4.0 週  | 21.5 週  |          `v1.2.0`          | 新 API 不破壞既有用法、內建文字可整批替換、ToolBox 以外的專案導入通過。                           |
+| **Phase 6** | 元件通用化與在地化              | Page Header、Card / Navbar 通用化、內建文字在地化、SSR 版面穩定       |  4.0 週  | 21.5 週  |          `v1.2.0`          | 新 API 不破壞既有用法、內建文字可整批替換、既有專案（ToolBox）不修改即可升級。                    |
 
 > **總工期預估**：約 **13 ~ 14 週**（以 1 位前端工程師全職投入估算；若為 2 人協同開發約可壓縮至 7 ~ 8 週）。Phase 5 為 `1.0.0` 之後的擴充，另需約 4 週；Phase 6（草案）再約 4 週。
 
@@ -485,9 +487,9 @@
 
 ### 3. CD 發布流水線標準 (Continuous Delivery)
 
-1. **Version Bump**：合併至 `main` 後，release-please 依 Conventional Commits 自動開啟或更新 release PR（版號、`CHANGELOG.md`）；預覽版自動計算，正式版以 `Release-As` 指定。
-2. **Release & Tag**：release PR 合併後，自動建立 Git Tag 與草稿 Release。
-3. **Package Publishing**：等待必要 CI、建置驗證並打包後，附上 tarball 公開 GitHub Release（不發布至 npm registry）；`main` 的推送同時將最新 Storybook 部署至 GitHub Pages。
+1. **Version & Tag**：由維護者決定發布時機與版號，推送 `v<版號>` tag（預覽版在 `develop` 或 `main`，正式版只在 `main`）。`v1.2.0-beta` 之前由 release-please 依 Conventional Commits 開 release PR 計算版號，之後改為以 tag 發布。
+2. **Verify**：CI 檢查 tag 的格式、所在分支與版號順序，並等待該 commit 的必要 CI 通過。
+3. **Package Publishing**：以 tag 的版號建置、驗證並打包後，附上 tarball 與依 Conventional Commits 產生的版本說明公開 GitHub Release（不發布至 npm registry）；`main` 的推送同時將最新 Storybook 部署至 GitHub Pages。
 4. **Lockstep Deployment**：消費端改用新版的 tarball 網址重新安裝，即鎖定於該版本。
 5. 詳細流程與失敗處理見 `doc/anchor-ui-release-guide.md`。
 

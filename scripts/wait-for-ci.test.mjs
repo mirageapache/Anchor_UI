@@ -39,15 +39,26 @@ describe('evaluateChecks', () => {
     const runs = [
       checkRun('Lint', 'success'),
       checkRun('Build', 'skipped'),
-      checkRun('Test', 'cancelled'),
+      checkRun('Test', 'neutral'),
     ];
     assert.deepEqual(evaluateChecks(['Lint', 'Build', 'Test'], runs), {
       failed: [
         { name: 'Build', conclusion: 'skipped' },
-        { name: 'Test', conclusion: 'cancelled' },
+        { name: 'Test', conclusion: 'neutral' },
       ],
       pending: [],
     });
+  });
+
+  it('keeps waiting on a cancelled check until a newer run replaces it', () => {
+    // 同一個 commit 上先前被取消的執行（例如推過又刪掉的測試 tag），這次的 CI 還沒建立 check run
+    const cancelled = [checkRun('Lint', 'success'), checkRun('Build', 'cancelled')];
+    assert.deepEqual(evaluateChecks(['Lint', 'Build'], cancelled), {
+      failed: [],
+      pending: ['Build（cancelled）'],
+    });
+    const replaced = [...cancelled, checkRun('Build', 'success', '2026-01-01T01:00:00Z')];
+    assert.deepEqual(evaluateChecks(['Lint', 'Build'], replaced), { failed: [], pending: [] });
   });
 
   it('uses the latest run of a check that ran more than once', () => {
@@ -156,6 +167,23 @@ describe('command line', () => {
     const { stdout } = await wait();
     assert.match(stdout, /等待中：Build/);
     assert.match(stdout, /所有必要檢查皆已通過/);
+  });
+
+  it('waits past a cancelled run until the new run of the same commit passes', async () => {
+    const cancelled = [checkRun('Lint', 'success'), checkRun('Build', 'cancelled')];
+    checkRunResponses = [
+      cancelled,
+      [...cancelled, checkRun('Build', null, '2026-01-01T01:00:00Z')],
+      [...cancelled, checkRun('Build', 'success', '2026-01-01T01:00:00Z')],
+    ];
+    const { stdout } = await wait();
+    assert.match(stdout, /等待中：Build（cancelled）/);
+    assert.match(stdout, /所有必要檢查皆已通過/);
+  });
+
+  it('fails after the timeout when a cancelled check is never run again', async () => {
+    checkRunResponses = [[checkRun('Lint', 'success'), checkRun('Build', 'cancelled')]];
+    assert.match(await failure(['--timeout', '0.001']), /等待逾時.*Build（cancelled）/);
   });
 
   it('fails after the timeout when a required check never runs', async () => {

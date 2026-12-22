@@ -43,7 +43,7 @@
 # 安全性更新（Dependabot security updates）不套用下方的設定：設定了 target-branch 的項目只管版本更新，
 # 安全性更新的 PR 仍開在預設分支（main），也不受 groups / ignore / commit-message 約束。
 # 這類 PR 的標題不是本專案慣用的格式，合併前請改成 chore 或 fix；合併後 main 會領先 develop，
-# 下一次發布的 sync-develop 會合併回來（急用時手動把 main 合併進 develop）。
+# 請手動把 main 合併進 develop（發布不會自動合併回 develop）。
 #
 # 設定只有在預設分支（main）上才生效。PR 目標為 develop（與一般開發相同，經 develop → main 的 PR 執行完整 CI）。
 #

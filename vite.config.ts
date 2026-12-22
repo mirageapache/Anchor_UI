@@ -1,12 +1,12 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'path';
 import dts from 'vite-plugin-dts';
-import { readFileSync } from 'fs';
 import { listComponents } from './scripts/components.mjs';
+import { releaseVersion } from './scripts/release-version.mjs';
 
-// L-01: Read version from package.json at build time so VERSION constant in
-// index.ts is always in sync without manual updates.
-const pkg = JSON.parse(readFileSync('./package.json', 'utf-8')) as { version: string };
+// L-01: index.ts 的 VERSION 常數在建置時寫入。發布時（release.yml 設定 RELEASE_TAG）取自 tag 的版號，
+// 其他時候取自 package.json 的 version（repo 中的版號不隨發布修改，見 scripts/release-version.mjs）。
+const version: string = releaseVersion();
 
 // TASK-201: 每個元件資料夾（具 index.ts 者）自動成為一個個別入口，
 // 產出 dist/components/<name>/index.js，供消費端按需引用（@anchor-ui/core/<name>）。
@@ -19,7 +19,7 @@ const componentEntries = Object.fromEntries(
 
 export default defineConfig({
   define: {
-    __PKG_VERSION__: JSON.stringify(pkg.version),
+    __PKG_VERSION__: JSON.stringify(version),
   },
   plugins: [
     dts({

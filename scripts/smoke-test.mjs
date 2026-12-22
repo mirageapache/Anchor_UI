@@ -24,6 +24,7 @@ import { parseArgs } from 'node:util';
 import { listComponents } from './components.mjs';
 import { npm } from './npm.mjs';
 import { INSTALL_LIFECYCLE_SCRIPTS, pack } from './pack.mjs';
+import { releaseVersion } from './release-version.mjs';
 import { checkServerRendering } from './smoke-ssr.mjs';
 
 const root = resolve(import.meta.dirname, '..');
@@ -110,10 +111,11 @@ function checkInstalledPackage(project) {
   const failures = [];
   const installed = join(project, 'node_modules/@anchor-ui/core');
   const pkg = JSON.parse(readFileSync(join(installed, 'package.json'), 'utf-8'));
-  const expected = JSON.parse(readFileSync(join(root, 'package.json'), 'utf-8')).version;
+  // 與打包時相同的版號來源：有 RELEASE_TAG 時取自 tag，否則為 package.json 的 version
+  const expected = releaseVersion();
 
   if (pkg.version !== expected) {
-    failures.push(`安裝的版本為 ${pkg.version}，與 package.json 的 ${expected} 不一致`);
+    failures.push(`安裝的版本為 ${pkg.version}，應為 ${expected}`);
   }
   const lifecycle = INSTALL_LIFECYCLE_SCRIPTS.filter((name) => pkg.scripts?.[name]);
   if (lifecycle.length) {
