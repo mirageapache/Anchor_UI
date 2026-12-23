@@ -109,6 +109,34 @@ describe('AuiTabs (<aui-tabs>)', () => {
       expect(panelsOf(el)[1].hasAttribute('tabindex')).to.be.false;
     });
 
+    it('updates the panel Tab stop when focusable content is added, disabled or removed later', async () => {
+      const el = await fixture<AuiTabs>(basic());
+      const panel = panelsOf(el)[0];
+      const flush = async () => {
+        await new Promise((resolve) => setTimeout(resolve));
+        await el.updateComplete;
+      };
+      expect(panel.getAttribute('tabindex')).to.equal('0');
+
+      const wrapper = document.createElement('p');
+      const button = document.createElement('button');
+      wrapper.append(button);
+      panel.append(wrapper);
+      await flush();
+      expect(panel.hasAttribute('tabindex'), 'button added').to.be.false;
+
+      button.disabled = true;
+      await flush();
+      expect(panel.getAttribute('tabindex'), 'button disabled').to.equal('0');
+
+      button.disabled = false;
+      await flush();
+      expect(panel.hasAttribute('tabindex')).to.be.false;
+      wrapper.remove();
+      await flush();
+      expect(panel.getAttribute('tabindex'), 'button removed').to.equal('0');
+    });
+
     it('follows value set from script without dispatching aui-change', async () => {
       const el = await fixture<AuiTabs>(basic());
       let count = 0;

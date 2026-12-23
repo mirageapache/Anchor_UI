@@ -1,31 +1,9 @@
 import { LitElement, html } from 'lit';
 import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import { tabsStyles } from './tabs.styles.js';
+import { FOCUSABLE_CONTENT } from '../../internal/focusable.js';
+import { TAB_FADE_SIZE, tabsStyles } from './tabs.styles.js';
 import type { TabsActivation, TabsChangeDetail } from './tabs.types.js';
-
-/** 面板內可聚焦的內容：有的話面板本身不需要成為 Tab 停留點 */
-const FOCUSABLE = [
-  'a[href]',
-  'button:not([disabled])',
-  'input:not([disabled], [type="hidden"])',
-  'select:not([disabled])',
-  'textarea:not([disabled])',
-  'summary',
-  'iframe',
-  '[contenteditable]:not([contenteditable="false"])',
-  '[tabindex]:not([tabindex="-1"])',
-  ...[
-    'button',
-    'icon-button',
-    'input',
-    'select',
-    'segmented',
-    'switch',
-    'checkbox',
-    'favorite-btn',
-  ].map((name) => `aui-${name}:not([disabled])`),
-].join(',');
 
 /** 分頁裡另外放的互動元素（例如關閉鈕）：它們的點擊與按鍵不是對分頁的操作 */
 const NESTED_INTERACTIVE = 'button, a[href], input, select, textarea, [role="button"]';
@@ -33,12 +11,10 @@ const NESTED_INTERACTIVE = 'button, a[href], input, select, textarea, [role="but
 /** 瀏覽器是否支援 hidden="until-found"（不支援時會被當成一般的 hidden，樣式必須分開處理） */
 const supportsUntilFound = (): boolean => 'onbeforematch' in HTMLElement.prototype;
 
-/** 與分頁列邊緣漸層相同的長度：把分頁捲進可視範圍時要避開它 */
-const FADE = 32;
-
-// 捲動邊緣漸層的長度要能做動畫，必須註冊成 <length>；Shadow DOM 內的 @property 不會生效，只能在這裡註冊
+// 捲動邊緣漸層的長度要能做動畫，必須註冊成 <length>；Shadow DOM 內的 @property 不會生效，只能在這裡註冊。
+// 註冊是整個頁面共用的：名稱以 --_ 開頭表示內部用途，inherits: false，不影響頁面上其他元素
 if (typeof CSS !== 'undefined' && typeof CSS.registerProperty === 'function') {
-  for (const name of ['--aui-tabs-fade-start', '--aui-tabs-fade-end']) {
+  for (const name of ['--_aui-tabs-fade-start', '--_aui-tabs-fade-end']) {
     try {
       CSS.registerProperty({ name, syntax: '<length>', inherits: false, initialValue: '0px' });
     } catch {
@@ -75,6 +51,9 @@ if (typeof CSS !== 'undefined' && typeof CSS.registerProperty === 'function') {
  *
  * 元件的寬度是容器的 100%：分頁列的寬度不參與外層的尺寸計算（才能在容器內捲動而不是把容器撐開），
  * 放在依內容決定寬度的容器（inline-block、彈出面板）裡時請自行指定寬度。
+ *
+ * 載入時以 `CSS.registerProperty` 向頁面註冊兩個內部用的自訂屬性（`--_aui-tabs-fade-start` / `-end`，
+ * 分頁列兩端捲動漸層的長度）：不繼承，不影響其他元素。
  *
  * @element aui-tabs
  *
@@ -130,6 +109,9 @@ export class AuiTabs extends LitElement {
 
   private selectedTab?: HTMLElement;
 
+  /** 選取的分頁對應的面板（沒有時為 undefined） */
+  private selectedPanel?: HTMLElement;
+
   /** 產生 id 的前綴：隨機字串，頁面上有多份元件庫時也不會重複 */
   private idPrefix = `aui-tabs-${Math.random().toString(36).slice(2, 8)}`;
 
@@ -173,14 +155,43 @@ export class AuiTabs extends LitElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
-    // 分頁的 value / disabled 改變不會觸發 slotchange。只看直接子層：面板裡的表單元件也會改這些屬性
     this.observer ??= new MutationObserver((records) => {
-      if (records.some((record) => record.target.parentNode === this)) this.sync();
+      // 分頁、面板（直接子層）的 value / disabled / aria-disabled 改變不會觸發 slotchange。
+      // tabindex 等其他屬性不算：它們由元件自己寫入，或只影響下面的面板停留點
+      const changesTabs = records.some(
+        (record) =>
+          record.type === 'attributes' &&
+          record.target.parentNode === this &&
+          ['value', 'disabled', 'aria-disabled'].includes(record.attributeName ?? ''),
+      );
+      if (changesTabs) {
+        this.sync();
+        return;
+      }
+      // 選取的面板裡的內容增減，或其中元素的可聚焦狀態改變：只重新判斷這個面板是否要成為 Tab 停留點。
+      // 面板本身的屬性變動（包含元件寫入的 tabindex）不算；其他面板的內容不影響結果
+      const panel = this.selectedPanel;
+      if (!panel) return;
+      const inPanel = records.some((record) =>
+        record.target === panel ? record.type === 'childList' : panel.contains(record.target),
+      );
+      if (inPanel) this.syncPanelTabStop(panel);
     });
     this.observer.observe(this, {
       attributes: true,
+      childList: true,
       subtree: true,
-      attributeFilter: ['value', 'disabled', 'aria-disabled'],
+      attributeFilter: [
+        'value',
+        'disabled',
+        'aria-disabled',
+        'tabindex',
+        'href',
+        'contenteditable',
+        'type',
+        'removable',
+        'interactive',
+      ],
     });
     // 分離期間的變動不會被觀察到
     if (this.hasUpdated) this.sync();
@@ -189,6 +200,12 @@ export class AuiTabs extends LitElement {
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     this.observer?.disconnect();
+  }
+
+  /** 面板內沒有可聚焦的內容時，面板本身要能以 Tab 到達（鍵盤使用者才能從分頁進到內容）；使用者自己寫了 tabindex 的不動 */
+  private syncPanelTabStop(panel: HTMLElement): void {
+    if (this.hadOriginally(panel, 'tabindex')) return;
+    this.write(panel, 'tabindex', panel.querySelector(FOCUSABLE_CONTENT) ? null : '0');
   }
 
   /** 寫入屬性（null 為移除），第一次寫入時記下原本的值 */
@@ -224,6 +241,7 @@ export class AuiTabs extends LitElement {
     if (!tabs.length) {
       this.selectedValue = undefined;
       this.selectedTab = undefined;
+      this.selectedPanel = undefined;
       return;
     }
 
@@ -253,11 +271,7 @@ export class AuiTabs extends LitElement {
         this.write(panel, 'role', 'tabpanel');
         this.write(panel, 'aria-labelledby', tab.id);
         this.write(panel, 'hidden', null);
-        // 面板內沒有可聚焦的內容時，面板本身要能以 Tab 到達（鍵盤使用者才能從分頁進到內容）；
-        // 使用者自己寫了 tabindex 的不動
-        if (!this.hadOriginally(panel, 'tabindex')) {
-          this.write(panel, 'tabindex', panel.querySelector(FOCUSABLE) ? null : '0');
-        }
+        this.syncPanelTabStop(panel);
         return;
       }
       // 隱藏的面板不帶角色與名稱：until-found 只隱藏內容，面板本身仍在無障礙樹中，會變成一個個空的 tabpanel
@@ -268,6 +282,7 @@ export class AuiTabs extends LitElement {
       this.write(panel, 'hidden', tab && !this.isDisabled(tab) ? untilFound : '');
     });
 
+    this.selectedPanel = panels[selected];
     const tab = tabs[selected];
     if (tab !== this.selectedTab) {
       this.selectedTab = tab;
@@ -301,8 +316,10 @@ export class AuiTabs extends LitElement {
     if (!list || list.scrollWidth <= list.clientWidth) return;
     const box = list.getBoundingClientRect();
     const rect = tab.getBoundingClientRect();
-    if (rect.left < box.left + FADE) list.scrollLeft -= box.left + FADE - rect.left;
-    else if (rect.right > box.right - FADE) list.scrollLeft += rect.right - (box.right - FADE);
+    if (rect.left < box.left + TAB_FADE_SIZE)
+      list.scrollLeft -= box.left + TAB_FADE_SIZE - rect.left;
+    else if (rect.right > box.right - TAB_FADE_SIZE)
+      list.scrollLeft += rect.right - (box.right - TAB_FADE_SIZE);
   }
 
   /** 事件來源所屬的分頁（必須是本元件的直接子層：巢狀的 `<aui-tabs>` 由內層自己處理） */
