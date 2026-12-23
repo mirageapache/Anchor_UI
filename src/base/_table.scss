@@ -6,7 +6,9 @@
 //       <caption id="orders-caption">訂單</caption> …
 // - 規則都以子代選擇器（>）寫到儲存格：放在儲存格裡的另一個 <table> 不受影響。
 // - 子層一律包在 :where() 裡（不增加權重），使用端用一個 class 就能覆寫個別儲存格。
-// - 內距與字級可用 --aui-table-cell-padding-block / -inline、--aui-table-font-size 調整（會繼承）。
+// - 內距與字級可用 --aui-table-cell-padding-block / -inline、--aui-table-font-size 調整（會繼承）；
+//   有 .aui-table-scroll 時寫在它上面，它預留的表頭高度才會跟著改變。
+// - 次要文字請用 --color-text-secondary：--color-text-muted 在白底只有約 4.7:1，條紋列與滑過的列上會低於 4.5:1。
 .aui-table {
   width: 100%;
 
@@ -97,9 +99,20 @@
   );
 }
 
-// 滑鼠移到的列（寫在 striped 之後：兩者並用時以這個為準）
+// 滑鼠移到的列（寫在 striped 之後：兩者並用時以這個為準）。
+// 底色比 --color-brand-dim 淡：--color-text-secondary 的文字在上面仍有 4.5:1 以上（淺色約 6.9:1、深色約 4.9:1）
 .aui-table--hover > :where(tbody) > :where(tr:hover) > :where(*) {
-  background-color: var(--color-brand-dim);
+  background-color: var(
+    --aui-table-hover-color,
+    color-mix(in srgb, var(--color-brand-600) 6%, transparent)
+  );
+}
+
+:where([data-theme='dark']) .aui-table--hover > :where(tbody) > :where(tr:hover) > :where(*) {
+  background-color: var(
+    --aui-table-hover-color,
+    color-mix(in srgb, var(--color-brand-500) 8%, transparent)
+  );
 }
 
 // 儲存格不換行：欄寬依內容決定，放不下時交給 .aui-table-scroll 水平捲動（否則欄位會先被擠到逐字換行）。
@@ -108,11 +121,15 @@
   white-space: nowrap;
 }
 
-// 緊湊：列高約 34px（預設約 46px）
-.aui-table--compact {
+// 緊湊：列高約 34px（預設約 46px）。捲動容器預留的表頭高度也要跟著變小（見 .aui-table-scroll）
+.aui-table--compact,
+.aui-table-scroll:has(> .aui-table--compact) {
   --aui-table-cell-padding-block: 6px;
   --aui-table-cell-padding-inline: 12px;
 }
+
+// 一行儲存格文字的高度（.aui-table-scroll 預留表頭高度用）
+$table-line: calc(var(--aui-table-font-size, var(--text-sm)) * var(--leading-normal));
 
 // 捲動容器：欄位多於可用寬度時水平捲動，而不是把頁面撐寬或把欄位擠到無法閱讀。
 // 設定 --aui-table-max-height 後也可垂直捲動，欄標題固定在頂端。
@@ -123,10 +140,9 @@
   max-block-size: var(--aui-table-max-height, none);
   overflow: auto;
 
-  // 以鍵盤聚焦到捲動範圍內的元素時，不讓它停在固定的欄標題底下（WCAG 2.4.11）：預留一列欄標題的高度
-  scroll-padding-block-start: calc(
-    var(--text-sm) * var(--leading-normal) + var(--aui-table-cell-padding-block, 12px) * 2
-  );
+  // 以鍵盤聚焦到捲動範圍內的元素時，不讓它停在固定的欄標題底下（WCAG 2.4.11）：預留一列欄標題的高度。
+  // 多列的欄標題請自行設定 scroll-padding-block-start（例如列數 × 這個高度）
+  scroll-padding-block-start: calc(#{$table-line} + var(--aui-table-cell-padding-block, 12px) * 2);
   background-color: var(--color-base);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
