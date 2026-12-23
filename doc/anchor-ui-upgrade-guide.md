@@ -54,6 +54,20 @@
 
 錯誤修正，沒有不相容的變更。從 `1.3.0-beta` 升級不需要改動程式，但請檢查下列行為是否影響專案的測試：
 
+- **以 property 把 `disabled` 設回 `false` 後，內部控制項恢復可用**（`<aui-input>`、`<aui-select>`、`<aui-segmented>`、
+  `<aui-switch>`、`<aui-checkbox>`、`<aui-button>`）：先前元件外觀與 `disabled` 都顯示可用，內部的控制項卻停在停用狀態，
+  要等下一次重新渲染才恢復。Angular 的 `control.enable()` / `form.enable()` 走的就是 property，表單停用再啟用後整組欄位無法輸入。
+  這是 `1.3.0-beta` 之前就有的問題；jsdom / happy-dom 沒有 `formDisabledCallback`，在那裡測不出來。
+- **元件升級前（SSR、延後載入）的版面不再跳動**，需載入 `styles.css`（或 `@use '@anchor-ui/core/undefined'`）：
+  `<aui-input>` 預留升級後的高度（原為 0；多行以 3 列預留，可用 `--aui-input-reserved-height` 調整）；
+  `<aui-field>` 的 `label` / `description` 先以 `::before` / `::after` 顯示；`<aui-tabs>` 先排成升級後的版面（原本升級時高度會增加約 35px）。
+  專案若自己寫過這些元件的 `:not(:defined)` 規則，請確認沒有重複預留。
+- **`<aui-select>` 還沒有選項時維持一行的高度**（原本塌成 26px，選項載入後把下方內容推開）。
+- **`--font-cjk` 在 `'Microsoft JhengHei'` 之前加上 `'Microsoft JhengHei UI'`**：繁體中文 Windows 上沒有設定 `line-height` 的中文
+  行高與 `1.2.0`（由 `system-ui` 解析成 UI 版本）相同，不會變高。自行覆寫 `--font-cjk` 的專案不受影響。
+- 新增 SCSS 入口 `@anchor-ui/core/table`（`.aui-table`）與 `@anchor-ui/core/undefined`（元件升級前的版面），
+  給已有自己的 reset、只載入 `tokens.css` 的專案使用。
+- `<aui-select>` 內部的 `<select>` 加上 `id`，Chrome Issues 面板不再回報「A form field element should have an id or name attribute」。
 - **空白的數字屬性視為沒有設定**，與原生屬性相同：`<aui-progress value="">` 改為不確定狀態（原為 0%），`max=""` 時 `el.max` 為 `null`（原為 0，畫面同樣以 100 計算）；
   `<aui-input type="number">` 的 `min=""` / `max=""` 不再限制範圍（原為 0：`min=""` 使負數、`max=""` 使正數被判為超出範圍）。後端範本輸出空值時不必另外判斷。
 - **`<aui-segmented>` 的 `options` 設為 `null` / `undefined` 時改由 `<option>` 子元素產生選項**：先前只要指派過 `options`
