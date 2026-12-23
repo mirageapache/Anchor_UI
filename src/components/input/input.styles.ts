@@ -1,4 +1,5 @@
 import { css } from 'lit';
+import { srOnlyStyles } from '../../internal/sr-only.js';
 import { fontMono } from '../../internal/fonts.js';
 
 export const inputStyles = css`
@@ -73,18 +74,7 @@ export const inputStyles = css`
     resize: none;
   }
 
-  /* ─── 螢幕閱讀器專用文字（標題與描述的無障礙關聯） ─── */
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
+  ${srOnlyStyles}
 
   /* ─── 無障礙動態降級：減少動畫 ─── */
   @media (prefers-reduced-motion: reduce) {

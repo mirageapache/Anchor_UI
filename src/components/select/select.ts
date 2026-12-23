@@ -2,7 +2,9 @@ import { LitElement, html, nothing, type PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
+import { ChildOptionsObserver } from '../../internal/child-options.js';
 import { FormControlController } from '../../internal/form-control.js';
+import { NativeValidityController } from '../../internal/native-validity.js';
 import { selectStyles } from './select.styles.js';
 
 /** 會被複製進內部 `<select>` 的 light DOM 子元素 */
@@ -62,11 +64,12 @@ export class AuiSelect extends LitElement {
   /** 表單參與（ElementInternals 或隱藏 input 退回方案） */
   private readonly formControl = new FormControlController(this, () => this.formResetCallback());
 
-  constructor() {
-    super();
-    // 驗證未通過時瀏覽器在 host 上分派 invalid（不冒泡）
-    this.addEventListener('invalid', this.handleInvalid);
-  }
+  /** 驗證以內部的原生控制項為準，鏡像至 ElementInternals */
+  private readonly validation = new NativeValidityController(
+    this,
+    this.formControl.internals,
+    () => this.control,
+  );
 
   /** 指定的值；null 代表沒有指定，由內部 `<select>` 依原生規則決定（selected 屬性或第一個選項） */
   private desired: string | null = null;
@@ -74,12 +77,15 @@ export class AuiSelect extends LitElement {
   /** 對應原生的 dirty value：改動後 `value` 屬性的變更不再覆寫目前的值；`form.reset()` 時清除 */
   private dirty = false;
 
-  private customValidityMessage = '';
-
   /** 是否已複製過選項（第一次複製時由內部控制項決定預設的選取） */
   private hasSynced = false;
 
-  private observer?: MutationObserver;
+  /** 選項在 light DOM：增減、文字與屬性變更時重新複製 */
+  private readonly optionObserver = new ChildOptionsObserver(
+    this,
+    ['value', 'disabled', 'label', 'selected', 'hidden'],
+    () => this.syncOptions(),
+  );
 
   @query('.control')
   private control?: HTMLSelectElement;
@@ -88,13 +94,10 @@ export class AuiSelect extends LitElement {
   @state()
   private formDisabled = false;
 
-  /** 曾被驗證擋下且尚未通過（見 handleInvalid） */
-  @state()
-  private userInvalid = false;
-
   /**
-   * 目前的值（選取選項的 `value`）。設定的值沒有對應的選項時不選取任何選項，
-   * 之後加入對應的選項即自動選取（選項由框架稍後才渲染時也能正確顯示）
+   * 目前的值（選取選項的 `value`）。設定的值沒有對應的選項時不選取任何選項（也不提交），
+   * 之後加入對應的選項即自動選取（選項由框架稍後才渲染時也能正確顯示）。
+   * 這段期間 `value` 仍是設定的值（原生 `<select>` 為空字串），是否真的選取了選項請看 `selectedIndex`
    */
   @property({ attribute: false })
   get value(): string {
@@ -166,39 +169,36 @@ export class AuiSelect extends LitElement {
     return index <= 0 ? -1 : index - 1;
   }
 
-  /** 驗證狀態（內部 `<select>` 的 ValidityState） */
+  /** 驗證狀態（與內部 `<select>` 相同，含 `setCustomValidity()` 的自訂錯誤） */
   get validity(): ValidityState | undefined {
-    return this.control?.validity;
+    return this.validation.validity;
   }
 
   /** 驗證訊息（瀏覽器的原生訊息，或 `setCustomValidity()` 設定的訊息） */
   get validationMessage(): string {
-    return this.control?.validationMessage ?? '';
+    return this.validation.validationMessage;
   }
 
   /** 是否會參與驗證（停用時不會） */
   get willValidate(): boolean {
-    return this.formControl.internals?.willValidate ?? this.control?.willValidate ?? false;
+    return this.validation.willValidate;
   }
 
   /** 檢查是否通過驗證；未通過時分派 `invalid` 事件並以錯誤狀態呈現 */
   checkValidity(): boolean {
-    this.syncValidity();
-    return this.formControl.internals?.checkValidity() ?? this.control?.checkValidity() ?? true;
+    return this.validation.checkValidity();
   }
 
   /** 檢查是否通過驗證；未通過時另外顯示瀏覽器的驗證提示 */
   reportValidity(): boolean {
-    this.syncValidity();
-    return this.formControl.internals?.reportValidity() ?? this.control?.reportValidity() ?? true;
+    return this.validation.reportValidity();
   }
 
   /**
    * 設定自訂驗證訊息；空字串代表清除
    */
   setCustomValidity(message: string): void {
-    this.customValidityMessage = message;
-    this.syncValidity();
+    this.validation.setCustomValidity(message);
   }
 
   /** 開啟下拉選單（須由使用者操作觸發，同原生 `showPicker()`） */
@@ -209,7 +209,7 @@ export class AuiSelect extends LitElement {
   /** @internal 表單 reset 時還原為預設值 */
   formResetCallback(): void {
     this.dirty = false;
-    this.userInvalid = false;
+    this.validation.reset();
     this.desired = this.defaultValue ?? null;
     // 重新複製選項：沒有指定預設值時回到帶有 selected 的選項
     this.syncOptions(false);
@@ -228,32 +228,14 @@ export class AuiSelect extends LitElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
-    // 選項在 light DOM：增減、文字與屬性（value、disabled、label、selected）變更時重新複製
-    this.observer ??= new MutationObserver((records) => {
-      // 退回方案的隱藏 input 也是子元素（寫入它的值就是屬性變更）：只有它變動時不重建，否則會無限循環
-      const isFallback = (node: Node) => node instanceof HTMLInputElement;
-      const relevant = records.some((record) =>
-        record.type === 'childList'
-          ? [...record.addedNodes, ...record.removedNodes].some((node) => !isFallback(node))
-          : // host 自己的屬性（disabled、value、label…）不是選項的變動
-            record.target !== this && !isFallback(record.target),
-      );
-      if (relevant) this.syncOptions();
-    });
-    this.observer.observe(this, {
-      childList: true,
-      subtree: true,
-      characterData: true,
-      attributes: true,
-      attributeFilter: ['value', 'disabled', 'label', 'selected', 'hidden'],
-    });
+    this.optionObserver.connect();
     // 分離期間的變動不會被觀察到
     if (this.hasUpdated) this.syncOptions();
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
-    this.observer?.disconnect();
+    this.optionObserver.disconnect();
   }
 
   private get isDisabled(): boolean {
@@ -280,7 +262,7 @@ export class AuiSelect extends LitElement {
       Boolean(this.placeholder) && (control.selectedIndex <= 0 || control.value === ''),
     );
     this.syncFormValue();
-    this.syncValidity();
+    this.validation.sync();
   }
 
   /** 把 light DOM 的選項複製進內部 `<select>`，再套用指定的值 */
@@ -331,29 +313,6 @@ export class AuiSelect extends LitElement {
     this.formControl.setValue(selected && !selected.disabled ? control.value : null);
   }
 
-  /** 以內部原生控制項為唯一驗證來源，鏡像至 ElementInternals */
-  private syncValidity(): void {
-    const control = this.control;
-    if (!control) return;
-    control.setCustomValidity(this.customValidityMessage);
-    if (control.validity.valid || !control.willValidate) this.userInvalid = false;
-    const internals = this.formControl.internals;
-    if (!internals) return;
-    if (control.validity.valid || !control.willValidate) {
-      internals.setValidity({});
-    } else {
-      internals.setValidity(control.validity, control.validationMessage, control);
-    }
-  }
-
-  /**
-   * 驗證未通過（表單送出被擋下、checkValidity() / reportValidity()）：以錯誤狀態呈現，直到通過驗證或表單重設。
-   * 內部的控制項沒有表單擁有者，送出失敗時不會符合 `:user-invalid`
-   */
-  private handleInvalid = () => {
-    this.userInvalid = true;
-  };
-
   /** 原生 input 具 composed、會穿出 Shadow DOM：只需在外部監聽者執行前更新值 */
   private handleInput = (event: Event) => {
     this.value = (event.target as HTMLSelectElement).value;
@@ -382,7 +341,7 @@ export class AuiSelect extends LitElement {
   }
 
   override render() {
-    const isInvalid = this.invalid || this.userInvalid;
+    const isInvalid = this.invalid || this.validation.shown;
     const classes = classMap({ control: true, 'control--invalid': isInvalid });
 
     return html`
@@ -397,7 +356,7 @@ export class AuiSelect extends LitElement {
           ?required=${this.required}
           @input=${this.handleInput}
           @change=${this.handleChange}
-          @invalid=${this.handleInvalid}
+          @invalid=${this.validation.markInvalid}
         ></select>
         <svg
           part="icon"

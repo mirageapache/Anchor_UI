@@ -1,31 +1,6 @@
 import { expect } from '@open-wc/testing';
 import type { CSSResultGroup } from 'lit';
-import { AuiAccordion } from './accordion/accordion.js';
-import { AuiAlert } from './alert/alert.js';
-import { AuiBreadcrumb } from './breadcrumb/breadcrumb.js';
-import { AuiButton } from './button/button.js';
-import { AuiCard } from './card/card.js';
-import { AuiCodeView } from './code-view/code-view.js';
-import { AuiDrawer } from './drawer/drawer.js';
-import { AuiDropzone } from './dropzone/dropzone.js';
-import { AuiFavoriteBtn } from './favorite-btn/favorite-btn.js';
-import { AuiField } from './field/field.js';
-import { AuiFooter } from './footer/footer.js';
-import { AuiHeader } from './header/header.js';
-import { AuiIconButton } from './icon-button/icon-button.js';
-import { AuiInput } from './input/input.js';
-import { AuiKbd } from './kbd/kbd.js';
-import { AuiMenu } from './menu/menu.js';
-import { AuiProgress } from './progress/progress.js';
-import { AuiModal } from './modal/modal.js';
-import { AuiNavbar } from './navbar/navbar.js';
-import { AuiOutput } from './output/output.js';
-import { AuiPopover } from './popover/popover.js';
-import { AuiPageHeader } from './page-header/page-header.js';
-import { AuiSegmented } from './segmented/segmented.js';
-import { AuiTag } from './tag/tag.js';
-import { AuiToast } from './toast/toast.js';
-import { AuiTooltip } from './tooltip/tooltip.js';
+import * as library from './index.js';
 
 /**
  * 元件樣式中的 var(--token, fallback) fallback 必須等於該 token 的淺色主題值：
@@ -114,34 +89,24 @@ describe('Design token fallbacks', () => {
     }
   });
 
-  const components = {
-    'aui-button': AuiButton,
-    'aui-icon-button': AuiIconButton,
-    'aui-tag': AuiTag,
-    'aui-tooltip': AuiTooltip,
-    'aui-input': AuiInput,
-    'aui-field': AuiField,
-    'aui-footer': AuiFooter,
-    'aui-output': AuiOutput,
-    'aui-segmented': AuiSegmented,
-    'aui-modal': AuiModal,
-    'aui-navbar': AuiNavbar,
-    'aui-alert': AuiAlert,
-    'aui-toast': AuiToast,
-    'aui-card': AuiCard,
-    'aui-code-view': AuiCodeView,
-    'aui-accordion': AuiAccordion,
-    'aui-drawer': AuiDrawer,
-    'aui-dropzone': AuiDropzone,
-    'aui-favorite-btn': AuiFavoriteBtn,
-    'aui-header': AuiHeader,
-    'aui-page-header': AuiPageHeader,
-    'aui-kbd': AuiKbd,
-    'aui-breadcrumb': AuiBreadcrumb,
-    'aui-popover': AuiPopover,
-    'aui-menu': AuiMenu,
-    'aui-progress': AuiProgress,
-  };
+  // 所有已註冊的元件（由 src/components/index.ts 的匯出產生，新增元件不必回來修改這裡）
+  const components = Object.fromEntries(
+    Object.values(library).flatMap((value) => {
+      if (typeof value !== 'function' || !('styles' in value)) return [];
+      const tagName = customElements.getName(value as CustomElementConstructor);
+      return tagName ? [[tagName, value as { styles?: CSSResultGroup }]] : [];
+    }),
+  );
+
+  it('covers every component', () => {
+    expect(Object.keys(components)).to.include.members([
+      'aui-button',
+      'aui-select',
+      'aui-tabs',
+      'aui-spinner',
+    ]);
+    expect(Object.keys(components).length).to.be.at.least(30);
+  });
 
   for (const [tagName, ctor] of Object.entries(components)) {
     it(`${tagName}: color fallbacks match the light-theme token values`, () => {

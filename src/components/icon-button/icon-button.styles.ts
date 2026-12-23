@@ -1,4 +1,5 @@
 import { css } from 'lit';
+import { srOnlyStyles } from '../../internal/sr-only.js';
 
 export const iconButtonStyles = css`
   :host {
@@ -550,18 +551,7 @@ export const iconButtonStyles = css`
     }
   }
 
-  /* ─── 螢幕閱讀器專用即時播報 (Screen Reader Only) ─── */
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
+  ${srOnlyStyles}
 
   /* ─── 無障礙動態降級：減少動畫 ─── */
   @media (prefers-reduced-motion: reduce) {
