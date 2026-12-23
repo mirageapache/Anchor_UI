@@ -44,8 +44,8 @@ import '@anchor-ui/core';
 
 ## 搭配框架
 
-- **Vue 3**：在 `vite.config.ts` 以 `compilerOptions.isCustomElement` 排除 `aui-` 開頭的標籤；表單元件可直接用 `v-model`。動態綁定多字的布林屬性請用 camelCase（`:fullWidth="flag"`），kebab-case 的 `false` 會被當成 true。
-- **Angular**：使用 `aui-` 標籤的元件加上 `CUSTOM_ELEMENTS_SCHEMA`；表單元件的 `[(ngModel)]` / `[formControl]` 需加 `ngDefaultControl`。
+- **Vue 3**：在 `vite.config.ts` 以 `compilerOptions.isCustomElement` 排除 `aui-` 開頭的標籤；`<aui-input>`、`<aui-select>`、`<aui-segmented>` 可直接用 `v-model`，`<aui-switch>` / `<aui-checkbox>` 以 `:checked` 加 `@change` 綁定。動態綁定多字的布林屬性請用 camelCase（`:fullWidth="flag"`），kebab-case 的 `false` 會被當成 true。
+- **Angular**：使用 `aui-` 標籤的元件加上 `CUSTOM_ELEMENTS_SCHEMA`；`<aui-input>`、`<aui-select>`、`<aui-segmented>` 的 `[(ngModel)]` / `[formControl]` 需加 `ngDefaultControl`，`<aui-switch>` / `<aui-checkbox>` 以 `[checked]` 加 `(change)` 綁定。
 
 完整步驟（含設定範例、表單綁定與測試注意事項）見
 [README 的「在其他專案中導入」](https://github.com/mirageapache/Anchor_UI#在其他專案中導入-installation)，

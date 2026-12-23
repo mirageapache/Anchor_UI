@@ -7,7 +7,7 @@ import type { AuiSwitch } from '@anchor-ui/core/switch';
 import type { AuiCheckbox } from '@anchor-ui/core/checkbox';
 
 /**
- * Switch / Checkbox 綁定的是 `checked`（README「表單雙向綁定」的依據）：`[checked]` 加 `(change)`，
+ * Switch / Checkbox 綁定的是 `checked`（README「綁定表單元件」的依據）：`[checked]` 加 `(change)`，
  * `ngModel` / `ngDefaultControl` 綁的是 `value`，不適用。
  */
 @Component({

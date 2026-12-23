@@ -410,6 +410,9 @@ aui-card:not(:defined) {
 
 Segmented 的寬度依選項而定無法預留：與它同一行的後續內容升級時仍會水平移動，建議讓它單獨一行或放在固定寬度的容器中。
 
+- **以子元素宣告內容的元件**：`<aui-select>`、`<aui-segmented>` 的 `<option>` 在升級前隱藏（否則會先以文字顯示）。
+  `<aui-tabs>` 在升級前只顯示第一個面板；選取的不是第一個分頁時，請在伺服器輸出的未選取面板上先寫 `hidden`（元件升級後會自行管理）。
+
 - **伺服器的 Host 檢查**：Angular 19.2 起，SSR 伺服器只接受 `angular.json` 的 `security.allowedHosts` 中列出的 Host，其他 Host 的請求會改為客戶端渲染（伺服器 log 出現 `Header "host" … is not allowed`），與元件庫無關。
 
 完整可執行的設定可參考 [`smoke/angular-ssr`](smoke/angular-ssr)（Angular 21、zoneless；CI 中以 tarball 安裝並檢查伺服器輸出與 hydration）。
@@ -469,8 +472,9 @@ Segmented 的寬度依選項而定無法預留：與它同一行的後續內容�
 - `.aui-table`：寬度填滿容器，欄標題有底色，列與列之間有分隔線。修飾類別：`aui-table--striped`（隔列底色）、`aui-table--hover`（滑鼠所在的列）、`aui-table--compact`（較小的內距）、`aui-table--nowrap`（儲存格不換行，搭配捲動容器）。
 - `.aui-table__numeric`：加在數值欄的 `<th>` / `<td>` 上，靠右對齊並使用等寬數字。
 - `.aui-table-scroll`：外框、圓角與捲動。欄位放不下時水平捲動；設定 `--aui-table-max-height` 後可垂直捲動，欄標題固定在頂端。鍵盤使用者要能捲動它，請加上 `tabindex="0"`、`role="region"` 與名稱（`aria-labelledby` 指向 `<caption>`，或 `aria-label`）。
-- 內距與字級：`--aui-table-cell-padding-block`（預設 12px）、`--aui-table-cell-padding-inline`（預設 16px）、`--aui-table-font-size`（預設 `--text-sm`）。個別儲存格的樣式用一個 class 就能覆寫。
-- 隔列底色可用 `--aui-table-stripe-color` 指定。樣式只套用到表格自己的儲存格，放在儲存格裡的另一個 `<table>` 不受影響。
+- 內距與字級：`--aui-table-cell-padding-block`（預設 12px）、`--aui-table-cell-padding-inline`（預設 16px）、`--aui-table-font-size`（預設 `--text-sm`）。有捲動容器時請寫在 `.aui-table-scroll` 上（會繼承到表格），它為固定表頭預留的捲動距離才會跟著改變；多列的欄標題請自行設定 `scroll-padding-block-start`。個別儲存格的樣式用一個 class 就能覆寫。
+- 隔列與滑過的列的底色可用 `--aui-table-stripe-color`、`--aui-table-hover-color` 指定。樣式只套用到表格自己的儲存格，放在儲存格裡的另一個 `<table>` 不受影響。
+- 表格裡的次要文字請用 `--color-text-secondary`：`--color-text-muted` 在條紋列與滑過的列上對比低於 4.5:1。
 - `.aui-table-scroll` 放在 flex / grid 項目裡時，該項目需要 `min-width: 0`，否則表格的最小寬度會把版面撐開。列印時不捲動，整張表格都會印出。
 - 排序、分頁、選取列等行為請由專案自行實作（排序按鈕放在 `<th>` 裡，`aria-sort` 寫在該 `<th>` 上）；窄螢幕改成卡片式排列也不在範圍內。
 

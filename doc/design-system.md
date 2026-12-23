@@ -19,6 +19,7 @@
   - [3.1 Minimal Reset](#31-minimal-reset)
   - [3.2 無障礙焦點環 (Accessible Focus Ring)](#32-無障礙焦點環-accessible-focus-ring)
   - [3.3 輔助 Utilities (.sr-only, .section-label, .container)](#33-輔助-utilities)
+  - [3.4 表格 (.aui-table, .aui-table-scroll)](#34-表格-aui-table-aui-table-scroll)
 - [四、原子級元件規範 (Atoms & Primitives)](#四原子級元件規範-atoms--primitives)
   - [4.1 按鈕系統 (Buttons: Primary / Accent / Ghost / Danger)](#41-按鈕系統-buttons)
   - [4.2 分段控制器 (Segmented Control & Mode Switch)](#42-分段控制器-segmented-control)
@@ -554,6 +555,26 @@ select {
   }
 }
 ```
+
+### 3.4 表格 (.aui-table, .aui-table-scroll)
+
+資料表格沒有對應的元件：樣式加在原生 `<table>` 上（`src/base/_table.scss`，包含在 `styles.css`），語意與無障礙由原生的 `<thead>`、`<th scope>`、`<caption>` 提供。
+
+| 類別                  | 說明                                                                                          |
+| --------------------- | --------------------------------------------------------------------------------------------- |
+| `.aui-table`          | 寬度填滿容器；欄標題底色為文字色 5% 混入 `--color-base`（不透明，固定表頭時下方的列不會透出） |
+| `.aui-table--striped` | 隔列底色：文字色 4%（深色主題 7%），可用 `--aui-table-stripe-color` 指定                      |
+| `.aui-table--hover`   | 滑過的列：品牌色 6%（深色主題 `--color-brand-500` 8%），可用 `--aui-table-hover-color` 指定   |
+| `.aui-table--compact` | 內距 6px / 12px（列高約 34px，預設約 46px）                                                   |
+| `.aui-table--nowrap`  | 儲存格不換行，搭配捲動容器                                                                    |
+| `.aui-table__numeric` | 數值欄：靠右對齊、等寬數字（`font-variant-numeric: tabular-nums`）                            |
+| `.aui-table-scroll`   | 外框、圓角與捲動；`--aui-table-max-height` 設定後垂直捲動並固定整個 `<thead>`                 |
+
+- **尺寸變數**（會繼承）：`--aui-table-cell-padding-block`（12px）、`--aui-table-cell-padding-inline`（16px）、`--aui-table-font-size`（`--text-sm`）。有捲動容器時寫在 `.aui-table-scroll` 上，它預留的表頭高度（`scroll-padding-block-start`，WCAG 2.4.11）才會跟著改變。
+- **分隔線**：列與列之間是上框線，欄標題下緣是 `box-shadow`（固定表頭捲動時留在欄標題底下），最後一列不需要特別處理。
+- **權重**：規則以子代選擇器寫到儲存格，表格之後的部分都包在 `:where()` 裡，使用端用一個 class 就能覆寫；儲存格裡的另一個 `<table>` 不受影響。`<td>` 不設定字重與對齊，寫在 `<tr>` 上的樣式可以繼承。
+- **對比**：`--color-text-secondary` 在條紋列與滑過的列上都有 4.5:1 以上；`--color-text-muted` 在白底只有約 4.7:1，在這兩種列上會低於 4.5:1，表格裡的次要文字請用 `--color-text-secondary`。
+- **列印**：捲動容器不捲動、不限高度，整張表格都會印出。
 
 ---
 

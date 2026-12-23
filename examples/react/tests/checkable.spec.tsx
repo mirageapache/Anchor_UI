@@ -19,7 +19,7 @@ afterEach(async () => {
 });
 
 /**
- * Switch / Checkbox 綁定的是 `checked`（README「表單雙向綁定」的依據）：`checked` 加 `onChange`。
+ * Switch / Checkbox 綁定的是 `checked`（README「綁定表單元件」的依據）：`checked` 加 `onChange`。
  */
 describe.each(['aui-switch', 'aui-checkbox'] as const)('React 19 binding of <%s>', (Tag) => {
   function Host({ initial }: { initial: boolean }) {

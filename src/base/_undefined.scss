@@ -2,6 +2,8 @@
 
 // 以屬性傳入內容的元件（Segmented 的 options、Breadcrumb 的 items、Footer 的 columns）在伺服器端畫不出內容，
 // JS 載入、元件升級前是空的。先預留升級後的高度，載入時下方內容才不會被推開（CLS）。
+// 內容畫在 Shadow DOM 裡的元件（Spinner、Progress、Select、Switch / Checkbox 的指示圖形）同樣預留升級後的大小；
+// 以子元素宣告內容的 Select / Segmented 的 <option> 與 Tabs 未選取的面板在升級前隱藏。
 // 預留值與元件的實際高度一致（src/ssr-layout.test.ts 驗證）；內容較多時以各自的 CSS 變數調整。
 // 以 :where() 包住（權重為 0）：與升級後的 :host 一樣，使用端對元件設定的任何樣式都優先，升級前後一致。
 // 排除 [hidden]：作者樣式的 display 一律蓋過瀏覽器預設的 [hidden] { display: none }。

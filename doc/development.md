@@ -38,7 +38,7 @@ Anchor_UI/
 ├── smoke/                       # 以 tarball 安裝的跨框架冒煙測試專案（含 Angular SSR）
 ├── src/
 │   ├── tokens/                  # Design Tokens (色彩、文字、間距、圓角、動態)
-│   ├── base/                    # 全域基底 (Reset、Focus 環、Utilities、升級前的版面預留)
+│   ├── base/                    # 全域基底 (Reset、Focus 環、Utilities、表格樣式、升級前的版面預留)
 │   ├── components/              # Web Components 元件實作（每個資料夾一個元件）
 │   ├── internal/                # 元件共用的內部模組（不對外匯出）
 │   ├── locales/                 # 內建文字訊息表（預設繁體中文、英文）

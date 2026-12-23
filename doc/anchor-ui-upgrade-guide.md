@@ -39,7 +39,7 @@
 
    - [ ] 型別檢查與正式建置通過（`vue-tsc` / `ng build` 等）。
    - [ ] 用到的元件畫面正常，深淺兩種主題都看過。
-   - [ ] 表單元件（`<aui-input>`、`<aui-segmented>`）的雙向綁定與送出仍正常。
+   - [ ] 表單元件（`<aui-input>`、`<aui-select>`、`<aui-segmented>`、`<aui-switch>`、`<aui-checkbox>`）的雙向綁定與送出仍正常。
    - [ ] 有監聽 `aui-` 事件的地方行為不變。
 
 若要回到舊版，以舊版本的網址重新安裝即可。
@@ -51,6 +51,26 @@
 ### 下一版（尚未發布）
 
 > 發布時改為實際版號。
+
+錯誤修正，沒有不相容的變更。從 `1.3.0-beta` 升級不需要改動程式，但請檢查下列行為是否影響專案的測試：
+
+- **空白的數字屬性視為沒有設定**，與原生屬性相同：`<aui-progress value="">` 改為不確定狀態（原為 0%），`max=""` 時 `el.max` 為 `null`（原為 0，畫面同樣以 100 計算）；
+  `<aui-input type="number">` 的 `min=""` / `max=""` 不再限制範圍（原為 0：`min=""` 使負數、`max=""` 使正數被判為超出範圍）。後端範本輸出空值時不必另外判斷。
+- **`<aui-segmented>` 的 `options` 設為 `null` / `undefined` 時改由 `<option>` 子元素產生選項**：先前只要指派過 `options`
+  （包含框架首幀綁定的 `undefined`），之後就不再讀取 `<option>`。
+- **`.aui-table--hover` 的底色變淡**：滑過的列上 `--color-text-secondary` 的文字維持 4.5:1 以上（深色主題原為約 4.3:1）。
+  底色可用新的 `--aui-table-hover-color` 指定。`--color-text-muted` 在白底只有約 4.7:1，在條紋列與滑過的列上會低於 4.5:1，
+  表格裡的次要文字請用 `--color-text-secondary`。
+- **`.aui-table-scroll` 預留的表頭高度**跟著 `.aui-table--compact` 與寫在捲動容器上的 `--aui-table-font-size` 改變
+  （以鍵盤移到被固定表頭蓋住的列時，會捲到表頭下方）。內距、字級變數請寫在 `.aui-table-scroll` 上（會繼承到表格）；
+  多列的欄標題請自行設定 `scroll-padding-block-start`。
+- **`<aui-field copyable>` 的控制項是 `<aui-switch>` / `<aui-checkbox>` 時不顯示複製鈕**：先前複製到的是提交用的 `value`（預設 `on`）。
+- **`<aui-tabs>` 選取的面板裡之後才加入、停用或移除可聚焦的內容時，重新判斷面板是否要成為 Tab 停留點**
+  （先前只在切換分頁時判斷）。判斷時也把 `<aui-dropzone>`、帶 `href` 的 `<aui-card>`、帶 `removable` / `interactive` 的 `<aui-tag>`、
+  `<aui-accordion>`、`<aui-code-view>` 視為可聚焦的內容：只放這些元件的面板不再多一個 `tabindex="0"` 的停留點。
+- 分頁列兩端漸層用的內部自訂屬性改名為 `--_aui-tabs-fade-start` / `-end`（`--_` 開頭表示內部用途）。
+
+### `1.3.0-beta`
 
 新增功能，沒有不相容的變更：
 
@@ -75,7 +95,7 @@
   `--aui-select-*`。見 README「調整控制項的尺寸與圓角」。
   - `size="sm"` 的 `<aui-button>` 在繼承的字級大於按鈕字級時，外層元素原本比按鈕高 1px（33px），現在是 32px。
 - **新元件 `<aui-spinner>`（載入指示）與 `<aui-progress>`（進度條）**：入口 `@anchor-ui/core/spinner`、`@anchor-ui/core/progress`。
-  - `<aui-spinner>`：`size`（`sm` 16px / `md` 24px / `lg` 40px）或 `--aui-spinner-size`，顏色跟著文字色。
+  - `<aui-spinner>`：`size`（`sm` 16px / `md` 24px / `lg` 40px）或 `--aui-spinner-size`，顏色跟著文字色（或以 `--aui-spinner-color` 指定）。
     無障礙名稱預設為訊息表的「載入中」（`status.loading`），可用 `label` 指定；旁邊已有文字時設 `label=""`（純裝飾）。
   - `<aui-progress>`：`value`（0 到 `max`，預設 100）；沒有 `value` 或設定 `indeterminate` 時為不確定狀態
     （Vue 請用 `:indeterminate`：`:value` 從數字改回 `null` 時 Vue 會寫入 `0`）。寬度填滿容器，在 flex 列等位置為 160px。內部是原生 `<progress>`，
@@ -97,11 +117,16 @@
     面板的內距、邊框請寫在面板裡面的元素上（寫在面板本身的，隱藏時會被歸零）。
   - 分頁放不下時分頁列水平捲動。元件的寬度是容器的 100%，放在依內容決定寬度的容器（inline-block、彈出面板）裡時請自行指定寬度。
   - SSR 時 `styles.css` 在升級前只顯示第一個面板；選取的不是第一個分頁時，請在未選取的面板上先寫 `hidden`。
+  - 分頁列兩端的捲動漸層需要可做動畫的長度，載入時以 `CSS.registerProperty` 向整個頁面註冊兩個內部用的自訂屬性
+    （`--aui-tabs-fade-start` / `-end`，不繼承，不影響其他元素）。
 - **新元件 `<aui-select>`（下拉選單）**：入口 `@anchor-ui/core/select`。選項直接寫原生的 `<option>`（可用 `<optgroup>`、`<hr>`），
   增減與文字變更自動同步；`placeholder` 為尚未選擇時的提示文字，搭配 `required` 即為必填。表單元件，可用 `v-model` /
   `ngModel`（加 `ngDefaultControl`），也可放進 `<aui-field>`。
   - 內部是原生 `<select>`：下拉面板在 Chrome / Edge 135、Safari 27 起套用元件庫的樣式，其餘瀏覽器顯示系統原生的下拉選單。
   - 設定的 `value` 沒有對應的選項時不選取任何選項（顯示提示文字，也不提交），之後加入對應的選項即自動選取。
+    這段期間 `value` 仍是設定的值（原生 `<select>` 為空字串）；要判斷是否真的選取了選項，請看 `selectedIndex` 是否為 `-1`。
+  - 另有 `selectedIndex`（不計入提示選項）、`showPicker()`（須由使用者操作觸發），以及 `--aui-select-font-family`、
+    `--aui-select-picker-max-height`（下拉面板的最大高度）。
   - 與原生 `<select>` 相同，選取的是停用的選項（含提示文字）時不提交。
 - **`<aui-segmented>` 可用 `<option>` 子元素宣告選項**：沒有設定 `options` 時，由直接子層的 `<option>` 產生選項
   （`value`、文字、`disabled`）；設定過 `options` 之後以它為準。既有的 `options` 用法不變。
@@ -111,12 +136,21 @@
   文字寫在標籤內（`<aui-switch>自動同步</aui-switch>`），點擊文字也會切換；兩者都是表單元件，
   勾選時以 `value`（預設 `on`）提交，支援 `required`、`form.reset()`、`<fieldset disabled>`，也可放進 `<aui-field>`。
   `<aui-checkbox>` 另有 `indeterminate`（部分選取）。
-  - 狀態是 `checked`，不是 `value`：`v-model` / `ngModel` 不適用，請以 `:checked` 加 `@change` 綁定（見 README「表單雙向綁定」）。
+  - 狀態是 `checked`，不是 `value`：`v-model` / `ngModel` 不適用，請以 `:checked` 加 `@change` 綁定（見 README「綁定表單元件」）。
   - 與原生 checkbox 相同，HTML 的 `checked` 屬性是預設值（`defaultChecked`），`checked` property 才是目前狀態。
     Vue / React 範本裡寫的 `checked` 設定的是 property（目前狀態），與它們對原生 checkbox 的處理相同；
     要讓 `form.reset()` 還原為勾選時，請另外綁定 `defaultChecked`（Vue：`:defaultChecked="true"`）。
   - 有文字時無障礙名稱來自文字，`label`（或 `<aui-field>` 的標題）改為無障礙描述的一部分。
   - `styles.css` 為兩者預留升級前（SSR）的指示圖形位置，載入時文字不會移動。
+- **測試環境（happy-dom、jsdom）的表單退回方案**：以隱藏 `<input>` 提交的元件在值改變時立即增減這個 `<input>`
+  （先前等到下一次更新），設定值之後馬上讀取 `FormData` 就是新的值。也適用於 `<aui-input>`、`<aui-segmented>`。
+
+已知限制：
+
+- `<aui-button>` 放在 `align-items: baseline` 的列中時，按鈕文字的基線比旁邊的文字低約 6px（`1.3.0-beta` 之前就是如此），
+  請改用 `align-items: center`。
+- 以下三項已在下一版修正：`.aui-table--hover` 列上的次要文字對比低於 4.5:1；`<aui-field copyable>` 用在開關 / 核取方塊時複製到 `on`；
+  `<aui-tabs>` 選取的面板內容之後才改變時，不會重新判斷面板是否要成為 Tab 停留點。
 
 ### `1.2.0`
 
