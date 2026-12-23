@@ -3,7 +3,11 @@ import { property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { buttonStyles } from './button.styles.js';
-import { attachFormInternals, findFormOwner } from '../../internal/form-owner.js';
+import {
+  attachFormInternals,
+  findFormOwner,
+  renderFormDisabledChange,
+} from '../../internal/form-owner.js';
 import { afterDispatch } from '../../internal/implicit-submit.js';
 import { interceptInactiveClick } from '../../internal/inactive-click.js';
 import {
@@ -133,6 +137,7 @@ export class AuiButton extends LitElement implements PopupTrigger {
   /** @internal 自身 disabled 屬性或所屬 `<fieldset disabled>` 改變時由瀏覽器呼叫 */
   formDisabledCallback(disabled: boolean): void {
     this.formDisabled = disabled;
+    renderFormDisabledChange(this);
   }
 
   private get isDisabled(): boolean {

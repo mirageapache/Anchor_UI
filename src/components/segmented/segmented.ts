@@ -7,6 +7,7 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 import { segmentedStyles } from './segmented.styles.js';
 import { ChildOptionsObserver } from '../../internal/child-options.js';
 import { FormControlController } from '../../internal/form-control.js';
+import { renderFormDisabledChange } from '../../internal/form-owner.js';
 import type { SegmentedOption } from './segmented.types.js';
 
 let valueMissingMessage: string | undefined;
@@ -266,6 +267,7 @@ export class AuiSegmented extends LitElement {
   /** @internal 自身 disabled 屬性或所屬 `<fieldset disabled>` 改變時由瀏覽器呼叫 */
   formDisabledCallback(disabled: boolean): void {
     this.formDisabled = disabled;
+    renderFormDisabledChange(this);
   }
 
   /** @internal 瀏覽器還原表單狀態（返回上一頁）時呼叫 */

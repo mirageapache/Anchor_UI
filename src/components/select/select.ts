@@ -4,6 +4,7 @@ import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { ChildOptionsObserver } from '../../internal/child-options.js';
 import { FormControlController } from '../../internal/form-control.js';
+import { renderFormDisabledChange } from '../../internal/form-owner.js';
 import { NativeValidityController } from '../../internal/native-validity.js';
 import { selectStyles } from './select.styles.js';
 
@@ -219,6 +220,7 @@ export class AuiSelect extends LitElement {
   /** @internal 自身 disabled 屬性或所屬 `<fieldset disabled>` 改變時由瀏覽器呼叫 */
   formDisabledCallback(disabled: boolean): void {
     this.formDisabled = disabled;
+    renderFormDisabledChange(this);
   }
 
   /** @internal 瀏覽器還原表單狀態（返回上一頁）時呼叫 */
@@ -347,6 +349,7 @@ export class AuiSelect extends LitElement {
     return html`
       <div class="base">
         <select
+          id="control"
           part="control"
           class=${classes}
           aria-label=${ifDefined(this.label || undefined)}

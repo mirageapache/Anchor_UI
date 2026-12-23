@@ -5,6 +5,7 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 import { live } from 'lit/directives/live.js';
 import { inputStyles } from './input.styles.js';
 import { FormControlController } from '../../internal/form-control.js';
+import { renderFormDisabledChange } from '../../internal/form-owner.js';
 import { NativeValidityController } from '../../internal/native-validity.js';
 import { afterDispatch, submitImplicitly } from '../../internal/implicit-submit.js';
 import { optionalNumberConverter } from '../../internal/number.js';
@@ -312,6 +313,7 @@ export class AuiInput extends LitElement {
   /** @internal 自身 disabled 屬性或所屬 `<fieldset disabled>` 改變時由瀏覽器呼叫 */
   formDisabledCallback(disabled: boolean): void {
     this.formDisabled = disabled;
+    renderFormDisabledChange(this);
   }
 
   /** @internal 瀏覽器還原表單狀態（返回上一頁、自動填入）時呼叫 */

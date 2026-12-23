@@ -4,6 +4,7 @@ import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { live } from 'lit/directives/live.js';
 import { FormControlController } from './form-control.js';
+import { renderFormDisabledChange } from './form-owner.js';
 import { NativeValidityController } from './native-validity.js';
 import { LightContentController } from './slot.js';
 
@@ -200,6 +201,7 @@ export abstract class CheckableElement extends LitElement {
   /** @internal 自身 disabled 屬性或所屬 `<fieldset disabled>` 改變時由瀏覽器呼叫 */
   formDisabledCallback(disabled: boolean): void {
     this.formDisabled = disabled;
+    renderFormDisabledChange(this);
   }
 
   /** @internal 瀏覽器還原表單狀態（返回上一頁）時呼叫 */
