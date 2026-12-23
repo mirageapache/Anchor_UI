@@ -837,6 +837,16 @@ describe('AuiInput (<aui-input>)', () => {
       expect(el.valueAsNumber).to.equal(2.5);
     });
 
+    it('treats an empty min or max as no limit, like the native attribute', async () => {
+      const el = await numberInput('min="" max="" value="-5"');
+      const control = controlOf(el) as HTMLInputElement;
+      expect(el.min).to.be.undefined;
+      expect(el.max).to.be.undefined;
+      expect(control.hasAttribute('min')).to.be.false;
+      expect(control.hasAttribute('max')).to.be.false;
+      expect(el.checkValidity()).to.be.true;
+    });
+
     it('accepts step="any" and ignores an unparsable step', async () => {
       const el = await numberInput('step="any" value="0.123"');
       expect(el.step).to.equal('any');

@@ -5,6 +5,7 @@ import { property, queryAll, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { segmentedStyles } from './segmented.styles.js';
+import { ChildOptionsObserver } from '../../internal/child-options.js';
 import { FormControlController } from '../../internal/form-control.js';
 import type { SegmentedOption } from './segmented.types.js';
 
@@ -109,14 +110,20 @@ export class AuiSegmented extends LitElement {
 
   private optionItems: SegmentedOption[] = [];
 
-  /** 是否設定過 `options`：設定後不再讀取 light DOM 的 `<option>` */
+  /** 是否設定了 `options`（null / undefined 以外的值）：設定時不讀取 light DOM 的 `<option>` */
   private explicitOptions = false;
 
-  private optionObserver?: MutationObserver;
+  /** 宣告式選項在 light DOM：增減、文字與屬性變更時重新讀取 */
+  private readonly optionObserver = new ChildOptionsObserver(
+    this,
+    ['value', 'disabled', 'label'],
+    () => this.readChildOptions(),
+  );
 
   /**
    * 選項清單；於 HTML 中可用 JSON 字串設定 `options` 屬性。
-   * 非陣列（如框架首幀綁定的 null / undefined、格式錯誤的 JSON 屬性）視為空清單，非物件的項目會被略過，
+   * 設為 null / undefined（如框架首幀的綁定、移除屬性）代表沒有設定，改由直接子層的 `<option>` 產生選項；
+   * 其他非陣列的值（如格式錯誤的 JSON 屬性）視為空清單，非物件的項目會被略過，
    * 非字串的 `value`（如數字）會轉為字串。不需修正時保留原本的陣列
    */
   @property({ type: Array })
@@ -124,8 +131,12 @@ export class AuiSegmented extends LitElement {
     return this.optionItems;
   }
 
-  set options(next: SegmentedOption[]) {
-    this.explicitOptions = true;
+  set options(next: SegmentedOption[] | null | undefined) {
+    this.explicitOptions = next != null;
+    if (!this.explicitOptions) {
+      this.readChildOptions();
+      return;
+    }
     const items: unknown[] = Array.isArray(next) ? next : [];
     this.applyOptions(
       items.every(isNormalizedOption) ? items : items.filter(isOptionLike).map(normalizeOption),
@@ -292,35 +303,19 @@ export class AuiSegmented extends LitElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
-    // 宣告式選項在 light DOM：增減、文字與屬性變更時重新讀取
-    this.optionObserver ??= new MutationObserver((records) => {
-      // 退回方案的隱藏 input 也是子元素（寫入它的值就是屬性變更）：只有它變動時不重讀
-      const isFallback = (node: Node) => node instanceof HTMLInputElement;
-      const relevant = records.some((record) =>
-        record.type === 'childList'
-          ? [...record.addedNodes, ...record.removedNodes].some((node) => !isFallback(node))
-          : !isFallback(record.target),
-      );
-      if (relevant) this.readChildOptions();
-    });
-    this.optionObserver.observe(this, {
-      childList: true,
-      subtree: true,
-      characterData: true,
-      attributes: true,
-      attributeFilter: ['value', 'disabled', 'label'],
-    });
+    this.optionObserver.connect();
     this.readChildOptions();
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
-    this.optionObserver?.disconnect();
+    this.optionObserver.disconnect();
   }
 
   /** 由直接子層的 `<option>` 產生選項；設定過 `options` 時不讀取 */
   private readChildOptions(): void {
-    if (this.explicitOptions) return;
+    // 尚未連接時不讀（伺服器端渲染的元素沒有 querySelectorAll）：connectedCallback 會再讀一次
+    if (this.explicitOptions || !this.isConnected) return;
     const elements = [...this.querySelectorAll<HTMLOptionElement>(':scope > option')];
     // 沒有 <option> 也從未由它們產生過選項：不動（保留空清單的同一個陣列，避免多餘的更新）
     if (!elements.length && !this.optionItems.length) return;

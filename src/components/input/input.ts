@@ -5,7 +5,9 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 import { live } from 'lit/directives/live.js';
 import { inputStyles } from './input.styles.js';
 import { FormControlController } from '../../internal/form-control.js';
+import { NativeValidityController } from '../../internal/native-validity.js';
 import { afterDispatch, submitImplicitly } from '../../internal/implicit-submit.js';
+import { optionalNumberConverter } from '../../internal/number.js';
 import type { InputMode, InputStep, InputType } from './input.types.js';
 
 /** 支援的單行類型（與 InputType 一致）；其他類型（如 file、checkbox）無法以文字值運作 */
@@ -73,16 +75,12 @@ export class AuiInput extends LitElement {
   /** 表單參與（ElementInternals 或隱藏 input 退回方案） */
   private readonly formControl = new FormControlController(this, () => this.formResetCallback());
 
-  constructor() {
-    super();
-    // 驗證未通過時瀏覽器在 host 上分派 invalid（不冒泡）
-    this.addEventListener('invalid', this.handleInvalid);
-  }
-
-  /** 不支援 ElementInternals 的環境（happy-dom、舊版瀏覽器）為 null */
-  private get internals(): ElementInternals | null {
-    return this.formControl.internals;
-  }
+  /** 驗證以內部的原生控制項為準，鏡像至 ElementInternals */
+  private readonly validation = new NativeValidityController(
+    this,
+    this.formControl.internals,
+    () => this.control,
+  );
 
   private currentValue = '';
 
@@ -92,18 +90,12 @@ export class AuiInput extends LitElement {
    */
   private dirty = false;
 
-  private customValidityMessage = '';
-
   @query('.control')
   private control?: HTMLInputElement | HTMLTextAreaElement;
 
   /** 由所屬 `<fieldset disabled>` 或自身 disabled 屬性決定的表單停用狀態 */
   @state()
   private formDisabled = false;
-
-  /** 曾被驗證擋下且尚未通過（見 handleInvalid） */
-  @state()
-  private userInvalid = false;
 
   /**
    * 目前的值。以程式設定後，`value` 屬性的變更不再覆寫（與原生 input 相同）
@@ -220,15 +212,15 @@ export class AuiInput extends LitElement {
   pattern?: string;
 
   /**
-   * 數值輸入（`type="number"`）的最小值
+   * 數值輸入（`type="number"`）的最小值；空白時沒有限制
    */
-  @property({ type: Number })
+  @property({ converter: optionalNumberConverter })
   min?: number;
 
   /**
-   * 數值輸入（`type="number"`）的最大值
+   * 數值輸入（`type="number"`）的最大值；空白時沒有限制
    */
-  @property({ type: Number })
+  @property({ converter: optionalNumberConverter })
   max?: number;
 
   /**
@@ -261,43 +253,42 @@ export class AuiInput extends LitElement {
    * 驗證狀態（首次渲染前，於不支援 ElementInternals 的環境為 undefined）
    */
   get validity(): ValidityState | undefined {
-    return this.internals?.validity ?? this.control?.validity;
+    return this.validation.validity;
   }
 
   /**
    * 驗證失敗時的提示訊息
    */
   get validationMessage(): string {
-    return this.internals?.validationMessage ?? this.control?.validationMessage ?? '';
+    return this.validation.validationMessage;
   }
 
   /**
    * 是否參與表單驗證（停用、唯讀時為 false）
    */
   get willValidate(): boolean {
-    return this.internals?.willValidate ?? this.control?.willValidate ?? false;
+    return this.validation.willValidate;
   }
 
   /**
    * 檢查是否通過驗證（失敗時分派 invalid 事件）
    */
   checkValidity(): boolean {
-    return this.internals?.checkValidity() ?? this.control?.checkValidity() ?? true;
+    return this.validation.checkValidity();
   }
 
   /**
    * 檢查是否通過驗證，失敗時於輸入框旁顯示瀏覽器原生提示
    */
   reportValidity(): boolean {
-    return this.internals?.reportValidity() ?? this.control?.reportValidity() ?? true;
+    return this.validation.reportValidity();
   }
 
   /**
    * 設定自訂驗證錯誤訊息；傳入空字串即清除
    */
   setCustomValidity(message: string): void {
-    this.customValidityMessage = message;
-    this.syncValidity();
+    this.validation.setCustomValidity(message);
   }
 
   /**
@@ -314,7 +305,7 @@ export class AuiInput extends LitElement {
   /** @internal 表單 reset 時還原為預設值 */
   formResetCallback(): void {
     this.dirty = false;
-    this.userInvalid = false;
+    this.validation.reset();
     this.applyValue(this.defaultValue);
   }
 
@@ -338,10 +329,10 @@ export class AuiInput extends LitElement {
     this.currentValue = this.sanitize(String(next ?? ''));
     this.syncFormValue();
     // 驗證以內部控制項為準：先把值寫入控制項再同步，設定 value 後立刻 checkValidity() 才是最新結果
-    // （否則要等下一次渲染）。首次渲染前還沒有控制項，由 updated() 同步
+    // （否則要等下一次渲染）。首次渲染前還沒有控制項，由 NativeValidityController 在更新後同步
     const control = this.control;
     if (control && control.value !== this.currentValue) control.value = this.currentValue;
-    this.syncValidity();
+    this.validation.sync();
     this.requestUpdate('value', previous);
   }
 
@@ -360,31 +351,9 @@ export class AuiInput extends LitElement {
     this.formControl.setValue(this.currentValue, restorable);
   }
 
-  /** 以內部原生控制項為唯一驗證來源，鏡像至 ElementInternals */
-  private syncValidity(): void {
-    const control = this.control;
-    if (!control) return;
-    control.setCustomValidity(this.customValidityMessage);
-    if (control.validity.valid || !control.willValidate) this.userInvalid = false;
-    if (!this.internals) return;
-    if (control.validity.valid || !control.willValidate) {
-      this.internals.setValidity({});
-    } else {
-      this.internals.setValidity(control.validity, control.validationMessage, control);
-    }
-  }
-
-  /**
-   * 驗證未通過（表單送出被擋下、checkValidity() / reportValidity()）：以錯誤狀態呈現，直到通過驗證或表單重設。
-   * 內部的控制項沒有表單擁有者，送出失敗時不會符合 `:user-invalid`，使用者沒碰過的必填欄位就沒有任何錯誤標示
-   */
-  private handleInvalid = () => {
-    this.userInvalid = true;
-  };
-
   private handleInput = (event: Event) => {
     this.value = (event.target as HTMLInputElement | HTMLTextAreaElement).value;
-    this.syncValidity();
+    this.validation.sync();
   };
 
   /** 原生 change 不具 composed、不會穿出 Shadow DOM，須於 host 重新分派 */
@@ -424,18 +393,14 @@ export class AuiInput extends LitElement {
     }
   }
 
-  override updated(): void {
-    this.syncValidity();
-  }
-
   override render() {
     const isDisabled = this.isDisabled;
     const classes = classMap({
       control: true,
-      'control--invalid': this.invalid || this.userInvalid,
+      'control--invalid': this.invalid || this.validation.shown,
     });
     const describedBy = this.description ? 'description' : undefined;
-    const ariaInvalid = this.invalid || this.userInvalid ? 'true' : undefined;
+    const ariaInvalid = this.invalid || this.validation.shown ? 'true' : undefined;
     const placeholder = this.placeholder || undefined;
 
     const control = this.multiline
@@ -458,7 +423,7 @@ export class AuiInput extends LitElement {
             ?required=${this.required}
             @input=${this.handleInput}
             @change=${this.handleChange}
-            @invalid=${this.handleInvalid}
+            @invalid=${this.validation.markInvalid}
           ></textarea>
         `
       : html`
@@ -484,7 +449,7 @@ export class AuiInput extends LitElement {
             ?required=${this.required}
             @input=${this.handleInput}
             @change=${this.handleChange}
-            @invalid=${this.handleInvalid}
+            @invalid=${this.validation.markInvalid}
             @keydown=${this.handleKeydown}
           />
         `;

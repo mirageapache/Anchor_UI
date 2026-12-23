@@ -139,6 +139,34 @@ describe('AuiSegmented (<aui-segmented>)', () => {
       expect(el.options).to.equal(MODES);
     });
 
+    it('goes back to the <option> children when options is set to null or undefined', async () => {
+      const el = await fixture<AuiSegmented>(html`
+        <aui-segmented .options=${undefined as unknown as SegmentedOption[]}>
+          <option value="a">A</option>
+        </aui-segmented>
+      `);
+      // 框架首幀綁定的 undefined 不算設定過
+      expect(el.options).to.deep.equal([{ value: 'a', label: 'A' }]);
+
+      el.options = MODES;
+      await el.updateComplete;
+      expect(el.options).to.equal(MODES);
+
+      el.options = null as unknown as SegmentedOption[];
+      await el.updateComplete;
+      expect(el.options).to.deep.equal([{ value: 'a', label: 'A' }]);
+      expect(buttons(el)).to.have.length(1);
+
+      // 之後新增的 <option> 也會被讀取
+      const option = document.createElement('option');
+      option.value = 'b';
+      option.textContent = 'B';
+      el.append(option);
+      await Promise.resolve();
+      await el.updateComplete;
+      expect(el.options.map((item) => item.value)).to.deep.equal(['a', 'b']);
+    });
+
     it('accepts options as a JSON attribute', async () => {
       const el = await fixture<AuiSegmented>(html`
         <aui-segmented
@@ -150,7 +178,7 @@ describe('AuiSegmented (<aui-segmented>)', () => {
       expect(buttons(el)[1].getAttribute('part')).to.equal('option option-disabled');
     });
 
-    it('treats null, undefined and malformed JSON options as an empty list', async () => {
+    it('treats null, undefined and malformed JSON options without <option> children as an empty list', async () => {
       const el = await fixture<AuiSegmented>(
         html`<aui-segmented
           .options=${null as unknown as SegmentedOption[]}
