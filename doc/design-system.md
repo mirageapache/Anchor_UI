@@ -322,7 +322,8 @@
 ```scss
 :root {
   /* 字型家族 (Font Families) */
-  --font-cjk: 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei'; // 中日韓字型，預設繁體中文
+  --font-cjk:
+    'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei UI', 'Microsoft JhengHei'; // 中日韓字型，預設繁體中文
   --font-ui: 'Inter', 'Segoe UI', Roboto, var(--font-cjk), system-ui, -apple-system, sans-serif;
   --font-mono:
     'JetBrains Mono', ui-monospace, 'SF Mono', 'Menlo', 'Cascadia Mono', Consolas,
