@@ -25,6 +25,7 @@ export function listComponents(root) {
  *
  * sideEffects 說明：
  * - "**\/*.scss"：./tokens 與 ./reset 指向 SCSS 原始碼，從 JS 引入時（交給打包工具的 sass loader）不可被移除。
+ * - "./dist/anchor-ui.bundle.js"：不需打包工具的單一檔案（scripts/build-bundle.mjs），本身會註冊所有元件。
  * - 元件入口（index.js）與註冊元件的模組（<name>.js，呼叫 customElements.define）必須保留。
  * - "./src/**\/*.ts"：sideEffects 也會作用於元件庫自身的建置，缺少時元件之間僅為註冊而寫的
  *   import（如 icon-button 的 import '../tooltip/index.js'）會在建置時被移除；src 不在發布內容中，
@@ -48,6 +49,7 @@ export function componentPackageEntries(components) {
       '**/*.css',
       '**/*.scss',
       './dist/index.js',
+      './dist/anchor-ui.bundle.js',
       ...components.flatMap((name) => [
         `./dist/components/${name}/index.js`,
         `./dist/components/${name}/${name}.js`,

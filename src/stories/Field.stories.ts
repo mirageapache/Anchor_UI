@@ -27,6 +27,9 @@ const meta: Meta<FieldStoryArgs> = {
 上方標題列（左側標題、右側快捷複製／清除按鈕，沿用 \`<aui-icon-button>\`），下方為 \`<aui-input>\` 與次要描述。
 標題與描述會傳入輸入框，在輸入框自身的 Shadow DOM 內完成無障礙關聯，螢幕閱讀器會將其讀為輸入框的名稱與描述；
 點擊標題即聚焦輸入框。清除鈕會分派 \`input\` / \`change\`，與框架的雙向綁定保持同步。
+
+標題預設轉為大寫並加寬字距（適合英文短標題）；中文或中英混排的介面可用 \`--aui-field-label-text-transform: none\` 與
+\`--aui-field-label-letter-spacing: normal\` 關閉，設在 \`:root\` 即整站套用。
         `,
       },
     },
@@ -89,6 +92,22 @@ export const Layouts: Story = {
       </aui-field>
       <aui-field label="唯讀結果" copyable clearable>
         <aui-input value="readonly 時清除鈕自動停用" readonly></aui-input>
+      </aui-field>
+    </div>
+  `,
+};
+
+/** 中文或中英混排的標題：以 CSS 變數關閉大寫轉換與字距 */
+export const MixedCaseLabel: Story = {
+  render: () => html`
+    <div
+      style="display: flex; flex-direction: column; gap: 16px; max-width: 420px; --aui-field-label-text-transform: none; --aui-field-label-letter-spacing: normal; --aui-input-font-family: var(--font-ui);"
+    >
+      <aui-field label="最大 Step 數" description="單次 Run 最多執行的步驟數">
+        <aui-input type="number" min="1" max="50" value="25"></aui-input>
+      </aui-field>
+      <aui-field label="System Prompt">
+        <aui-input multiline value="你是一位地端 AI 助理。"></aui-input>
       </aui-field>
     </div>
   `,

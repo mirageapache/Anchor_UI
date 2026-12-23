@@ -336,6 +336,17 @@ describe('locale (registerLocale)', () => {
             { value: 'm', label: 'M' },
           ]}
         ></aui-segmented>
+        <aui-select label="Model" placeholder="Pick one" required
+          ><option value="a">A</option></aui-select
+        >
+        <aui-tabs label="Sections"
+          ><button slot="tab">One</button>
+          <div>Panel</div></aui-tabs
+        >
+        <aui-spinner></aui-spinner>
+        <aui-progress value="40"></aui-progress>
+        <aui-switch checked>Sync</aui-switch>
+        <aui-checkbox indeterminate required>All</aui-checkbox>
         <aui-dropzone accept=".json,.csv"></aui-dropzone>
         <aui-favorite-btn></aui-favorite-btn>
         <aui-icon-button preset="copy" copy-value="x"></aui-icon-button>

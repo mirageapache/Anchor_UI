@@ -16,6 +16,7 @@ import { AuiIconButton } from './icon-button/icon-button.js';
 import { AuiInput } from './input/input.js';
 import { AuiKbd } from './kbd/kbd.js';
 import { AuiMenu } from './menu/menu.js';
+import { AuiProgress } from './progress/progress.js';
 import { AuiModal } from './modal/modal.js';
 import { AuiNavbar } from './navbar/navbar.js';
 import { AuiOutput } from './output/output.js';
@@ -139,6 +140,7 @@ describe('Design token fallbacks', () => {
     'aui-breadcrumb': AuiBreadcrumb,
     'aui-popover': AuiPopover,
     'aui-menu': AuiMenu,
+    'aui-progress': AuiProgress,
   };
 
   for (const [tagName, ctor] of Object.entries(components)) {

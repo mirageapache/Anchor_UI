@@ -74,6 +74,7 @@ export const en: AuiLocaleStrings = {
     keyAlt: 'Alt',
     keyShift: 'Shift',
   },
+  progress: { label: 'Progress' },
   segmented: { required: 'Please select one of these options.' },
   tag: { remove: 'Remove tag' },
 };

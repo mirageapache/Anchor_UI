@@ -16,7 +16,8 @@ if (process.platform !== 'linux' && !process.env.AUI_VISUAL_ALLOW_HOST) {
 }
 
 export default {
-  files: 'src/components/**/*.visual.test.ts',
+  // src/*.visual.test.ts：全域樣式（styles.css 的 .aui-table 等），不屬於任何元件
+  files: ['src/components/**/*.visual.test.ts', 'src/*.visual.test.ts'],
   nodeResolve: true,
   plugins: [
     esbuildPlugin({ ts: true, target: 'auto', tsconfig: 'tsconfig.json' }),

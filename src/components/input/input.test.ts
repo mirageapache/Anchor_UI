@@ -36,6 +36,23 @@ describe('AuiInput (<aui-input>)', () => {
       expect(getComputedStyle(control).fontFamily).to.contain('monospace');
     });
 
+    it('uses the font from --aui-input-font-family when set', async () => {
+      const el = await fixture<AuiInput>(
+        html`<aui-input style="--aui-input-font-family: serif"></aui-input>`,
+      );
+      expect(getComputedStyle(controlOf(el)).fontFamily).to.equal('serif');
+    });
+
+    it('passes inputmode to the control only when set', async () => {
+      const el = await fixture<AuiInput>(html`<aui-input inputmode="numeric"></aui-input>`);
+      expect(el.inputMode).to.equal('numeric');
+      expect(controlOf(el).getAttribute('inputmode')).to.equal('numeric');
+
+      el.inputMode = '';
+      await el.updateComplete;
+      expect(controlOf(el).hasAttribute('inputmode')).to.be.false;
+    });
+
     it('renders a textarea with the given rows when multiline', async () => {
       const el = await fixture<AuiInput>(
         html`<aui-input multiline rows="5" value=${'line 1\nline 2'}></aui-input>`,
@@ -80,7 +97,7 @@ describe('AuiInput (<aui-input>)', () => {
       expect(control.value).to.equal('report.pdf');
       expect(el.value).to.equal('report.pdf');
 
-      for (const type of ['checkbox', 'number', '']) {
+      for (const type of ['checkbox', 'date', '']) {
         el.type = type as AuiInput['type'];
         await el.updateComplete;
         expect(control.type, `type="${type}"`).to.equal('text');
@@ -798,4 +815,162 @@ describe('AuiInput (<aui-input>)', () => {
         expect(el.checkValidity()).to.be.true;
       });
     });
+
+  describe('type="number"', () => {
+    const numberInput = (attrs = '') => {
+      const host = document.createElement('div');
+      host.innerHTML = `<aui-input type="number" ${attrs}></aui-input>`;
+      return fixture<AuiInput>(host.firstElementChild as AuiInput);
+    };
+
+    it('renders a native number input with min, max and step', async () => {
+      const el = await numberInput('min="1" max="10" step="0.5" value="2.5"');
+      const control = controlOf(el) as HTMLInputElement;
+      expect(control.type).to.equal('number');
+      expect(control.min).to.equal('1');
+      expect(control.max).to.equal('10');
+      expect(control.step).to.equal('0.5');
+      expect(el.min).to.equal(1);
+      expect(el.max).to.equal(10);
+      expect(el.step).to.equal(0.5);
+      expect(el.value).to.equal('2.5');
+      expect(el.valueAsNumber).to.equal(2.5);
+    });
+
+    it('accepts step="any" and ignores an unparsable step', async () => {
+      const el = await numberInput('step="any" value="0.123"');
+      expect(el.step).to.equal('any');
+      expect(controlOf(el).getAttribute('step')).to.equal('any');
+      expect(el.checkValidity()).to.be.true;
+
+      el.setAttribute('step', 'nope');
+      await el.updateComplete;
+      expect(el.step).to.be.undefined;
+      expect(controlOf(el).hasAttribute('step')).to.be.false;
+    });
+
+    it('keeps value a string and treats anything that is not a number as empty', async () => {
+      const el = await numberInput('name="n" value="abc"');
+      expect(el.value).to.equal('');
+      expect(Number.isNaN(el.valueAsNumber)).to.be.true;
+
+      for (const [input, expected] of [
+        ['42', '42'],
+        ['-0.5', '-0.5'],
+        ['.5', '.5'],
+        ['1e3', '1e3'],
+        ['1.', ''],
+        ['12px', ''],
+        [' 7', ''],
+      ]) {
+        el.value = input;
+        expect(el.value, input).to.equal(expected);
+        expect(controlOf(el).value, input).to.equal(expected);
+      }
+    });
+
+    it('reads and writes valueAsNumber', async () => {
+      const el = await numberInput();
+      el.valueAsNumber = 12.5;
+      expect(el.value).to.equal('12.5');
+      expect(el.valueAsNumber).to.equal(12.5);
+
+      el.valueAsNumber = NaN;
+      expect(el.value).to.equal('');
+      expect(Number.isNaN(el.valueAsNumber)).to.be.true;
+    });
+
+    it('submits the typed number and dispatches input with the value updated', async () => {
+      const form = await fixture<HTMLFormElement>(
+        html`<form><aui-input type="number" name="steps"></aui-input></form>`,
+      );
+      const el = form.querySelector<AuiInput>('aui-input')!;
+      const seen: string[] = [];
+      el.addEventListener('input', () => seen.push(el.value));
+
+      await typeInto(el, '25');
+      expect(seen).to.deep.equal(['2', '25']);
+      expect(new FormData(form).get('steps')).to.equal('25');
+    });
+
+    it('keeps what the user is typing while it is not yet a number', async () => {
+      const el = await numberInput('name="n"');
+      await typeInto(el, '-');
+      expect(el.value).to.equal('');
+      expect(el.validity!.badInput).to.be.true;
+
+      await sendKeys({ type: '3' });
+      await el.updateComplete;
+      expect(el.value).to.equal('-3');
+      expect(el.checkValidity()).to.be.true;
+    });
+
+    it('validates the range and the step', async () => {
+      const el = await numberInput('min="1" max="10"');
+      el.value = '0';
+      expect(el.validity!.rangeUnderflow).to.be.true;
+      el.value = '11';
+      expect(el.validity!.rangeOverflow).to.be.true;
+      el.value = '2.5';
+      expect(el.validity!.stepMismatch).to.be.true;
+      el.value = '5';
+      expect(el.checkValidity()).to.be.true;
+
+      el.max = 4;
+      await el.updateComplete;
+      expect(el.validity!.rangeOverflow).to.be.true;
+    });
+
+    it('clears a non-numeric value when the type changes to number', async () => {
+      const form = await fixture<HTMLFormElement>(
+        html`<form><aui-input name="n" value="abc"></aui-input></form>`,
+      );
+      const el = form.querySelector<AuiInput>('aui-input')!;
+      el.type = 'number';
+      await el.updateComplete;
+      expect(el.value).to.equal('');
+      expect(new FormData(form).get('n')).to.equal('');
+
+      el.type = 'text';
+      el.value = '12px';
+      await el.updateComplete;
+      expect(el.value).to.equal('12px');
+    });
+
+    it('does not sanitize a multiline input', async () => {
+      const el = await numberInput('multiline value="abc"');
+      expect(el.value).to.equal('abc');
+    });
+  });
+});
+
+describe('AuiInput size custom properties', () => {
+  it('applies padding, font size and radius to the single-line and multiline control', async () => {
+    const wrapper = await fixture<HTMLDivElement>(html`
+      <div
+        style="--aui-input-padding-block: 6px; --aui-input-padding-inline: 10px; --aui-input-font-size: 16px; --aui-input-radius: 4px"
+      >
+        <aui-input label="A"></aui-input>
+        <aui-input label="B" multiline rows="1"></aui-input>
+      </div>
+    `);
+    const [single, multi] = [...wrapper.querySelectorAll<AuiInput>('aui-input')];
+    const control = single.shadowRoot!.querySelector<HTMLElement>('.control')!;
+    const style = getComputedStyle(control);
+    expect(style.paddingTop).to.equal('6px');
+    expect(style.paddingLeft).to.equal('10px');
+    expect(style.fontSize).to.equal('16px');
+    expect(style.borderTopLeftRadius).to.equal('4px');
+    // 一行文字（16px × 1.5）+ 上下內距 6px + 邊框
+    expect(control.getBoundingClientRect().height).to.equal(38);
+    const textarea = multi.shadowRoot!.querySelector<HTMLElement>('textarea')!;
+    expect(getComputedStyle(textarea).minHeight).to.equal('38px');
+  });
+
+  it('keeps the default metrics without custom properties', async () => {
+    const el = await fixture<AuiInput>(html`<aui-input label="A"></aui-input>`);
+    const control = el.shadowRoot!.querySelector<HTMLElement>('.control')!;
+    expect(control.getBoundingClientRect().height).to.equal(47);
+    expect(getComputedStyle(control).borderTopLeftRadius).to.equal('8px');
+  });
 });

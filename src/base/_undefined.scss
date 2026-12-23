@@ -30,3 +30,75 @@
   min-height: var(--aui-footer-reserved-height, 0);
   margin-top: auto;
 }
+
+// 開關、核取方塊：文字在 light DOM，升級前就看得到。先留出指示圖形（開關 40px、核取方塊 18px）的位置，
+// 並套用升級後的行高與字級；有文字時再加上與文字的 8px 間距，升級時文字不會移動、高度不變
+@mixin pending-checkable($tag, $indicator) {
+  :where(#{$tag}:not(:defined, [hidden])) {
+    display: inline-block;
+    min-width: $indicator;
+    min-height: 24px;
+    font-family: var(--font-ui, sans-serif);
+    font-size: var(--text-sm, 0.875rem);
+    line-height: 24px;
+    vertical-align: middle;
+  }
+
+  :where(#{$tag}:not(:defined, [hidden], :empty)) {
+    padding-inline-start: calc(#{$indicator} + var(--space-sm, 8px));
+  }
+}
+
+@include pending-checkable(aui-switch, 40px);
+@include pending-checkable(aui-checkbox, 18px);
+
+// 下拉選單：預留升級後的高度（與 <aui-input> 相同：一行文字 + 上下內距 + 邊框）；
+// 尺寸變數會繼承，設定在元件或祖先上時升級前後的高度一致
+$select-line: calc(
+  var(--aui-select-font-size, var(--text-sm, 0.875rem)) * var(--leading-normal, 1.5)
+);
+
+:where(aui-select:not(:defined, [hidden])) {
+  display: block;
+  min-height: var(
+    --aui-select-reserved-height,
+    calc(#{$select-line} + var(--aui-select-padding-block, 12px) * 2 + 2px)
+  );
+}
+
+// 宣告式選項（<option> 子元素）只是資料：升級前不顯示，升級後由元件畫出
+:where(:is(aui-select, aui-segmented):not(:defined)) > :where(option, optgroup, hr) {
+  display: none;
+}
+
+// 分頁：升級前所有面板都會顯示；先只留第一個面板（接在另一個面板之後的面板都隱藏）。
+// 選取的不是第一個分頁時，請在未選取的面板上自行寫 hidden：有面板寫了 hidden 就以作者的標記為準，這條規則不套用
+:where(aui-tabs:not(:defined, :has(> [hidden]))) > :where(:not([slot='tab']) ~ :not([slot='tab'])) {
+  display: none;
+}
+
+// 載入指示、進度條：升級前先佔住升級後的大小（圖形本身要等升級後才出現）
+:where(aui-spinner:not(:defined, [hidden])) {
+  display: inline-flex;
+  width: var(--aui-spinner-size, 24px);
+  height: var(--aui-spinner-size, 24px);
+  vertical-align: middle;
+}
+
+:where(aui-spinner[size='sm']:not(:defined, [hidden])) {
+  width: var(--aui-spinner-size, 16px);
+  height: var(--aui-spinner-size, 16px);
+}
+
+:where(aui-spinner[size='lg']:not(:defined, [hidden])) {
+  width: var(--aui-spinner-size, 40px);
+  height: var(--aui-spinner-size, 40px);
+}
+
+:where(aui-progress:not(:defined, [hidden])) {
+  display: block;
+
+  // 依內容決定寬度的位置（flex 列等）：與升級後相同的 160px
+  min-width: min(160px, 100%);
+  min-height: var(--aui-progress-reserved-height, var(--aui-progress-height, 8px));
+}

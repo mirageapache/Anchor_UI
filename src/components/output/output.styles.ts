@@ -1,4 +1,5 @@
 import { css } from 'lit';
+import { fontMono } from '../../internal/fonts.js';
 
 // 中性狀態（.output--none）：灰色邊條、一般文字色。沒有內容時的提示文字用 --color-text-secondary：
 // 深色主題的 --color-output-placeholder 是翠綠色，不適合灰底；--color-text-muted 在 --color-surface 上只有 4.34:1。
@@ -54,7 +55,7 @@ export const outputStyles = css`
     align-items: flex-start;
     gap: var(--space-sm, 8px);
     min-width: 0;
-    font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, 'SF Mono', 'Menlo', monospace);
+    font-family: ${fontMono};
     font-size: var(--text-sm, 0.875rem);
     line-height: var(--leading-normal, 1.5);
     color: var(--color-success-text, #047857);

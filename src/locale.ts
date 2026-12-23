@@ -111,6 +111,10 @@ export interface AuiLocaleStrings {
     keyAlt: string;
     keyShift: string;
   };
+  progress: {
+    /** 進度條沒有設定 `label` 時的名稱 */
+    label: string;
+  };
   segmented: {
     /** 必填卻未選擇時的驗證訊息 */
     required: string;

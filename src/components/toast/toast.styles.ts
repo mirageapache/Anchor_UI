@@ -1,4 +1,5 @@
 import { css } from 'lit';
+import { fontUi } from '../../internal/fonts.js';
 
 /** 通知卡片 <aui-toast> */
 export const toastStyles = css`
@@ -18,7 +19,7 @@ export const toastStyles = css`
     box-sizing: border-box;
     width: 100%;
     padding: 12px 14px;
-    font-family: var(--font-ui, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+    font-family: ${fontUi};
     font-size: var(--text-sm, 0.875rem);
     line-height: var(--leading-normal, 1.5);
     color: var(--color-text-primary, #0f172a);

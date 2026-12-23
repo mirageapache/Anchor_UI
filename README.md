@@ -34,11 +34,11 @@ Anchor UI 是一套以 **Web Component（[Lit](https://lit.dev/)）** 實作的�
 
 | 分類 | 元件                                                         | 標籤                                                                                                | 入口                                                                        |
 | ---- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| 基礎 | 按鈕、圖示按鈕、標籤、鍵帽                                   | `aui-button`、`aui-icon-button`、`aui-tag`、`aui-kbd`                                               | `button`、`icon-button`、`tag`、`kbd`                                       |
-| 表單 | 輸入框、欄位、分段控制器、輸出框                             | `aui-input`、`aui-field`、`aui-segmented`、`aui-output`                                             | `input`、`field`、`segmented`、`output`                                     |
+| 基礎 | 按鈕、圖示按鈕、標籤、鍵帽、載入指示、進度條                 | `aui-button`、`aui-icon-button`、`aui-tag`、`aui-kbd`、`aui-spinner`、`aui-progress`                | `button`、`icon-button`、`tag`、`kbd`、`spinner`、`progress`                |
+| 表單 | 輸入框、欄位、下拉選單、分段控制器、開關、核取方塊、輸出框   | `aui-input`、`aui-field`、`aui-select`、`aui-segmented`、`aui-switch`、`aui-checkbox`、`aui-output` | `input`、`field`、`select`、`segmented`、`switch`、`checkbox`、`output`     |
 | 浮層 | 提示氣泡、彈出面板、下拉選單、通知、彈窗、確認對話框         | `aui-tooltip`、`aui-popover`、`aui-menu`、`aui-toast`、`aui-modal`、`aui-alert`                     | `tooltip`、`popover`、`menu`、`toast`、`modal`、`alert`                     |
 | 複合 | 卡片、摺疊面板、檔案拖放區、收藏鈕、頁面標題區、程式碼檢視區 | `aui-card`、`aui-accordion`、`aui-dropzone`、`aui-favorite-btn`、`aui-page-header`、`aui-code-view` | `card`、`accordion`、`dropzone`、`favorite-btn`、`page-header`、`code-view` |
-| 導覽 | 側邊抽屜、頂部導覽列、頁尾、麵包屑導覽                       | `aui-drawer`、`aui-navbar`、`aui-footer`、`aui-breadcrumb`                                          | `drawer`、`navbar`、`footer`、`breadcrumb`                                  |
+| 導覽 | 側邊抽屜、頂部導覽列、頁尾、麵包屑導覽、分頁                 | `aui-drawer`、`aui-navbar`、`aui-footer`、`aui-breadcrumb`、`aui-tabs`                              | `drawer`、`navbar`、`footer`、`breadcrumb`、`tabs`                          |
 
 `aui-header`（`header`）自 `1.2.0` 起棄用，請改用 `aui-page-header`，`2.0.0` 將移除。
 
@@ -117,6 +117,27 @@ import '@fontsource/jetbrains-mono/400.css';
 />
 ```
 
+**中文字型**：中日韓字元使用 `--font-cjk`，預設為各平台內建的繁體中文字型（`'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei'`），不需要另外載入。
+其他語系的網站在 `:root` 覆寫這個變數（寫在載入 `styles.css` / `tokens.css` 之後）：
+
+```css
+:root {
+  --font-cjk: 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei'; /* 簡體中文 */
+  /* 日文：'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI' */
+}
+```
+
+輸入框與標籤預設使用等寬字型，欄位標題預設轉成大寫並加寬字距；以中文為主的介面可以整站調整：
+
+```css
+:root {
+  --aui-input-font-family: var(--font-ui); /* <aui-input> 改用一般字型 */
+  --aui-tag-font-family: var(--font-ui); /* <aui-tag> 改用一般字型 */
+  --aui-field-label-text-transform: none; /* <aui-field> 標題不轉大寫 */
+  --aui-field-label-letter-spacing: normal;
+}
+```
+
 ### 5. 註冊元件
 
 ```ts
@@ -134,7 +155,7 @@ import '@anchor-ui/core';
 <aui-button variant="primary">送出</aui-button>
 ```
 
-- 元件會自動註冊自己內部用到的元件，例如 `@anchor-ui/core/icon-button` 會一併註冊 `<aui-tooltip>`。但放進其他元件裡的元件需另行載入：`@anchor-ui/core/field` 不會註冊放在欄位中的 `<aui-input>` / `<aui-output>` / `<aui-segmented>`。
+- 元件會自動註冊自己內部用到的元件，例如 `@anchor-ui/core/icon-button` 會一併註冊 `<aui-tooltip>`。但放進其他元件裡的元件需另行載入：`@anchor-ui/core/field` 不會註冊放在欄位中的 `<aui-input>` / `<aui-output>` / `<aui-select>` / `<aui-segmented>` / `<aui-switch>` / `<aui-checkbox>`。
 - 型別可從全量入口或個別入口取得，例如 `import type { ButtonVariant } from '@anchor-ui/core/button'`。
 - 全域服務從各自的入口取得：`import { ToastService } from '@anchor-ui/core/toast'`、`import { AlertService } from '@anchor-ui/core/alert'`。
 
@@ -250,7 +271,7 @@ import '@anchor-ui/core/dropzone';
 
 ### 7. 綁定表單元件
 
-`<aui-input>` 與 `<aui-segmented>` 會在元件上分派原生 `input` / `change`（觸發時 `value` 已更新），可直接使用框架的雙向綁定：
+`<aui-input>`、`<aui-select>` 與 `<aui-segmented>` 會在元件上分派原生 `input` / `change`（觸發時 `value` 已更新），可直接使用框架的雙向綁定：
 
 ```html
 <!-- Vue 3：設定 isCustomElement 後即可使用 v-model（含 .lazy 與輸入法組字） -->
@@ -262,6 +283,30 @@ import '@anchor-ui/core/dropzone';
 <aui-segmented [formControl]="mode" [options]="modes" ngDefaultControl></aui-segmented>
 ```
 
+- **可以用 `v-model` / `ngModel` 的只有 `<aui-input>`、`<aui-select>` 與 `<aui-segmented>`**（都以 `value` 加 `input` 事件同步）。其他元件的狀態請以屬性加事件綁定，例如 Vue：
+  - `<aui-modal>`、`<aui-drawer>`、`<aui-popover>`、`<aui-menu>`：`:open="isOpen" @aui-after-hide="isOpen = false"`
+  - `<aui-switch>`、`<aui-checkbox>`：`:checked="enabled" @change="enabled = $event.target.checked"`（狀態是 `checked` 不是 `value`；Angular 為 `[checked]="enabled" (change)="enabled = $any($event.target).checked"`，React 為 `checked={enabled} onChange={(e) => setEnabled(e.currentTarget.checked)}`）
+  - `<aui-tabs>`：`:value="tab" @aui-change="tab = $event.detail.value"`
+  - `<aui-favorite-btn>`：`:favorite="isFavorite" @aui-change="isFavorite = $event.detail.favorite"`
+- **選項寫原生的 `<option>`**：`<aui-select>` 的選項是直接子層的 `<option>`（可用 `<optgroup>`、`<hr>`），`<aui-segmented>` 除了 `options` 屬性也接受 `<option>`；`v-for` / `@for` / `map` 照常使用，增減會自動同步：
+
+  ```html
+  <aui-select v-model="model" placeholder="請選擇模型">
+    <option v-for="item in models" :key="item.id" :value="item.id">{{ item.name }}</option>
+  </aui-select>
+  ```
+
+  下拉面板在 Chrome / Edge 135、Safari 27 起套用元件庫的樣式，其餘瀏覽器（如 Firefox）顯示系統原生的下拉選單。
+
+- **`label` 不會顯示在畫面上**：`<aui-input>`、`<aui-select>`、`<aui-segmented>` 的 `label` / `description` 只是給螢幕閱讀器的無障礙名稱與描述（`<aui-switch>`、`<aui-checkbox>` 看得見的文字寫在標籤內：`<aui-switch>自動同步</aui-switch>`，`label` 只用於沒有文字時）。需要看得見的標題時，請用 `<aui-field label="…">` 包住控制項（標題會自動成為控制項的無障礙名稱，不必再寫一次 `label`）：
+
+  ```html
+  <aui-field label="名稱" description="顯示在清單中的名稱">
+    <aui-input name="name" required></aui-input>
+  </aui-field>
+  ```
+
+- **數值欄位**：`<aui-input type="number" min="1" max="50">`。`value` 仍是字串（`v-model` 得到字串，需要數字時用 `v-model.number` 或讀取元素的 `valueAsNumber`）；未設定 `step` 時只接受整數，小數請設定 `step="0.1"` 或 `step="any"`。
 - 也可以直接放在原生 `<form>` 中：值會隨表單提交，`required` 等驗證、`form.reset()` 與 `<fieldset disabled>` 皆有效，單行輸入框按 Enter 會送出表單。
 - Angular 的驗證器（如 `required`）、touched 狀態與 `control.disable()` 皆可運作；其他事件請直接綁定原生 `(change)` 或 `aui-` 前綴的自訂事件。
 - 與原生 `<input>` 相同，同一個元素不可同時設定 `value` 屬性與 `v-model`。
@@ -349,7 +394,7 @@ aui-card:not(:defined) {
 - **以 property 傳入內容的元件**：Segmented 的 `options`、Breadcrumb 的 `items`、Footer 的 `columns` 只在瀏覽器端套用，元件升級前是空的。
   `styles.css` 已為它們預留升級後的高度（Segmented 40px、Breadcrumb 一行、Footer 貼齊頁面底部），載入時下方內容不會被推開。
   內容較多時以 CSS 變數調整：例如窄螢幕上會換成兩行的階層導覽設定 `--aui-breadcrumb-reserved-height: calc(2 * var(--text-sm) * var(--leading-normal))`，沒有 `items` 時（例如首頁）不要輸出 `<aui-breadcrumb>` 或設為 `0`，
-  頁尾下方還有內容時設定 `--aui-footer-reserved-height`（預設不預留）。只載入 `tokens.css` 的專案可以自行加上同樣的規則：
+  頁尾下方還有內容時設定 `--aui-footer-reserved-height`（預設不預留）。`<aui-spinner>`、`<aui-progress>`、`<aui-select>`、`<aui-switch>`、`<aui-checkbox>` 同樣預留了升級後的大小。只載入 `tokens.css` 的專案可以自行加上同樣的規則：
 
 ```css
 :where(aui-segmented:not(:defined, [hidden])) {
@@ -368,6 +413,94 @@ Segmented 的寬度依選項而定無法預留：與它同一行的後續內容�
 - **伺服器的 Host 檢查**：Angular 19.2 起，SSR 伺服器只接受 `angular.json` 的 `security.allowedHosts` 中列出的 Host，其他 Host 的請求會改為客戶端渲染（伺服器 log 出現 `Header "host" … is not allowed`），與元件庫無關。
 
 完整可執行的設定可參考 [`smoke/angular-ssr`](smoke/angular-ssr)（Angular 21、zoneless；CI 中以 tarball 安裝並檢查伺服器輸出與 hydration）。
+
+### 12. 調整控制項的尺寸與圓角
+
+按鈕、輸入框與下拉選單的高度、內距、字級與圓角可以用 CSS 變數調整。變數會繼承：設定在 `:root` 影響整個網站，設定在某個容器上只影響其中的元件。
+
+```css
+/* 例：較緊湊的工具列（36px 高），與膠囊形按鈕 */
+.toolbar {
+  --aui-button-min-height: 36px;
+  --aui-button-padding-inline: 16px;
+  --aui-input-padding-block: 6.5px; /* 一行文字 21px + 上下內距 13px + 邊框 2px = 36px */
+  --aui-select-padding-block: 6.5px;
+}
+.pill {
+  --aui-button-radius: 999px;
+}
+```
+
+- `<aui-button>`：`--aui-button-min-height`、`--aui-button-padding-inline`、`--aui-button-font-size`、`--aui-button-radius`。沒有設定的項目維持 `size`（`sm` / `md` / `lg`）的預設值；設定後對三種尺寸都生效。
+- `<aui-input>`：`--aui-input-padding-block`、`--aui-input-padding-inline`、`--aui-input-font-size`、`--aui-input-radius`（字型見「載入字型」的 `--aui-input-font-family`）。
+- `<aui-select>`：`--aui-select-padding-block`、`--aui-select-padding-inline`、`--aui-select-font-size`、`--aui-select-radius`。
+- `--aui-button-min-height` 是最小高度：小於文字高度的值沒有作用。
+- 變數只影響所在容器裡的元件：`AlertService` 產生的對話框加在 `<body>` 下，要一併調整請設定在 `:root`。
+- 輸入框與下拉選單的高度由「一行文字 + 上下內距 + 邊框」決定，沒有獨立的高度變數；可點擊的控制項建議至少維持 24px 高（WCAG 2.5.8）。
+
+### 13. 表格樣式
+
+資料表格沒有對應的元件：`styles.css` 提供加在原生 `<table>` 上的樣式，語意與無障礙維持原生的 `<thead>`、`<th scope>`、`<caption>`（只載入 `tokens.css` 的專案沒有這些樣式）。
+
+```html
+<div class="aui-table-scroll" tabindex="0" role="region" aria-labelledby="orders-caption">
+  <table class="aui-table aui-table--hover">
+    <caption id="orders-caption">
+      本月訂單
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">編號</th>
+        <th scope="col">客戶</th>
+        <th scope="col" class="aui-table__numeric">金額</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">ORD-1001</th>
+        <td>王小明</td>
+        <td class="aui-table__numeric">1,250</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+```
+
+- `.aui-table`：寬度填滿容器，欄標題有底色，列與列之間有分隔線。修飾類別：`aui-table--striped`（隔列底色）、`aui-table--hover`（滑鼠所在的列）、`aui-table--compact`（較小的內距）、`aui-table--nowrap`（儲存格不換行，搭配捲動容器）。
+- `.aui-table__numeric`：加在數值欄的 `<th>` / `<td>` 上，靠右對齊並使用等寬數字。
+- `.aui-table-scroll`：外框、圓角與捲動。欄位放不下時水平捲動；設定 `--aui-table-max-height` 後可垂直捲動，欄標題固定在頂端。鍵盤使用者要能捲動它，請加上 `tabindex="0"`、`role="region"` 與名稱（`aria-labelledby` 指向 `<caption>`，或 `aria-label`）。
+- 內距與字級：`--aui-table-cell-padding-block`（預設 12px）、`--aui-table-cell-padding-inline`（預設 16px）、`--aui-table-font-size`（預設 `--text-sm`）。個別儲存格的樣式用一個 class 就能覆寫。
+- 隔列底色可用 `--aui-table-stripe-color` 指定。樣式只套用到表格自己的儲存格，放在儲存格裡的另一個 `<table>` 不受影響。
+- `.aui-table-scroll` 放在 flex / grid 項目裡時，該項目需要 `min-width: 0`，否則表格的最小寬度會把版面撐開。列印時不捲動，整張表格都會印出。
+- 排序、分頁、選取列等行為請由專案自行實作（排序按鈕放在 `<th>` 裡，`aria-sort` 寫在該 `<th>` 上）；窄螢幕改成卡片式排列也不在範圍內。
+
+### 14. 不使用打包工具：以 `<script>` 載入
+
+沒有打包工具的頁面（靜態網頁、後端範本、原型）可以改用套件裡的單一檔案 `dist/anchor-ui.bundle.js`：它已包含 Lit 與定位用的相依套件並經過壓縮，載入後註冊所有元件。把它與 `dist/styles.css` 從 `node_modules/@anchor-ui/core/dist/`（或解開的 tarball）複製到網站的靜態目錄即可：
+
+```html
+<link rel="stylesheet" href="/vendor/anchor-ui/styles.css" />
+<script type="module" src="/vendor/anchor-ui/anchor-ui.bundle.js"></script>
+
+<aui-button variant="primary">送出</aui-button>
+
+<script type="module">
+  // 匯出內容與 '@anchor-ui/core' 相同；同一個網址只會執行一次
+  import { setTheme, ToastService } from '/vendor/anchor-ui/anchor-ui.bundle.js';
+
+  setTheme('system');
+  document.querySelector('aui-button').addEventListener('click', () => {
+    ToastService.show({ message: '已送出', variant: 'success' });
+  });
+</script>
+```
+
+- 打包檔內含 Lit（BSD-3-Clause）與 Floating UI（MIT），散布時請連同 `dist/anchor-ui.bundle.LICENSE.txt` 一起放。
+- 英文介面：`dist/locales/en.js` 沒有相依，可以一併複製後 `import { en } from '/vendor/anchor-ui/locales/en.js'`，再以打包檔匯出的 `registerLocale('en', en)` 註冊。
+- 這是 ES module，必須以 `type="module"` 載入（支援度與元件庫本身相同），不提供 UMD / 全域變數版本。
+- 約 88 kB（gzip），不論用到幾個元件都是整份載入。**使用打包工具的專案請維持第 5 節的寫法**：從打包檔 import 會多帶一份 Lit，也無法 Tree-shaking。
+- 同一個頁面不要同時載入打包檔與個別入口（元件只會註冊一次，但程式會重複下載）。
+- 有 Vite 等工具、只是想取得檔案網址時可用 `import url from '@anchor-ui/core/bundle.js?url'`。
 
 ---
 

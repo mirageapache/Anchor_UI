@@ -193,3 +193,9 @@ _來源為 `1.0.0-beta` 的整合測試回饋；排程與驗收條件見 [`ancho
 |  21  | **Popover**              | `<aui-popover>`               |     Overlay     | 點擊觸發、承載互動內容的彈出面板，焦點移入與還原。                                                 |
 |  22  | **Dropdown Menu**        | `<aui-menu>`                  |     Overlay     | 基於 Popover 的操作選單，WAI-ARIA Menu Button 鍵盤操作。                                           |
 |  23  | **Breadcrumb**           | `<aui-breadcrumb>`            |   Navigation    | 麵包屑導覽，navigation landmark 與 `aria-current`。                                                |
+|  24  | **Switch**               | `<aui-switch>`                |      Atom       | 立即生效的開／關設定，`role="switch"` 的表單元件。                                                 |
+|  25  | **Checkbox**             | `<aui-checkbox>`              |      Atom       | 隨表單送出的核取方塊，支援部分選取（indeterminate）。                                              |
+|  26  | **Select**               | `<aui-select>`                |      Atom       | 下拉選單：原生 `<option>` 為選項，原生 `<select>` 加自訂面板樣式。                                 |
+|  27  | **Tabs**                 | `<aui-tabs>`                  |   Navigation    | 分頁：`slot="tab"` 的按鈕與依序對應的面板，WAI-ARIA Tabs 鍵盤操作。                                |
+|  28  | **Spinner**              | `<aui-spinner>`               |      Atom       | 載入指示：不確定進度的 progressbar，名稱走訊息表，三種尺寸。                                       |
+|  29  | **Progress**             | `<aui-progress>`              |      Atom       | 進度條：原生 `<progress>`，`value` / `max`，沒有 `value` 時為不確定狀態。                          |

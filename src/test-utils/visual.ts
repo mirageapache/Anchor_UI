@@ -73,11 +73,25 @@ export function setVisualTheme(theme: Theme): void {
 const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
 
 /**
- * 將所有進行中的動畫（含 Shadow DOM 內，例如 Spinner 旋轉）暫停並歸零。
+ * 頁面上所有的動畫，含各層 Shadow DOM 內的（例如 Spinner 旋轉）。
+ * `document.getAnimations()` 只回傳目標在文件樹裡的動畫，shadow root 內的要逐一向各個 shadow root 取得。
+ */
+function collectAnimations(root: Document | ShadowRoot = document): Animation[] {
+  const animations = root.getAnimations();
+  for (const element of root.querySelectorAll('*')) {
+    if (element.shadowRoot) animations.push(...collectAnimations(element.shadowRoot));
+  }
+  return animations;
+}
+
+/**
+ * 將所有進行中的動畫暫停並歸零。
  * 減少動畫設定只會讓 Spinner 變慢、不會停止，截圖前必須凍結才能穩定。
+ * 由捲動位置驅動的動畫（Tabs 的邊緣漸層）不隨時間變化，而且它的進度就是要截的畫面，所以略過。
  */
 function freezeAnimations(): void {
-  for (const animation of document.getAnimations()) {
+  for (const animation of collectAnimations()) {
+    if (!(animation.timeline instanceof DocumentTimeline)) continue;
     animation.pause();
     animation.currentTime = 0;
   }

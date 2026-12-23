@@ -37,6 +37,11 @@
       "import": "./dist/components/card/index.js",
       "default": "./dist/components/card/index.js"
     },
+    "./checkbox": {
+      "types": "./dist/components/checkbox/index.d.ts",
+      "import": "./dist/components/checkbox/index.js",
+      "default": "./dist/components/checkbox/index.js"
+    },
     "./code-view": {
       "types": "./dist/components/code-view/index.d.ts",
       "import": "./dist/components/code-view/index.js",
@@ -117,10 +122,35 @@
       "import": "./dist/components/popover/index.js",
       "default": "./dist/components/popover/index.js"
     },
+    "./progress": {
+      "types": "./dist/components/progress/index.d.ts",
+      "import": "./dist/components/progress/index.js",
+      "default": "./dist/components/progress/index.js"
+    },
     "./segmented": {
       "types": "./dist/components/segmented/index.d.ts",
       "import": "./dist/components/segmented/index.js",
       "default": "./dist/components/segmented/index.js"
+    },
+    "./select": {
+      "types": "./dist/components/select/index.d.ts",
+      "import": "./dist/components/select/index.js",
+      "default": "./dist/components/select/index.js"
+    },
+    "./spinner": {
+      "types": "./dist/components/spinner/index.d.ts",
+      "import": "./dist/components/spinner/index.js",
+      "default": "./dist/components/spinner/index.js"
+    },
+    "./switch": {
+      "types": "./dist/components/switch/index.d.ts",
+      "import": "./dist/components/switch/index.js",
+      "default": "./dist/components/switch/index.js"
+    },
+    "./tabs": {
+      "types": "./dist/components/tabs/index.d.ts",
+      "import": "./dist/components/tabs/index.js",
+      "default": "./dist/components/tabs/index.js"
     },
     "./tag": {
       "types": "./dist/components/tag/index.d.ts",
@@ -153,6 +183,7 @@
     "./react": {
       "types": "./dist/frameworks/react.d.ts"
     },
+    "./bundle.js": "./dist/anchor-ui.bundle.js",
     "./styles.css": "./dist/styles.css",
     "./tokens.css": "./dist/tokens.css",
     "./tokens": "./src/tokens/index.scss",
@@ -163,6 +194,7 @@
     "**/*.css",
     "**/*.scss",
     "./dist/index.js",
+    "./dist/anchor-ui.bundle.js",
     "./dist/components/accordion/index.js",
     "./dist/components/accordion/accordion.js",
     "./dist/components/alert/index.js",
@@ -173,6 +205,8 @@
     "./dist/components/button/button.js",
     "./dist/components/card/index.js",
     "./dist/components/card/card.js",
+    "./dist/components/checkbox/index.js",
+    "./dist/components/checkbox/checkbox.js",
     "./dist/components/code-view/index.js",
     "./dist/components/code-view/code-view.js",
     "./dist/components/drawer/index.js",
@@ -205,8 +239,18 @@
     "./dist/components/page-header/page-header.js",
     "./dist/components/popover/index.js",
     "./dist/components/popover/popover.js",
+    "./dist/components/progress/index.js",
+    "./dist/components/progress/progress.js",
     "./dist/components/segmented/index.js",
     "./dist/components/segmented/segmented.js",
+    "./dist/components/select/index.js",
+    "./dist/components/select/select.js",
+    "./dist/components/spinner/index.js",
+    "./dist/components/spinner/spinner.js",
+    "./dist/components/switch/index.js",
+    "./dist/components/switch/switch.js",
+    "./dist/components/tabs/index.js",
+    "./dist/components/tabs/tabs.js",
     "./dist/components/tag/index.js",
     "./dist/components/tag/tag.js",
     "./dist/components/toast/index.js",
@@ -222,7 +266,9 @@
   ],
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && pnpm build:tokens && pnpm build:framework-types",
+    "build": "tsc --noEmit && vite build && pnpm build:tokens && pnpm build:framework-types && pnpm build:bundle",
+    "build:bundle": "node scripts/build-bundle.mjs",
+    "build:styles": "sass src/styles.scss dist/styles.css --style=compressed --no-source-map",
     "build:tokens": "sass src/tokens/index.scss dist/tokens.css --style=compressed --no-source-map",
     "build:framework-types": "pnpm analyze && node scripts/generate-framework-types.mjs",
     "verify:package": "node scripts/verify-package.mjs",

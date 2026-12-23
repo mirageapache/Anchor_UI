@@ -1,4 +1,5 @@
 import { css } from 'lit';
+import { fontUi } from '../../internal/fonts.js';
 
 export const tooltipStyles = css`
   :host {
@@ -39,16 +40,7 @@ export const tooltipStyles = css`
     width: max-content;
     max-width: 260px;
     box-sizing: border-box;
-    font-family: var(
-      --font-ui,
-      -apple-system,
-      BlinkMacSystemFont,
-      'Segoe UI',
-      Roboto,
-      'Helvetica Neue',
-      Arial,
-      sans-serif
-    );
+    font-family: ${fontUi};
     font-size: var(--text-xs, 0.75rem);
     font-weight: var(--weight-medium, 500);
     line-height: 1.35;
