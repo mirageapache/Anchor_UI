@@ -31,6 +31,8 @@ const CONTROL_TAGS = new Set([
   'aui-select',
 ]);
 
+const CHECKABLE_TAGS = new Set(['aui-switch', 'aui-checkbox']);
+
 /** 自訂元素是否已定義（不使用 :defined：happy-dom 等環境不支援這個選擇器） */
 const isUpgraded = (element: Element): boolean =>
   customElements.get(element.localName) !== undefined;
@@ -106,7 +108,7 @@ export class AuiField extends LitElement {
   description = '';
 
   /**
-   * 是否顯示複製鈕（複製控制項目前的值）
+   * 是否顯示複製鈕（複製控制項目前的值）。控制項是 `<aui-switch>` / `<aui-checkbox>` 時沒有可複製的內容，不顯示
    */
   @property({ type: Boolean, reflect: true })
   copyable = false;
@@ -278,8 +280,11 @@ export class AuiField extends LitElement {
   override render() {
     // 只有在標題與描述確實已傳入控制項時，才對輔助科技隱藏畫面上的文字
     const hiddenFromAt = this.control ? 'true' : undefined;
-    const hasHead =
-      Boolean(this.label) || this.copyable || this.clearable || this.hasSlottedActions;
+    // 開關、核取方塊的值是提交用的 value（預設 on），不是畫面上的內容：不提供複製。
+    // 直接看 light DOM：控制項要等 slotchange 才會建立關聯，第一次渲染時還沒有
+    const copyable =
+      this.copyable && ![...this.children].some((child) => CHECKABLE_TAGS.has(child.localName));
+    const hasHead = Boolean(this.label) || copyable || this.clearable || this.hasSlottedActions;
     const strings = localeStrings('field', fieldStrings);
     // 名稱以樣板組成（{label} 為欄位標題），讓其他語言可以調整語序；沒有標題時去掉多餘的空白
     const named = (template: string) => formatMessage(template, { label: this.label ?? '' }).trim();
@@ -306,7 +311,7 @@ export class AuiField extends LitElement {
         <div part="actions" class="field__actions">
           <slot name="actions" @slotchange=${this.handleActionsSlotChange}></slot>
           ${
-            this.copyable
+            copyable
               ? html`
                   <aui-icon-button
                     part="copy-button"
