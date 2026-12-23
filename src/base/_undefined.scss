@@ -2,7 +2,8 @@
 
 // 以屬性傳入內容的元件（Segmented 的 options、Breadcrumb 的 items、Footer 的 columns）在伺服器端畫不出內容，
 // JS 載入、元件升級前是空的。先預留升級後的高度，載入時下方內容才不會被推開（CLS）。
-// 內容畫在 Shadow DOM 裡的元件（Spinner、Progress、Select、Switch / Checkbox 的指示圖形）同樣預留升級後的大小；
+// 內容畫在 Shadow DOM 裡的元件（Spinner、Progress、Input、Select、Switch / Checkbox 的指示圖形）同樣預留升級後的大小；
+// Field 的標題與描述先以虛擬元素顯示，Tabs 先排成升級後的版面；
 // 以子元素宣告內容的 Select / Segmented 的 <option> 與 Tabs 未選取的面板在升級前隱藏。
 // 預留值與元件的實際高度一致（src/ssr-layout.test.ts 驗證）；內容較多時以各自的 CSS 變數調整。
 // 以 :where() 包住（權重為 0）：與升級後的 :host 一樣，使用端對元件設定的任何樣式都優先，升級前後一致。
@@ -54,6 +55,58 @@
 @include pending-checkable(aui-switch, 40px);
 @include pending-checkable(aui-checkbox, 18px);
 
+// 輸入框：預留升級後的高度（一行文字 + 上下內距 + 邊框）；尺寸變數會繼承，設定在元件或祖先上時升級前後的高度一致。
+// 多行輸入以預設的 3 列預留，rows 不同時以 --aui-input-reserved-height 調整
+$input-line: calc(
+  var(--aui-input-font-size, var(--text-sm, 0.875rem)) * var(--leading-normal, 1.5)
+);
+$input-frame: calc(var(--aui-input-padding-block, 12px) * 2 + 2px);
+
+:where(aui-input:not(:defined, [hidden])) {
+  display: block;
+  min-height: var(--aui-input-reserved-height, calc(#{$input-line} + #{$input-frame}));
+}
+
+:where(aui-input[multiline]:not(:defined, [hidden])) {
+  min-height: var(--aui-input-reserved-height, calc(#{$input-line} * 3 + #{$input-frame}));
+}
+
+// 欄位：標題與描述是屬性，升級前畫不出來。先以 ::before / ::after 顯示同樣的文字與樣式，
+// 升級後由元件接手，裡面的控制項不會移動。只有操作鈕（copyable / clearable）而沒有標題時同樣保留標題列的高度
+:where(aui-field:not(:defined, [hidden])) {
+  display: block;
+}
+
+:where(aui-field:is([label], [copyable], [clearable]):not(:defined, [hidden]))::before {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+
+  // 升級後標題右側是操作鈕的容器（空的也佔一個 8px 間距）：標題換行的位置才會相同
+  padding-inline-end: var(--space-sm, 8px);
+  margin-block-end: var(--space-xs, 4px);
+  font-family: var(--font-ui, sans-serif);
+  font-size: var(--text-sm, 0.875rem);
+  font-weight: var(--weight-medium, 500);
+  line-height: var(--leading-normal, 1.5);
+  color: var(--color-text-secondary);
+  text-transform: var(--aui-field-label-text-transform, uppercase);
+  letter-spacing: var(--aui-field-label-letter-spacing, 0.04em);
+  overflow-wrap: break-word;
+  content: attr(label);
+}
+
+:where(aui-field[description]:not(:defined, [hidden], [description='']))::after {
+  display: block;
+  margin-block-start: var(--space-xs, 4px);
+  font-family: var(--font-ui, sans-serif);
+  font-size: var(--text-xs, 0.75rem);
+  line-height: var(--leading-normal, 1.5);
+  color: var(--color-text-secondary);
+  overflow-wrap: break-word;
+  content: attr(description);
+}
+
 // 下拉選單：預留升級後的高度（與 <aui-input> 相同：一行文字 + 上下內距 + 邊框）；
 // 尺寸變數會繼承，設定在元件或祖先上時升級前後的高度一致
 $select-line: calc(
@@ -73,7 +126,46 @@ $select-line: calc(
   display: none;
 }
 
-// 分頁：升級前所有面板都會顯示；先只留第一個面板（接在另一個面板之後的面板都隱藏）。
+// 分頁：升級前分頁按鈕與面板只是一般的子元素。先排成升級後的樣子——分頁一列（內距、字級與升級後相同）、
+// 一條分隔線加上與面板的間距、面板各佔一列——高度就與升級後相同。分頁太多時升級前會換行（升級後是水平捲動）
+:where(aui-tabs:not(:defined, [hidden])) {
+  display: flex;
+  flex-wrap: wrap;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+:where(aui-tabs:not(:defined)) > :where([slot='tab']) {
+  flex: none;
+  padding: var(--aui-tabs-tab-padding, 10px 14px);
+  margin: 0;
+  font-family: var(--font-ui, sans-serif);
+  font-size: var(--text-sm, 0.875rem);
+  font-weight: var(--weight-medium, 500);
+  line-height: var(--leading-normal, 1.5);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  background: none;
+  border: 0;
+}
+
+// 分隔線與間距：排在分頁之後、面板之前
+:where(aui-tabs:not(:defined, [hidden]))::before {
+  box-sizing: content-box;
+  flex: 0 0 100%;
+  order: 1;
+  height: var(--aui-tabs-gap, var(--space-md, 16px));
+  content: '';
+  border-block-start: 1px solid var(--color-border);
+}
+
+:where(aui-tabs:not(:defined)) > :where(:not([slot='tab'])) {
+  flex: 0 0 100%;
+  order: 2;
+  min-width: 0;
+}
+
+// 升級前所有面板都會顯示；先只留第一個面板（接在另一個面板之後的面板都隱藏）。
 // 選取的不是第一個分頁時，請在未選取的面板上自行寫 hidden：有面板寫了 hidden 就以作者的標記為準，這條規則不套用
 :where(aui-tabs:not(:defined, :has(> [hidden]))) > :where(:not([slot='tab']) ~ :not([slot='tab'])) {
   display: none;

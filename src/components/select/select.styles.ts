@@ -20,6 +20,11 @@ export const selectStyles = css`
     display: block;
     box-sizing: border-box;
     width: 100%;
+    /* 還沒有選項（稍後才載入）時沒有文字可以撐出高度：維持一行文字的高度，選項到了不會把下方內容推開 */
+    min-height: calc(
+      var(--aui-select-font-size, var(--text-sm, 0.875rem)) * var(--leading-normal, 1.5) +
+        var(--aui-select-padding-block, 12px) * 2 + 2px
+    );
     margin: 0;
     /* 右側留給箭頭圖示 */
     padding-block: var(--aui-select-padding-block, 12px);
