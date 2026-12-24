@@ -11,7 +11,7 @@
 
 ## 一、元件總覽與詳細規格說明
 
-共計盤點出 **20 項** 可共用之 UI 元件與系統模組（Phase 0–4，已於 `1.0.0` 完成），依據原子設計理念（Atomic Design）與功能角色劃分如下；`1.0.0` 之後新增的元件見第 6 節（Phase 5，已於 `1.1.0-beta` 完成）。
+共計盤點出 **20 項** 可共用之 UI 元件與系統模組（Phase 0–4，已於 `1.0.0` 完成），依據原子設計理念（Atomic Design）與功能角色劃分如下；`1.0.0` 之後新增的元件見第 6 節（Phase 5，已於 `1.1.0-beta` 完成）與第 7 節（`1.3.0-beta`），共 29 項。
 
 ### 1. 基礎設施 (Foundation)
 
@@ -163,6 +163,47 @@ _來源為 `1.0.0-beta` 的整合測試回饋；排程與驗收條件見 [`ancho
 - **Accordion**：新增無外框變體（`variant="plain"`），用於側欄的可收合選單。（已完成，TASK-503）
 - **Card**：新增圖示 slot，用於左側圖示加右側數值的 KPI 卡片。（已完成，TASK-504：`icon` slot）
 
+### 7. `1.3.0-beta` 新增 (Added after 1.2.0)
+
+_來源為導入新專案時的回饋。收錄原則：基本且常用、無法以現有元件組合出來的元件；複用性低或專為單一專案設計的不收錄。
+使用方式見 README，版本間的差異見 [`anchor-ui-upgrade-guide.md`](anchor-ui-upgrade-guide.md)。_
+
+24. **Switch（開關）**
+    - **自訂標籤**：`<aui-switch>`
+    - **說明**：立即生效的開／關設定，例如「自動同步」。文字寫在標籤內，點擊文字也會切換。
+    - **狀態與能力**：內部是帶 `role="switch"` 的原生 checkbox；表單元件，勾選時以 `value`（預設 `on`）提交，支援 `required`、`form.reset()`、`<fieldset disabled>` 與狀態還原；`checked` 屬性為預設值（`defaultChecked`）。
+
+25. **Checkbox（核取方塊）**
+    - **自訂標籤**：`<aui-checkbox>`
+    - **說明**：隨表單送出的勾選項目，例如同意條款、多選清單。
+    - **狀態與能力**：與 Switch 共用表單行為；另有 `indeterminate`（部分選取），只由使用者切換清除。
+
+26. **Select（下拉選單）**
+    - **自訂標籤**：`<aui-select>`
+    - **說明**：從固定清單中選擇一項。選項直接寫原生的 `<option>` / `<optgroup>` / `<hr>`，可由框架渲染。
+    - **狀態與能力**：內部是原生 `<select>`（鍵盤、首字跳轉、行動裝置的選擇器與驗證都由瀏覽器提供），支援的瀏覽器以 `appearance: base-select` 套用面板樣式；`placeholder`、`required`、之後才出現的選項自動選取；表單元件，可用 `v-model` / `ngModel`。Segmented 也可用 `<option>` 子元素宣告選項。
+
+27. **Tabs（分頁）**
+    - **自訂標籤**：`<aui-tabs>`
+    - **說明**：在同一個位置切換多組內容。`slot="tab"` 的子元素是分頁，其餘的直接子元素依序是面板。
+    - **狀態與能力**：WAI-ARIA Tabs 的角色、狀態與鍵盤操作（← → Home End、`activation="manual"`）；未選取的面板以 `hidden="until-found"` 隱藏，「在頁面中尋找」找得到並自動切換；分頁放不下時分頁列水平捲動；`aui-change` 只在使用者切換時觸發。
+
+28. **Spinner（載入指示）**
+    - **自訂標籤**：`<aui-spinner>`
+    - **說明**：進度未知的載入狀態，與按鈕載入中相同的圖形。
+    - **狀態與能力**：`role="progressbar"`，名稱預設為訊息表的「載入中」，`label=""` 時為純裝飾；三種尺寸或 `--aui-spinner-size`；減少動畫時放慢而不停止。
+
+29. **Progress（進度條）**
+    - **自訂標籤**：`<aui-progress>`
+    - **說明**：已知進度的工作，例如上傳；也可顯示為不確定狀態。
+    - **狀態與能力**：內部是原生 `<progress>`；`value` / `max`（數值夾在範圍內、無效的 `max` 為 100），沒有 `value` 或設定 `indeterminate` 時為不確定狀態；名稱預設為訊息表的「進度」。
+
+既有元件與樣式的擴充：
+
+- **Button / Input / Select**：高度、內距、字級與圓角的 CSS 變數（`--aui-button-*`、`--aui-input-*`、`--aui-select-*`）。
+- **表格樣式**：`styles.css` 的 `.aui-table` 與 `.aui-table-scroll`，加在原生 `<table>` 上（不是元件），見 [`design-system.md`](design-system.md) 3.4。
+- **單一檔案**：`dist/anchor-ui.bundle.js`，供不使用打包工具的頁面以 `<script type="module">` 載入。
+
 ---
 
 ## 二、元件清單總覽對照表 (Component Inventory)
@@ -193,3 +234,9 @@ _來源為 `1.0.0-beta` 的整合測試回饋；排程與驗收條件見 [`ancho
 |  21  | **Popover**              | `<aui-popover>`               |     Overlay     | 點擊觸發、承載互動內容的彈出面板，焦點移入與還原。                                                 |
 |  22  | **Dropdown Menu**        | `<aui-menu>`                  |     Overlay     | 基於 Popover 的操作選單，WAI-ARIA Menu Button 鍵盤操作。                                           |
 |  23  | **Breadcrumb**           | `<aui-breadcrumb>`            |   Navigation    | 麵包屑導覽，navigation landmark 與 `aria-current`。                                                |
+|  24  | **Switch**               | `<aui-switch>`                |      Atom       | 立即生效的開／關設定，`role="switch"` 的表單元件。                                                 |
+|  25  | **Checkbox**             | `<aui-checkbox>`              |      Atom       | 隨表單送出的核取方塊，支援部分選取（indeterminate）。                                              |
+|  26  | **Select**               | `<aui-select>`                |      Atom       | 下拉選單：原生 `<option>` 為選項，原生 `<select>` 加自訂面板樣式。                                 |
+|  27  | **Tabs**                 | `<aui-tabs>`                  |   Navigation    | 分頁：`slot="tab"` 的按鈕與依序對應的面板，WAI-ARIA Tabs 鍵盤操作。                                |
+|  28  | **Spinner**              | `<aui-spinner>`               |      Atom       | 載入指示：不確定進度的 progressbar，名稱走訊息表，三種尺寸。                                       |
+|  29  | **Progress**             | `<aui-progress>`              |      Atom       | 進度條：原生 `<progress>`，`value` / `max`，沒有 `value` 時為不確定狀態。                          |

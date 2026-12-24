@@ -89,6 +89,8 @@ export const navbarStrings: AuiLocaleStrings['navbar'] = {
   keyShift: 'Shift',
 };
 
+export const progressStrings: AuiLocaleStrings['progress'] = { label: '進度' };
+
 export const segmentedStrings: AuiLocaleStrings['segmented'] = { required: '請選擇其中一個選項。' };
 
 export const tagStrings: AuiLocaleStrings['tag'] = { remove: '移除標籤' };
@@ -107,6 +109,7 @@ export const zhTW: AuiLocaleStrings = {
   footer: footerStrings,
   iconButton: iconButtonStrings,
   navbar: navbarStrings,
+  progress: progressStrings,
   segmented: segmentedStrings,
   tag: tagStrings,
 };

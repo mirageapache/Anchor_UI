@@ -37,6 +37,7 @@ describe('AuiInput Accessibility (<aui-input>)', () => {
   describe('axe-core automated WCAG audit', () => {
     const templates = () => [
       html`<aui-input label="Username" value="anchor"></aui-input>`,
+      html`<aui-input label="Steps" type="number" min="1" max="50" value="25"></aui-input>`,
       html`<aui-input
         label="Notes"
         multiline

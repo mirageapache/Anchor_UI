@@ -1,4 +1,6 @@
 import { css } from 'lit';
+import { srOnlyStyles } from '../../internal/sr-only.js';
+import { fontUi, fontMono } from '../../internal/fonts.js';
 
 export const footerStyles = css`
   /*
@@ -28,7 +30,7 @@ export const footerStyles = css`
   .footer {
     box-sizing: border-box;
     padding-block: var(--space-md, 16px);
-    font-family: var(--font-ui, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+    font-family: ${fontUi};
     font-size: var(--text-xs, 0.75rem);
     line-height: var(--leading-normal, 1.5);
     color: var(--color-text-secondary, #475569);
@@ -102,7 +104,7 @@ export const footerStyles = css`
 
   .footer__version {
     padding: 1px 6px;
-    font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, 'SF Mono', 'Menlo', monospace);
+    font-family: ${fontMono};
     font-size: var(--text-xs, 0.75rem);
     color: var(--color-text-secondary, #475569);
     background: var(--color-base, #ffffff);
@@ -153,18 +155,7 @@ export const footerStyles = css`
     min-height: 32px;
   }
 
-  /* ─── 螢幕閱讀器專用文字（外部連結提示） ─── */
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
+  ${srOnlyStyles}
 
   /* ─── 窄版：版權列直向堆疊 ─── */
   @container aui-footer (width < 640px) {

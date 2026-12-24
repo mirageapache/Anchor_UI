@@ -3,7 +3,11 @@ import { property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { buttonStyles } from './button.styles.js';
-import { attachFormInternals, findFormOwner } from '../../internal/form-owner.js';
+import {
+  attachFormInternals,
+  findFormOwner,
+  renderFormDisabledChange,
+} from '../../internal/form-owner.js';
 import { afterDispatch } from '../../internal/implicit-submit.js';
 import { interceptInactiveClick } from '../../internal/inactive-click.js';
 import {
@@ -36,6 +40,11 @@ import type { ButtonSize, ButtonType, ButtonVariant } from './button.types.js';
  * @csspart prefix - 前綴內容包裝容器
  * @csspart label - 主內容包裝容器
  * @csspart suffix - 後綴內容包裝容器
+ *
+ * @cssprop [--aui-button-min-height] - 按鈕的最小高度，預設依 `size` 為 32px / 40px / 48px
+ * @cssprop [--aui-button-padding-inline] - 左右內距，預設依 `size` 為 12px / 24px / 40px
+ * @cssprop [--aui-button-font-size] - 文字大小，預設依 `size` 為 `--text-xs` / `--text-sm` / `--text-base`
+ * @cssprop [--aui-button-radius] - 圓角，預設依 `size` 為 `--radius-sm` / `--radius-md` / `--radius-lg`
  */
 export class AuiButton extends LitElement implements PopupTrigger {
   static override styles = [spinnerStyles, buttonStyles];
@@ -128,6 +137,7 @@ export class AuiButton extends LitElement implements PopupTrigger {
   /** @internal 自身 disabled 屬性或所屬 `<fieldset disabled>` 改變時由瀏覽器呼叫 */
   formDisabledCallback(disabled: boolean): void {
     this.formDisabled = disabled;
+    renderFormDisabledChange(this);
   }
 
   private get isDisabled(): boolean {

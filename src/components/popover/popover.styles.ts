@@ -1,4 +1,5 @@
 import { css } from 'lit';
+import { fontUi } from '../../internal/fonts.js';
 
 export const popoverStyles = css`
   :host {
@@ -29,7 +30,7 @@ export const popoverStyles = css`
     margin: 0;
     padding: var(--space-sm, 8px);
     overflow: auto;
-    font-family: var(--font-ui, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+    font-family: ${fontUi};
     font-size: var(--text-sm, 0.875rem);
     line-height: var(--leading-normal, 1.5);
     color: var(--color-text-primary, #0f172a);

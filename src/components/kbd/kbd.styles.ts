@@ -1,4 +1,5 @@
 import { css } from 'lit';
+import { fontMono } from '../../internal/fonts.js';
 
 /**
  * sm 的高度為 18px：扣掉上下邊框（1px + 2px）後內容高度 15px，11px 的字與符號（如 ⌘）上下才不會貼到邊框。
@@ -29,7 +30,7 @@ export const kbdStyles = css`
     height: 20px;
     padding: 0 5px;
     margin: 0;
-    font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, 'SF Mono', 'Menlo', monospace);
+    font-family: ${fontMono};
     font-size: var(--text-xs, 0.75rem);
     font-weight: var(--weight-medium, 500);
     line-height: var(--leading-none, 1);

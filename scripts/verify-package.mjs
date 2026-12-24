@@ -4,7 +4,8 @@
 //   3. 型別宣告       發布的 .d.ts 中相對 import 皆可解析；不發布沒有對應程式的內部型別
 //   4. Tree-shaking  以 esbuild 與 Vite（rolldown）模擬消費端只引用單一元件，不得夾帶允許清單以外的元件
 //   5. 發布內容       不得包含測試、stories 與 test-utils
-//   6. 外部相依       @floating-ui/dom 為 external，不得打包進產物
+//   6. 外部相依       @floating-ui/dom 為 external，不得打包進產物（單一檔案的打包檔除外）
+//   7. 打包檔         dist/anchor-ui.bundle.js 不含任何 bare import，且註冊每一個元件
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -35,6 +36,9 @@ const ALLOWED_COMPONENT_DEPS = {
 };
 
 // ── 共用工具 ──
+
+/** 不需打包工具的單一檔案（scripts/build-bundle.mjs）：刻意把 lit 與 @floating-ui/dom 打包在內 */
+const BUNDLE_FILE = 'dist/anchor-ui.bundle.js';
 
 const tagOf = (name) => `aui-${name}`;
 const definedTags = (code) =>
@@ -306,7 +310,7 @@ function checkPublishedFiles(publishedFiles) {
 // ── 6. 外部相依 ──
 function checkExternalDeps(distFiles) {
   const failures = [];
-  const distJs = distFiles.filter((f) => f.endsWith('.js'));
+  const distJs = distFiles.filter((f) => f.endsWith('.js') && f !== BUNDLE_FILE);
   // 函式名稱會被改寫，改以字串常值判斷：'clippingAncestors' 是 floating-ui 原始碼中的預設邊界值
   const bundled = distJs.filter((f) =>
     /["']clippingAncestors["']/.test(readFileSync(join(root, f), 'utf-8')),
@@ -316,6 +320,33 @@ function checkExternalDeps(distFiles) {
     /from\s*["']@floating-ui\/dom["']/.test(readFileSync(join(root, f), 'utf-8')),
   );
   if (distJs.length && !imports) failures.push('產物中找不到對 @floating-ui/dom 的外部 import');
+  return failures;
+}
+
+// ── 7. 打包檔 ──
+function checkBundle(publishedFiles) {
+  if (!existsSync(join(root, BUNDLE_FILE))) {
+    return [`找不到 ${BUNDLE_FILE}（pnpm build 的最後一步 build:bundle 產生）`];
+  }
+  const failures = [];
+  const code = readFileSync(join(root, BUNDLE_FILE), 'utf-8');
+  // 瀏覽器只能解析相對路徑與網址：留下任何 import 都代表有相依沒被打包進來
+  const imports = [
+    ...code.matchAll(/\bfrom\s*["']([^"']+)["']|\bimport\s*\(?\s*["']([^"']+)["']/g),
+  ];
+  if (imports.length) {
+    failures.push(`${BUNDLE_FILE} 仍有 import：${imports.map((m) => m[1] ?? m[2]).join(', ')}`);
+  }
+  const tags = definedTags(code);
+  const missing = components.map(tagOf).filter((tag) => !tags.has(tag));
+  if (missing.length) failures.push(`${BUNDLE_FILE} 沒有註冊：${missing.join(', ')}`);
+  // 打包檔內含第三方套件，授權聲明須一併發布
+  for (const file of [BUNDLE_FILE, 'dist/anchor-ui.bundle.LICENSE.txt']) {
+    if (!publishedFiles.includes(file)) failures.push(`發布內容缺少 ${file}`);
+  }
+  if (pkg.exports?.['./bundle.js'] !== `./${BUNDLE_FILE}`) {
+    failures.push(`exports["./bundle.js"] 應指向 ./${BUNDLE_FILE}`);
+  }
   return failures;
 }
 
@@ -334,6 +365,7 @@ const results = {
   'Tree-shaking': await checkTreeShaking(),
   發布內容: checkPublishedFiles(publishedFiles),
   外部相依: checkExternalDeps(distFiles),
+  打包檔: checkBundle(publishedFiles),
 };
 
 const failures = Object.entries(results).flatMap(([check, messages]) =>

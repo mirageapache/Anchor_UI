@@ -75,7 +75,12 @@ const elements = manifest.modules
     const fields = (declaration.members ?? []).filter(
       (member) => member.kind === 'field' && !member.static && !member.readonly,
     );
-    const attributeFields = fields.filter((member) => member.attribute);
+    // 有對應 attribute 的欄位；另含「名稱就是另一個欄位的 attribute」者（checked ↔ defaultChecked 這類
+    // 原生 dirty 語意的成對屬性）：範本裡的靜態 checked="" 寫的是那個 attribute
+    const attributeNames = new Set(fields.map((member) => member.attribute).filter(Boolean));
+    const attributeFields = fields.filter(
+      (member) => member.attribute || attributeNames.has(member.name),
+    );
     const events = (declaration.events ?? []).map((event) => {
       if (!event.name.startsWith('aui-') && !NATIVE_EVENTS.has(event.name)) {
         fail(

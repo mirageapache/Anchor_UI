@@ -39,7 +39,7 @@
 
    - [ ] 型別檢查與正式建置通過（`vue-tsc` / `ng build` 等）。
    - [ ] 用到的元件畫面正常，深淺兩種主題都看過。
-   - [ ] 表單元件（`<aui-input>`、`<aui-segmented>`）的雙向綁定與送出仍正常。
+   - [ ] 表單元件（`<aui-input>`、`<aui-select>`、`<aui-segmented>`、`<aui-switch>`、`<aui-checkbox>`）的雙向綁定與送出仍正常。
    - [ ] 有監聽 `aui-` 事件的地方行為不變。
 
 若要回到舊版，以舊版本的網址重新安裝即可。
@@ -47,6 +47,138 @@
 ---
 
 ## 三、各版本注意事項
+
+### 下一版（尚未發布）
+
+> 發布時改為實際版號。
+
+只有文件補充，沒有程式變更：
+
+- `@anchor-ui/core/undefined` 與 `/table` 是全域樣式，請放在全域的樣式檔，不要放在 Angular 的元件樣式或 Vue 的 `<style scoped>`
+  （選擇器會被限定在該元件的範本，兩者合計約 7 kB 也會超過 Angular 單一元件樣式的預設預算）。
+- `<aui-segmented>` / `<aui-select>` 選取中的選項被移除時，`value` 保留原值、沒有選取任何項目、表單不送出值，
+  之後再加入該選項會自動選回（既有的行為，先前沒有寫進文件）。
+
+### `1.3.0-beta.1`
+
+錯誤修正，沒有不相容的變更。從 `1.3.0-beta` 升級不需要改動程式，但請檢查下列行為是否影響專案的測試：
+
+- **以 property 把 `disabled` 設回 `false` 後，內部控制項恢復可用**（`<aui-input>`、`<aui-select>`、`<aui-segmented>`、
+  `<aui-switch>`、`<aui-checkbox>`、`<aui-button>`）：先前元件外觀與 `disabled` 都顯示可用，內部的控制項卻停在停用狀態，
+  要等下一次重新渲染才恢復。Angular 的 `control.enable()` / `form.enable()` 走的就是 property，表單停用再啟用後整組欄位無法輸入。
+  這是 `1.3.0-beta` 之前就有的問題；jsdom / happy-dom 沒有 `formDisabledCallback`，在那裡測不出來。
+- **輸入框與下拉選單的邊框變深**（WCAG 1.4.11 非文字對比）：`<aui-input>`、`<aui-select>` 的邊框改用新的 token
+  `--color-control-border`（淺色 `#7c8ca2`、深色 `#8494ab`），與相鄰底色達 3:1 以上（原本的 `--color-border` 只有 1.18:1 / 1.72:1）。
+  `--color-border` 本身沒有變，卡片、分隔線等維持原樣。想維持舊外觀可在 `:root` 設定 `--color-control-border: var(--color-border)`；
+  有畫面截圖比對的專案需要更新基準圖。專案自己的 `tokens` 覆寫檔若逐一列出色彩 token，請補上這一個。
+- **深色主題下 `<aui-switch>` 關閉時的軌道略暗**（`#94a3b8` → `#8494ab`）：白色滑塊對軌道的對比由 2.56:1 提高到 3.09:1；淺色主題不變。
+- **元件升級前（SSR、延後載入）的版面不再跳動**，需載入 `styles.css`（或 `@use '@anchor-ui/core/undefined'`）：
+  `<aui-input>` 預留升級後的高度（原為 0；多行以 3 列預留，可用 `--aui-input-reserved-height` 調整）；
+  `<aui-field>` 的 `label` / `description` 先以 `::before` / `::after` 顯示；`<aui-tabs>` 先排成升級後的版面（原本升級時高度會增加約 35px）。
+  專案若自己寫過這些元件的 `:not(:defined)` 規則，請確認沒有重複預留。
+- **`<aui-select>` 還沒有選項時維持一行的高度**（原本塌成 26px，選項載入後把下方內容推開）。
+- **`--font-cjk` 在 `'Microsoft JhengHei'` 之前加上 `'Microsoft JhengHei UI'`**：繁體中文 Windows 上沒有設定 `line-height` 的中文
+  行高與 `1.2.0`（由 `system-ui` 解析成 UI 版本）相同，不會變高。自行覆寫 `--font-cjk` 的專案不受影響。
+- 新增 SCSS 入口 `@anchor-ui/core/table`（`.aui-table`）與 `@anchor-ui/core/undefined`（元件升級前的版面），
+  給已有自己的 reset、只載入 `tokens.css` 的專案使用。
+- `<aui-select>` 內部的 `<select>` 加上 `id`，Chrome Issues 面板不再回報「A form field element should have an id or name attribute」。
+- **空白的數字屬性視為沒有設定**，與原生屬性相同：`<aui-progress value="">` 改為不確定狀態（原為 0%），`max=""` 時 `el.max` 為 `null`（原為 0，畫面同樣以 100 計算）；
+  `<aui-input type="number">` 的 `min=""` / `max=""` 不再限制範圍（原為 0：`min=""` 使負數、`max=""` 使正數被判為超出範圍）。後端範本輸出空值時不必另外判斷。
+- **`<aui-segmented>` 的 `options` 設為 `null` / `undefined` 時改由 `<option>` 子元素產生選項**：先前只要指派過 `options`
+  （包含框架首幀綁定的 `undefined`），之後就不再讀取 `<option>`。
+- **`.aui-table--hover` 的底色變淡**：滑過的列上 `--color-text-secondary` 的文字維持 4.5:1 以上（深色主題原為約 4.3:1）。
+  底色可用新的 `--aui-table-hover-color` 指定。`--color-text-muted` 在白底只有約 4.7:1，在條紋列與滑過的列上會低於 4.5:1，
+  表格裡的次要文字請用 `--color-text-secondary`。
+- **`.aui-table-scroll` 預留的表頭高度**跟著 `.aui-table--compact` 與寫在捲動容器上的 `--aui-table-font-size` 改變
+  （以鍵盤移到被固定表頭蓋住的列時，會捲到表頭下方）。內距、字級變數請寫在 `.aui-table-scroll` 上（會繼承到表格）；
+  多列的欄標題請自行設定 `scroll-padding-block-start`。
+- **`<aui-field copyable>` 的控制項是 `<aui-switch>` / `<aui-checkbox>` 時不顯示複製鈕**：先前複製到的是提交用的 `value`（預設 `on`）。
+- **`<aui-tabs>` 選取的面板裡之後才加入、停用或移除可聚焦的內容時，重新判斷面板是否要成為 Tab 停留點**
+  （先前只在切換分頁時判斷）。判斷時也把 `<aui-dropzone>`、帶 `href` 的 `<aui-card>`、帶 `removable` / `interactive` 的 `<aui-tag>`、
+  `<aui-accordion>`、`<aui-code-view>` 視為可聚焦的內容：只放這些元件的面板不再多一個 `tabindex="0"` 的停留點。
+- 分頁列兩端漸層用的內部自訂屬性改名為 `--_aui-tabs-fade-start` / `-end`（`--_` 開頭表示內部用途）。
+
+### `1.3.0-beta`
+
+新增功能，沒有不相容的變更：
+
+- **新 Design Token `--font-cjk`，`--font-ui` / `--font-mono` 加入中日韓字型**：中文不再交給 `system-ui` 依系統語系挑選，
+  預設使用各平台內建的繁體中文字型（`'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei'`），不需要載入字型檔。
+  簡體中文、日文等網站在 `:root` 覆寫 `--font-cjk`，見 README「載入字型」。
+  - 自行覆寫 `--font-ui` / `--font-mono` 的專案不受影響，原本為了中文字型而覆寫的可以移除。
+  - 有載入 Inter 與 JetBrains Mono 的頁面，英數字的顯示不變。沒有載入時，退回的拉丁字型順序略有調整：
+    `--font-ui` 在 Windows 仍是 Segoe UI、Android 仍是 Roboto，macOS / iOS 改由 PingFang TC 的英數字顯示（原為 San Francisco）；
+    `--font-mono` 在 Windows 改為 Cascadia Mono / Consolas（原為瀏覽器預設的等寬字型）。
+- **`<aui-field>` 標題的大寫轉換與字距可調整**：`--aui-field-label-text-transform`（預設 `uppercase`）與
+  `--aui-field-label-letter-spacing`（預設 `0.04em`）。中文或中英混排的介面可在 `:root` 設為 `none` / `normal`。
+- **`<aui-input>` 的字型可調整**：`--aui-input-font-family`（預設為等寬字型 `--font-mono`），名稱、說明等一般文字欄位可設為 `var(--font-ui)`。
+- **`<aui-input type="number">`**：數值輸入，新增 `min` / `max` / `step`（數字或 `any`）與 `valueAsNumber`。
+  `value` 仍是字串，不是數字的內容視為空字串（與原生 input 相同）；未設定 `step` 時只接受整數。
+  先前 `type="number"` 會退回 `text`：已經這樣寫的地方升級後會變成真正的數值輸入，非數字的值會被清空。
+- **`<aui-input>` 新增 `inputmode`**：螢幕鍵盤的類型提示（如 `numeric`、`decimal`），會傳給內部的輸入框。
+  先前寫在 `<aui-input>` 上的 `inputmode` 沒有作用（留在外層元素上），升級後開始生效。
+- **控制項的尺寸與圓角可用 CSS 變數調整**（會繼承，可設定在 `:root` 或任一容器上）：`<aui-button>` 的
+  `--aui-button-min-height` / `-padding-inline` / `-font-size` / `-radius`（未設定時維持各 `size` 的預設值），
+  `<aui-input>` 的 `--aui-input-padding-block` / `-padding-inline` / `-font-size` / `-radius`，`<aui-select>` 同名的
+  `--aui-select-*`。見 README「調整控制項的尺寸與圓角」。
+  - `size="sm"` 的 `<aui-button>` 在繼承的字級大於按鈕字級時，外層元素原本比按鈕高 1px（33px），現在是 32px。
+- **新元件 `<aui-spinner>`（載入指示）與 `<aui-progress>`（進度條）**：入口 `@anchor-ui/core/spinner`、`@anchor-ui/core/progress`。
+  - `<aui-spinner>`：`size`（`sm` 16px / `md` 24px / `lg` 40px）或 `--aui-spinner-size`，顏色跟著文字色（或以 `--aui-spinner-color` 指定）。
+    無障礙名稱預設為訊息表的「載入中」（`status.loading`），可用 `label` 指定；旁邊已有文字時設 `label=""`（純裝飾）。
+  - `<aui-progress>`：`value`（0 到 `max`，預設 100）；沒有 `value` 或設定 `indeterminate` 時為不確定狀態
+    （Vue 請用 `:indeterminate`：`:value` 從數字改回 `null` 時 Vue 會寫入 `0`）。寬度填滿容器，在 flex 列等位置為 160px。內部是原生 `<progress>`，
+    名稱用 `label`（預設為訊息表新增的 `progress.label`「進度」）。外觀以 `--aui-progress-height` / `-color` /
+    `-track-color` / `-radius` 調整。百分比文字與完成通知由使用端處理。
+  - `styles.css` 為兩者預留升級前（SSR）的大小。自訂語言表的專案可補上 `progress.label`（缺少時顯示預設的中文）。
+  - 型別：`AuiLocaleStrings` 多了必要的群組 `progress`。把整份語言表宣告為 `AuiLocaleStrings` 的專案升級後會有型別錯誤，
+    請補上 `progress: { label: '…' }`，或改用 `AuiLocalePartial`（`registerLocale` 接受的型別）。
+- **`styles.css` 新增表格樣式**：`.aui-table`（加在原生 `<table>` 上；修飾類別 `--striped` / `--hover` / `--compact` /
+  `--nowrap`，數值欄 `.aui-table__numeric`）與捲動容器 `.aui-table-scroll`（水平捲動；設定 `--aui-table-max-height`
+  後欄標題固定在頂端）。只影響加上這些 class 的元素。見 README「表格樣式」。
+- **不需打包工具的單一檔案 `dist/anchor-ui.bundle.js`**（`@anchor-ui/core/bundle.js`）：含 Lit 與相依套件、已壓縮，
+  可直接以 `<script type="module">` 載入並註冊所有元件，匯出內容與全量入口相同。使用打包工具的專案不需要也不應改用它。
+  見 README「不使用打包工具」。
+- **新元件 `<aui-tabs>`（分頁）**：入口 `@anchor-ui/core/tabs`。分頁按鈕以 `slot="tab"` 放入，其餘的直接子元素依序是各分頁的面板；
+  元件加上 WAI-ARIA Tabs 的角色、狀態與鍵盤操作（← → Home End；`activation="manual"` 時按 Enter / Space 才切換）。
+  以 `value` 指定選取的分頁（分頁的 `value` 屬性或順序），使用者切換時觸發 `aui-change`。
+  - 未選取的面板以 `hidden="until-found"` 隱藏：內容仍在頁面中，「在頁面中尋找」找得到並自動切換。
+    面板的內距、邊框請寫在面板裡面的元素上（寫在面板本身的，隱藏時會被歸零）。
+  - 分頁放不下時分頁列水平捲動。元件的寬度是容器的 100%，放在依內容決定寬度的容器（inline-block、彈出面板）裡時請自行指定寬度。
+  - SSR 時 `styles.css` 在升級前只顯示第一個面板；選取的不是第一個分頁時，請在未選取的面板上先寫 `hidden`。
+  - 分頁列兩端的捲動漸層需要可做動畫的長度，載入時以 `CSS.registerProperty` 向整個頁面註冊兩個內部用的自訂屬性
+    （`--aui-tabs-fade-start` / `-end`，不繼承，不影響其他元素）。
+- **新元件 `<aui-select>`（下拉選單）**：入口 `@anchor-ui/core/select`。選項直接寫原生的 `<option>`（可用 `<optgroup>`、`<hr>`），
+  增減與文字變更自動同步；`placeholder` 為尚未選擇時的提示文字，搭配 `required` 即為必填。表單元件，可用 `v-model` /
+  `ngModel`（加 `ngDefaultControl`），也可放進 `<aui-field>`。
+  - 內部是原生 `<select>`：下拉面板在 Chrome / Edge 135、Safari 27 起套用元件庫的樣式，其餘瀏覽器顯示系統原生的下拉選單。
+  - 設定的 `value` 沒有對應的選項時不選取任何選項（顯示提示文字，也不提交），之後加入對應的選項即自動選取。
+    這段期間 `value` 仍是設定的值（原生 `<select>` 為空字串）；要判斷是否真的選取了選項，請看 `selectedIndex` 是否為 `-1`。
+  - 另有 `selectedIndex`（不計入提示選項）、`showPicker()`（須由使用者操作觸發），以及 `--aui-select-font-family`、
+    `--aui-select-picker-max-height`（下拉面板的最大高度）。
+  - 與原生 `<select>` 相同，選取的是停用的選項（含提示文字）時不提交。
+- **`<aui-segmented>` 可用 `<option>` 子元素宣告選項**：沒有設定 `options` 時，由直接子層的 `<option>` 產生選項
+  （`value`、文字、`disabled`）；設定過 `options` 之後以它為準。既有的 `options` 用法不變。
+- **`styles.css` 為 `<aui-select>` 預留升級前（SSR）的高度**，並在升級前隱藏 `<aui-select>` / `<aui-segmented>` 的 `<option>`
+  （否則會先以文字顯示）。高度可用 `--aui-select-reserved-height` 調整。
+- **新元件 `<aui-switch>`（開關）與 `<aui-checkbox>`（核取方塊）**：入口 `@anchor-ui/core/switch`、`@anchor-ui/core/checkbox`。
+  文字寫在標籤內（`<aui-switch>自動同步</aui-switch>`），點擊文字也會切換；兩者都是表單元件，
+  勾選時以 `value`（預設 `on`）提交，支援 `required`、`form.reset()`、`<fieldset disabled>`，也可放進 `<aui-field>`。
+  `<aui-checkbox>` 另有 `indeterminate`（部分選取）。
+  - 狀態是 `checked`，不是 `value`：`v-model` / `ngModel` 不適用，請以 `:checked` 加 `@change` 綁定（見 README「綁定表單元件」）。
+  - 與原生 checkbox 相同，HTML 的 `checked` 屬性是預設值（`defaultChecked`），`checked` property 才是目前狀態。
+    Vue / React 範本裡寫的 `checked` 設定的是 property（目前狀態），與它們對原生 checkbox 的處理相同；
+    要讓 `form.reset()` 還原為勾選時，請另外綁定 `defaultChecked`（Vue：`:defaultChecked="true"`）。
+  - 有文字時無障礙名稱來自文字，`label`（或 `<aui-field>` 的標題）改為無障礙描述的一部分。
+  - `styles.css` 為兩者預留升級前（SSR）的指示圖形位置，載入時文字不會移動。
+- **測試環境（happy-dom、jsdom）的表單退回方案**：以隱藏 `<input>` 提交的元件在值改變時立即增減這個 `<input>`
+  （先前等到下一次更新），設定值之後馬上讀取 `FormData` 就是新的值。也適用於 `<aui-input>`、`<aui-segmented>`。
+
+已知限制：
+
+- `<aui-button>` 放在 `align-items: baseline` 的列中時，按鈕文字的基線比旁邊的文字低約 6px（`1.3.0-beta` 之前就是如此），
+  請改用 `align-items: center`。
+- 以下三項已在下一版修正：`.aui-table--hover` 列上的次要文字對比低於 4.5:1；`<aui-field copyable>` 用在開關 / 核取方塊時複製到 `on`；
+  `<aui-tabs>` 選取的面板內容之後才改變時，不會重新判斷面板是否要成為 Tab 停留點。
 
 ### `1.2.0`
 

@@ -1,4 +1,5 @@
 import { css } from 'lit';
+import { fontUi } from '../../internal/fonts.js';
 
 // plain 排版（CSS 註解會隨產物發布，說明寫在這裡）：嵌入側欄等已有外框的容器作為可收合選單，
 // 不畫外框、背景與分隔線。內距放在標題列上，點擊範圍至少 24px 高（WCAG 2.5.8）；
@@ -17,7 +18,7 @@ export const accordionStyles = css`
   /* ─── 外層容器（原生 details） ─── */
   .accordion {
     box-sizing: border-box;
-    font-family: var(--font-ui, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+    font-family: ${fontUi};
     font-size: var(--text-sm, 0.875rem);
     color: var(--color-text-primary, #0f172a);
     background-color: var(--color-base, #ffffff);

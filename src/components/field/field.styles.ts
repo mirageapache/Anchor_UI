@@ -1,4 +1,5 @@
 import { css } from 'lit';
+import { fontUi } from '../../internal/fonts.js';
 
 export const fieldStyles = css`
   :host {
@@ -26,12 +27,12 @@ export const fieldStyles = css`
   .field__label {
     display: block;
     min-width: 0;
-    font-family: var(--font-ui, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+    font-family: ${fontUi};
     font-size: var(--text-sm, 0.875rem);
     font-weight: var(--weight-medium, 500);
     line-height: var(--leading-normal, 1.5);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    text-transform: var(--aui-field-label-text-transform, uppercase);
+    letter-spacing: var(--aui-field-label-letter-spacing, 0.04em);
     color: var(--color-text-secondary, #475569);
     overflow-wrap: break-word;
     transition: color var(--transition-theme, 200ms ease);
@@ -48,7 +49,7 @@ export const fieldStyles = css`
   /* ─── 次要描述 ─── */
   .field__description {
     margin-top: var(--space-xs, 4px);
-    font-family: var(--font-ui, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+    font-family: ${fontUi};
     font-size: var(--text-xs, 0.75rem);
     line-height: var(--leading-normal, 1.5);
     color: var(--color-text-secondary, #475569);

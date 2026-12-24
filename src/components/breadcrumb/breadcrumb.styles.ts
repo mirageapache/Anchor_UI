@@ -1,4 +1,5 @@
 import { css } from 'lit';
+import { fontUi } from '../../internal/fonts.js';
 
 export const breadcrumbStyles = css`
   :host {
@@ -15,7 +16,7 @@ export const breadcrumbStyles = css`
     display: block;
     margin: 0;
     padding: 0;
-    font-family: var(--font-ui, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+    font-family: ${fontUi};
     font-size: var(--text-sm, 0.875rem);
     line-height: var(--leading-normal, 1.5);
     color: var(--color-text-secondary, #475569);

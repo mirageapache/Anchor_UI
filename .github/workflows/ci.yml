@@ -326,8 +326,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build design tokens (visual tests load dist/tokens.css)
-        run: pnpm build:tokens
+      - name: Build design tokens and global styles (visual tests load dist/tokens.css and dist/styles.css)
+        run: pnpm build:tokens && pnpm build:styles
 
       - name: Run visual regression tests
         run: pnpm test:visual

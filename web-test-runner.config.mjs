@@ -58,6 +58,7 @@ export default {
     'src/internal/**/*.test.ts',
     'src/*.test.ts',
     '!src/components/**/*.visual.test.ts',
+    '!src/*.visual.test.ts',
   ],
   nodeResolve: true,
   plugins: [

@@ -6,6 +6,11 @@ import type { AuiField } from './field.js';
 import type { AuiInput } from '../input/input.js';
 import type { AuiIconButton } from '../icon-button/icon-button.js';
 import type { AuiOutput } from '../output/output.js';
+import '../switch/index.js';
+import '../checkbox/index.js';
+import '../select/index.js';
+import type { AuiSwitch } from '../switch/switch.js';
+import { getAxNode } from '../../test-utils/ax.js';
 
 const part = <T extends Element = HTMLElement>(field: AuiField, name: string) =>
   field.shadowRoot!.querySelector<T>(`[part~="${name}"]`);
@@ -44,6 +49,50 @@ describe('AuiField (<aui-field>)', () => {
       'Found in your account settings',
     );
     expect(getComputedStyle(part(field, 'label')!).textTransform).to.equal('uppercase');
+  });
+
+  for (const tag of ['aui-switch', 'aui-checkbox', 'aui-select'] as const) {
+    it(`names a slotted <${tag}> without text by the field label and focuses it on label click`, async () => {
+      const field = await fixture<AuiField>(
+        html`<aui-field label="Auto retrieval" description="Search first"></aui-field>`,
+      );
+      const control = document.createElement(tag);
+      field.append(control);
+      await settle(field);
+      await control.updateComplete;
+      const inner = control.shadowRoot!.querySelector<HTMLInputElement>('.control')!;
+      const node = await getAxNode(inner);
+      expect(node.name).to.equal('Auto retrieval');
+      expect(node.description).to.equal('Search first');
+
+      part(field, 'label')!.click();
+      expect(control.shadowRoot!.activeElement === inner).to.be.true;
+    });
+  }
+
+  it('keeps the visible text of a slotted switch as its name and announces the field label as description', async () => {
+    const field = await fixture<AuiField>(html`
+      <aui-field label="Retrieval"
+        ><aui-switch>Search the knowledge base first</aui-switch></aui-field
+      >
+    `);
+    await settle(field);
+    const control = field.querySelector<AuiSwitch>('aui-switch')!;
+    await control.updateComplete;
+    const node = await getAxNode(control.shadowRoot!.querySelector('.control')!);
+    expect(node.name).to.equal('Search the knowledge base first');
+    expect(node.description).to.equal('Retrieval');
+  });
+
+  it('lets the label case and letter spacing be changed with custom properties', async () => {
+    const wrapper = await fixture<HTMLDivElement>(html`
+      <div style="--aui-field-label-text-transform: none; --aui-field-label-letter-spacing: normal">
+        <aui-field label="最大 Step 數"><aui-input></aui-input></aui-field>
+      </div>
+    `);
+    const style = getComputedStyle(part(wrapper.querySelector<AuiField>('aui-field')!, 'label')!);
+    expect(style.textTransform).to.equal('none');
+    expect(style.letterSpacing).to.equal('normal');
   });
 
   it('passes label and description to the slotted input', async () => {
@@ -186,6 +235,16 @@ describe('AuiField (<aui-field>)', () => {
       field.copyable = true;
       await settle(field);
       expect(part(field, 'copy-button')).to.exist;
+    });
+
+    it('is not rendered for a switch or a checkbox, whose value is not what the user sees', async () => {
+      for (const tag of ['aui-switch', 'aui-checkbox']) {
+        const host = document.createElement('div');
+        host.innerHTML = `<aui-field label="Sync" copyable><${tag}>Sync</${tag}></aui-field>`;
+        const field = await fixture<AuiField>(host.firstElementChild as AuiField);
+        await settle(field);
+        expect(part(field, 'copy-button'), tag).to.be.null;
+      }
     });
 
     it('copies the current value, including values set by code', async () => {

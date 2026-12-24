@@ -35,6 +35,35 @@ export function TemplateTypes() {
       {/* @ts-expect-error options 必須是 SegmentedOption[] */}
       <aui-segmented options={['a']}></aui-segmented>
 
+      <aui-tabs value="a" activation="manual" onaui-change={(e) => e.detail.previousValue}>
+        <button slot="tab" value="a">
+          A
+        </button>
+        <div>a</div>
+      </aui-tabs>
+      {/* @ts-expect-error activation 只能是 auto / manual */}
+      <aui-tabs activation="click"></aui-tabs>
+
+      <aui-select value="a" name="model" required onInput={(e) => e.currentTarget.value}>
+        <option value="a">A</option>
+      </aui-select>
+      {/* @ts-expect-error placeholder 必須是字串 */}
+      <aui-select placeholder={1}></aui-select>
+
+      <aui-spinner size="sm" label=""></aui-spinner>
+      <aui-progress value={40} max={200} label="上傳"></aui-progress>
+      <aui-progress value={null}></aui-progress>
+      <aui-progress value={0} indeterminate></aui-progress>
+      {/* @ts-expect-error size 只能是 sm / md / lg */}
+      <aui-spinner size="xl"></aui-spinner>
+      {/* @ts-expect-error value 必須是數字 */}
+      <aui-progress value={true}></aui-progress>
+
+      <aui-switch checked name="sync" onChange={(e) => e.currentTarget.checked}></aui-switch>
+      <aui-checkbox indeterminate required></aui-checkbox>
+      {/* @ts-expect-error checked 必須是布林 */}
+      <aui-switch checked="yes"></aui-switch>
+
       <aui-card heading="Card" headingLevel={2} lines={3}></aui-card>
       {/* @ts-expect-error headingLevel 只能是 1 ~ 6 */}
       <aui-card heading="Card" headingLevel={9}></aui-card>

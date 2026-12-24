@@ -30,6 +30,8 @@ const steps = [
   // 只安裝根套件的相依，避免在掛載的 examples/ 中寫入 Linux 版 node_modules
   'pnpm install --frozen-lockfile --filter @anchor-ui/core --ignore-scripts --reporter=silent',
   'pnpm build:tokens',
+  // 全域樣式（.aui-table 等）的視覺測試需要 dist/styles.css；不必為此執行整個 vite build
+  'pnpm build:styles',
   `pnpm test:visual${update ? ':update' : ''}`,
 ].join(' && ');
 

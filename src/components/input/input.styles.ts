@@ -1,4 +1,6 @@
 import { css } from 'lit';
+import { srOnlyStyles } from '../../internal/sr-only.js';
+import { fontMono } from '../../internal/fonts.js';
 
 export const inputStyles = css`
   :host {
@@ -15,14 +17,15 @@ export const inputStyles = css`
     box-sizing: border-box;
     width: 100%;
     margin: 0;
-    padding: 12px 14px;
-    font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, 'SF Mono', 'Menlo', monospace);
-    font-size: var(--text-sm, 0.875rem);
+    padding: var(--aui-input-padding-block, 12px) var(--aui-input-padding-inline, 14px);
+    font-family: var(--aui-input-font-family, ${fontMono});
+    font-size: var(--aui-input-font-size, var(--text-sm, 0.875rem));
     line-height: var(--leading-normal, 1.5);
     color: var(--color-text-primary, #0f172a);
     background: var(--color-base, #ffffff);
-    border: 1px solid var(--color-border, #e2e8f0);
-    border-radius: var(--radius-md, 8px);
+    /* 邊框是輸入範圍唯一的視覺線索：用對比 3:1 以上的控制項邊框色，不用分隔線的 --color-border */
+    border: 1px solid var(--color-control-border, #7c8ca2);
+    border-radius: var(--aui-input-radius, var(--radius-md, 8px));
     outline: none;
     overflow-wrap: break-word;
     transition:
@@ -33,7 +36,8 @@ export const inputStyles = css`
   }
 
   textarea.control {
-    min-height: calc(1.5em + 26px); /* 至少一行文字 + 上下內距與邊框 */
+    /* 至少一行文字 + 上下內距與邊框 */
+    min-height: calc(1.5em + 2 * var(--aui-input-padding-block, 12px) + 2px);
     resize: vertical;
   }
 
@@ -71,18 +75,7 @@ export const inputStyles = css`
     resize: none;
   }
 
-  /* ─── 螢幕閱讀器專用文字（標題與描述的無障礙關聯） ─── */
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
+  ${srOnlyStyles}
 
   /* ─── 無障礙動態降級：減少動畫 ─── */
   @media (prefers-reduced-motion: reduce) {

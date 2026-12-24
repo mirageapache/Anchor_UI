@@ -5,7 +5,9 @@ import { property, queryAll, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { segmentedStyles } from './segmented.styles.js';
+import { ChildOptionsObserver } from '../../internal/child-options.js';
 import { FormControlController } from '../../internal/form-control.js';
+import { renderFormDisabledChange } from '../../internal/form-owner.js';
 import type { SegmentedOption } from './segmented.types.js';
 
 let valueMissingMessage: string | undefined;
@@ -50,6 +52,17 @@ const normalizeOption = (item: SegmentedOption): SegmentedOption =>
  * 為 form-associated custom element：可參與原生 `<form>` 提交（未選取時不提交）、`required` 驗證、
  * `form.reset()` 與 `<fieldset disabled>`；不支援 ElementInternals 時退回以 light DOM 隱藏 input 提交。
  * 使用者改變選取時於 host 分派 `input` 與 `change`，觸發時 `value` 已更新。
+ *
+ * 選項有兩種給法：`options` 屬性（資料），或直接寫原生的 `<option>` 子元素（與 `<aui-select>` 相同）：
+ *
+ * ```html
+ * <aui-segmented value="encode">
+ *   <option value="encode">Encode</option>
+ *   <option value="decode">Decode</option>
+ * </aui-segmented>
+ * ```
+ *
+ * 設定過 `options` 之後以它為準，不再讀取 `<option>`。
  *
  * @element aui-segmented
  *
@@ -98,9 +111,20 @@ export class AuiSegmented extends LitElement {
 
   private optionItems: SegmentedOption[] = [];
 
+  /** 是否設定了 `options`（null / undefined 以外的值）：設定時不讀取 light DOM 的 `<option>` */
+  private explicitOptions = false;
+
+  /** 宣告式選項在 light DOM：增減、文字與屬性變更時重新讀取 */
+  private readonly optionObserver = new ChildOptionsObserver(
+    this,
+    ['value', 'disabled', 'label'],
+    () => this.readChildOptions(),
+  );
+
   /**
    * 選項清單；於 HTML 中可用 JSON 字串設定 `options` 屬性。
-   * 非陣列（如框架首幀綁定的 null / undefined、格式錯誤的 JSON 屬性）視為空清單，非物件的項目會被略過，
+   * 設為 null / undefined（如框架首幀的綁定、移除屬性）代表沒有設定，改由直接子層的 `<option>` 產生選項；
+   * 其他非陣列的值（如格式錯誤的 JSON 屬性）視為空清單，非物件的項目會被略過，
    * 非字串的 `value`（如數字）會轉為字串。不需修正時保留原本的陣列
    */
   @property({ type: Array })
@@ -108,19 +132,31 @@ export class AuiSegmented extends LitElement {
     return this.optionItems;
   }
 
-  set options(next: SegmentedOption[]) {
-    const previous = this.optionItems;
+  set options(next: SegmentedOption[] | null | undefined) {
+    this.explicitOptions = next != null;
+    if (!this.explicitOptions) {
+      this.readChildOptions();
+      return;
+    }
     const items: unknown[] = Array.isArray(next) ? next : [];
-    this.optionItems = items.every(isNormalizedOption)
-      ? items
-      : items.filter(isOptionLike).map(normalizeOption);
+    this.applyOptions(
+      items.every(isNormalizedOption) ? items : items.filter(isOptionLike).map(normalizeOption),
+    );
+  }
+
+  private applyOptions(items: SegmentedOption[]): void {
+    const previous = this.optionItems;
+    this.optionItems = items;
     // 選項改變可能讓目前的值對應或不再對應到選項：同步更新表單值，設定後立刻讀取 FormData 即為最新結果
     this.syncFormValue();
     this.requestUpdate('options', previous);
   }
 
   /**
-   * 目前選取的值（未選取為空字串）。以程式設定後，`value` 屬性的變更不再覆寫
+   * 目前選取的值（未選取為空字串）。以程式設定後，`value` 屬性的變更不再覆寫。
+   *
+   * 沒有對應的選項時（選項稍後才載入，或選取中的選項被移除）保留這個值：畫面上沒有選取任何項目、
+   * 表單不送出值（`required` 時為 `valueMissing`），對應的選項出現時自動選取，與 `<aui-select>` 相同
    */
   @property({ attribute: false })
   get value(): string {
@@ -234,6 +270,7 @@ export class AuiSegmented extends LitElement {
   /** @internal 自身 disabled 屬性或所屬 `<fieldset disabled>` 改變時由瀏覽器呼叫 */
   formDisabledCallback(disabled: boolean): void {
     this.formDisabled = disabled;
+    renderFormDisabledChange(this);
   }
 
   /** @internal 瀏覽器還原表單狀態（返回上一頁）時呼叫 */
@@ -267,6 +304,48 @@ export class AuiSegmented extends LitElement {
       return { flags: { valueMissing: true }, message: radioValueMissingMessage() };
     }
     return null;
+  }
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    this.optionObserver.connect();
+    this.readChildOptions();
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.optionObserver.disconnect();
+  }
+
+  /** 由直接子層的 `<option>` 產生選項；設定過 `options` 時不讀取 */
+  private readChildOptions(): void {
+    // 尚未連接時不讀（伺服器端渲染的元素沒有 querySelectorAll）：connectedCallback 會再讀一次
+    if (this.explicitOptions || !this.isConnected) return;
+    const elements = [...this.querySelectorAll<HTMLOptionElement>(':scope > option')];
+    // 沒有 <option> 也從未由它們產生過選項：不動（保留空清單的同一個陣列，避免多餘的更新）
+    if (!elements.length && !this.optionItems.length) return;
+    const items = elements.map((element) => {
+      // 與原生 <option> 相同的規則：value 沒寫時取文字、label 沒寫（或空字串）時取文字，文字的空白會被收合。
+      // 不直接讀 element.label：happy-dom 沒有實作
+      const text = (element.textContent ?? '').replace(/\s+/g, ' ').trim();
+      const item: SegmentedOption = {
+        value: element.getAttribute('value') ?? text,
+        label: element.getAttribute('label') || text,
+      };
+      if (element.hasAttribute('disabled')) item.disabled = true;
+      return item;
+    });
+    const unchanged =
+      items.length === this.optionItems.length &&
+      items.every((item, index) => {
+        const current = this.optionItems[index];
+        return (
+          item.value === current.value &&
+          item.label === current.label &&
+          Boolean(item.disabled) === Boolean(current.disabled)
+        );
+      });
+    if (!unchanged) this.applyOptions(items);
   }
 
   private applyValue(next: string): void {

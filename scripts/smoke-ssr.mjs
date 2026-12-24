@@ -30,7 +30,7 @@ const SERVER_RENDERED_TAGS = [
   'aui-footer',
 ];
 /** 升級前由 styles.css 預留高度、升級後高度不變的元件 */
-const RESERVED_HEIGHT_TAGS = ['aui-breadcrumb', 'aui-segmented'];
+const RESERVED_HEIGHT_TAGS = ['aui-breadcrumb', 'aui-segmented', 'aui-field', 'aui-input'];
 /** 延後 JS 的時間：足以讓瀏覽器先以伺服器輸出的 HTML 與 CSS 排版 */
 const SCRIPT_DELAY_MS = 1500;
 

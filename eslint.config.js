@@ -28,7 +28,8 @@ export default defineConfig(
   },
   {
     // Chai-based testing uses property expressions like expect(x).to.be.true
-    files: ['src/**/*.test.ts'],
+    // (*-suite.ts: shared suites under test-utils that several test files call)
+    files: ['src/**/*.test.ts', 'src/test-utils/**/*-suite.ts'],
     rules: {
       '@typescript-eslint/no-unused-expressions': 'off',
     },

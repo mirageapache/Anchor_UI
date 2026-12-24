@@ -1,4 +1,6 @@
 import { css } from 'lit';
+import { srOnlyStyles } from '../../internal/sr-only.js';
+import { fontUi } from '../../internal/fonts.js';
 
 /** 通知卡片 <aui-toast> */
 export const toastStyles = css`
@@ -18,7 +20,7 @@ export const toastStyles = css`
     box-sizing: border-box;
     width: 100%;
     padding: 12px 14px;
-    font-family: var(--font-ui, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+    font-family: ${fontUi};
     font-size: var(--text-sm, 0.875rem);
     line-height: var(--leading-normal, 1.5);
     color: var(--color-text-primary, #0f172a);
@@ -128,18 +130,7 @@ export const toastStyles = css`
     height: 16px;
   }
 
-  /* ─── 螢幕閱讀器專用文字 ─── */
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
+  ${srOnlyStyles}
 
   @keyframes toast-slide-in {
     from {

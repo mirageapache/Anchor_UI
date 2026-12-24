@@ -1,4 +1,6 @@
 import { css } from 'lit';
+import { srOnlyStyles } from '../../internal/sr-only.js';
+import { fontUi } from '../../internal/fonts.js';
 
 export const segmentedStyles = css`
   :host {
@@ -40,7 +42,7 @@ export const segmentedStyles = css`
     min-height: 32px;
     margin: 0;
     padding: 0 var(--space-ms, 12px);
-    font-family: var(--font-ui, 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+    font-family: ${fontUi};
     font-size: var(--text-sm, 0.875rem);
     font-weight: var(--weight-medium, 500);
     line-height: var(--leading-normal, 1.5);
@@ -99,18 +101,7 @@ export const segmentedStyles = css`
     visibility: hidden;
   }
 
-  /* ─── 螢幕閱讀器專用文字 ─── */
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
+  ${srOnlyStyles}
 
   @media (prefers-reduced-motion: reduce) {
     .segmented,
