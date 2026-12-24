@@ -237,6 +237,16 @@ describe('AuiField (<aui-field>)', () => {
       expect(part(field, 'copy-button')).to.exist;
     });
 
+    it('is not rendered for a switch or a checkbox, whose value is not what the user sees', async () => {
+      for (const tag of ['aui-switch', 'aui-checkbox']) {
+        const host = document.createElement('div');
+        host.innerHTML = `<aui-field label="Sync" copyable><${tag}>Sync</${tag}></aui-field>`;
+        const field = await fixture<AuiField>(host.firstElementChild as AuiField);
+        await settle(field);
+        expect(part(field, 'copy-button'), tag).to.be.null;
+      }
+    });
+
     it('copies the current value, including values set by code', async () => {
       const field = await fixture<AuiField>(html`
         <aui-field label="Token" copyable><aui-input value="first"></aui-input></aui-field>

@@ -4,6 +4,8 @@ import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { live } from 'lit/directives/live.js';
 import { FormControlController } from './form-control.js';
+import { renderFormDisabledChange } from './form-owner.js';
+import { NativeValidityController } from './native-validity.js';
 import { LightContentController } from './slot.js';
 
 /** 交給瀏覽器保存的表單狀態（返回上一頁、還原分頁時填回）：與提交的值分開，未勾選也要能還原 */
@@ -51,12 +53,17 @@ export abstract class CheckableElement extends LitElement {
   /** 表單參與（ElementInternals 或隱藏 input 退回方案） */
   private readonly formControl = new FormControlController(this, () => this.formResetCallback());
 
+  /** 驗證以內部的原生控制項為準，鏡像至 ElementInternals */
+  private readonly validation = new NativeValidityController(
+    this,
+    this.formControl.internals,
+    () => this.control,
+  );
+
   constructor() {
     super();
     // 文字由 slot 放入：框架的文字綁定不會觸發 slotchange，改以觀察 light DOM 決定是否顯示文字區與無障礙名稱
     new LightContentController(this);
-    // 驗證未通過時瀏覽器在 host 上分派 invalid（不冒泡）
-    this.addEventListener('invalid', this.handleInvalid);
     // 對 host 本身的啟動（外部 <label for>、el.click()）轉給內部控制項，與原生 checkbox 一樣會切換
     this.addEventListener('click', this.handleHostClick);
   }
@@ -66,18 +73,12 @@ export abstract class CheckableElement extends LitElement {
   /** 對應原生的 dirty checkedness：改動後 `checked` 屬性的變更不再覆寫目前狀態；`form.reset()` 時清除 */
   private dirty = false;
 
-  private customValidityMessage = '';
-
   @query('.control')
   private control?: HTMLInputElement;
 
   /** 由所屬 `<fieldset disabled>` 或自身 disabled 屬性決定的表單停用狀態 */
   @state()
   private formDisabled = false;
-
-  /** 曾被驗證擋下且尚未通過（見 handleInvalid） */
-  @state()
-  private userInvalid = false;
 
   /**
    * 目前是否勾選。以程式設定後，`checked` 屬性的變更不再覆寫（與原生 checkbox 相同）
@@ -152,55 +153,55 @@ export abstract class CheckableElement extends LitElement {
    * 驗證狀態（首次渲染前，於不支援 ElementInternals 的環境為 undefined）
    */
   get validity(): ValidityState | undefined {
-    return this.formControl.internals?.validity ?? this.control?.validity;
+    return this.validation.validity;
   }
 
   /**
    * 驗證失敗時的提示訊息
    */
   get validationMessage(): string {
-    return this.formControl.internals?.validationMessage ?? this.control?.validationMessage ?? '';
+    return this.validation.validationMessage;
   }
 
   /**
    * 是否參與表單驗證（停用時為 false）
    */
   get willValidate(): boolean {
-    return this.formControl.internals?.willValidate ?? this.control?.willValidate ?? false;
+    return this.validation.willValidate;
   }
 
   /**
    * 檢查是否通過驗證（失敗時分派 invalid 事件）
    */
   checkValidity(): boolean {
-    return this.formControl.internals?.checkValidity() ?? this.control?.checkValidity() ?? true;
+    return this.validation.checkValidity();
   }
 
   /**
    * 檢查是否通過驗證，失敗時於控制項旁顯示瀏覽器原生提示
    */
   reportValidity(): boolean {
-    return this.formControl.internals?.reportValidity() ?? this.control?.reportValidity() ?? true;
+    return this.validation.reportValidity();
   }
 
   /**
    * 設定自訂驗證錯誤訊息；傳入空字串即清除
    */
   setCustomValidity(message: string): void {
-    this.customValidityMessage = message;
-    this.syncValidity();
+    this.validation.setCustomValidity(message);
   }
 
   /** @internal 表單 reset 時還原為預設狀態 */
   formResetCallback(): void {
     this.dirty = false;
-    this.userInvalid = false;
+    this.validation.reset();
     this.applyChecked(this.defaultChecked);
   }
 
   /** @internal 自身 disabled 屬性或所屬 `<fieldset disabled>` 改變時由瀏覽器呼叫 */
   formDisabledCallback(disabled: boolean): void {
     this.formDisabled = disabled;
+    renderFormDisabledChange(this);
   }
 
   /** @internal 瀏覽器還原表單狀態（返回上一頁）時呼叫 */
@@ -236,7 +237,7 @@ export abstract class CheckableElement extends LitElement {
     // 驗證以內部控制項為準：先把狀態寫入控制項再同步，設定 checked 後立刻 checkValidity() 才是最新結果
     const control = this.control;
     if (control && control.checked !== this.currentChecked) control.checked = this.currentChecked;
-    this.syncValidity();
+    this.validation.sync();
     this.requestUpdate('checked', previous);
   }
 
@@ -248,29 +249,6 @@ export abstract class CheckableElement extends LitElement {
       this.currentChecked ? STATE_CHECKED : STATE_UNCHECKED,
     );
   }
-
-  /** 以內部原生控制項為唯一驗證來源，鏡像至 ElementInternals */
-  private syncValidity(): void {
-    const control = this.control;
-    if (!control) return;
-    control.setCustomValidity(this.customValidityMessage);
-    if (control.validity.valid || !control.willValidate) this.userInvalid = false;
-    const internals = this.formControl.internals;
-    if (!internals) return;
-    if (control.validity.valid || !control.willValidate) {
-      internals.setValidity({});
-    } else {
-      internals.setValidity(control.validity, control.validationMessage, control);
-    }
-  }
-
-  /**
-   * 驗證未通過（表單送出被擋下、checkValidity() / reportValidity()）：以錯誤狀態呈現，直到通過驗證或表單重設。
-   * 內部的控制項沒有表單擁有者，送出失敗時不會符合 `:user-invalid`
-   */
-  private handleInvalid = () => {
-    this.userInvalid = true;
-  };
 
   /** 來自 Shadow DOM 內部的點擊（文字、指示圖形、控制項）已由 <label> 處理，只轉送目標是 host 本身的點擊 */
   private handleHostClick = (event: MouseEvent) => {
@@ -299,13 +277,9 @@ export abstract class CheckableElement extends LitElement {
     }
   }
 
-  override updated(): void {
-    this.syncValidity();
-  }
-
   override render() {
     const isDisabled = this.isDisabled;
-    const isInvalid = this.invalid || this.userInvalid;
+    const isInvalid = this.invalid || this.validation.shown;
     const labelled = hasText(this);
     // 有文字時名稱來自文字；label（如 <aui-field> 的標題）改為描述的一部分，才不會沒有任何地方播報
     const context = labelled && this.label ? this.label : '';
@@ -338,7 +312,7 @@ export abstract class CheckableElement extends LitElement {
             ?required=${this.required}
             @input=${this.handleInput}
             @change=${this.handleChange}
-            @invalid=${this.handleInvalid}
+            @invalid=${this.validation.markInvalid}
           />
           ${this.renderIndicator()}
         </span>

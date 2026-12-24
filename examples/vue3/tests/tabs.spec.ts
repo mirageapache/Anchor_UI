@@ -4,7 +4,7 @@ import { defineComponent, h, nextTick, ref } from 'vue';
 import '@anchor-ui/core/tabs';
 import type { AuiTabs, TabsChangeDetail } from '@anchor-ui/core/tabs';
 
-/** Tabs 以 `:value` 加 `@aui-change` 綁定（README「表單雙向綁定」的依據）；分頁可由 v-for 渲染 */
+/** Tabs 以 `:value` 加 `@aui-change` 綁定（README「綁定表單元件」的依據）；分頁可由 v-for 渲染 */
 describe('Vue 3 + <aui-tabs>', () => {
   let wrapper: ReturnType<typeof mount> | undefined;
 

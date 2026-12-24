@@ -188,6 +188,8 @@
     "./tokens.css": "./dist/tokens.css",
     "./tokens": "./src/tokens/index.scss",
     "./reset": "./src/base/_reset.scss",
+    "./table": "./src/base/_table.scss",
+    "./undefined": "./src/base/_undefined.scss",
     "./package.json": "./package.json"
   },
   "sideEffects": [

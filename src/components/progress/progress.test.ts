@@ -110,6 +110,26 @@ describe('AuiProgress (<aui-progress>)', () => {
     }
   });
 
+  it('treats an empty or non-numeric value attribute as indeterminate and an empty max as 100', async () => {
+    // 後端範本輸出空值（value=""）時是載入中，不是 0%
+    const el = await fixture<AuiProgress>(html`<aui-progress value="" max=""></aui-progress>`);
+    expect(native(el).matches(':indeterminate')).to.be.true;
+    expect(native(el).max).to.equal(100);
+
+    el.setAttribute('value', '30');
+    await el.updateComplete;
+    expect(native(el).position).to.equal(0.3);
+
+    el.setAttribute('value', 'abc');
+    await el.updateComplete;
+    expect(native(el).matches(':indeterminate')).to.be.true;
+
+    el.setAttribute('value', '30');
+    el.removeAttribute('value');
+    await el.updateComplete;
+    expect(native(el).matches(':indeterminate')).to.be.true;
+  });
+
   it('stays indeterminate while the indeterminate property is set', async () => {
     const el = await fixture<AuiProgress>(
       html`<aui-progress value="0" indeterminate></aui-progress>`,

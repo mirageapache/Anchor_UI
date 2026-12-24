@@ -6,7 +6,7 @@ import '@anchor-ui/core/select';
 import type { AuiSelect } from '@anchor-ui/core/select';
 
 /**
- * <aui-select>：原生 <option> 由 @for 渲染，值以 [(ngModel)] + ngDefaultControl 雙向綁定（README「表單雙向綁定」的依據）
+ * <aui-select>：原生 <option> 由 @for 渲染，值以 [(ngModel)] + ngDefaultControl 雙向綁定（README「綁定表單元件」的依據）
  */
 @Component({
   selector: 'app-select-host',

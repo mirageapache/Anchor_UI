@@ -1,6 +1,9 @@
 import { css } from 'lit';
 import { fontUi } from '../../internal/fonts.js';
 
+/** 分頁列兩端漸層的長度（px）：把分頁捲進可視範圍時也要避開它（tabs.ts 的 reveal） */
+export const TAB_FADE_SIZE = 32;
+
 export const tabsStyles = css`
   :host {
     display: block;
@@ -15,11 +18,10 @@ export const tabsStyles = css`
 
   /* ─── 分頁列：單行，放不下時水平捲動（不換行，換行後分頁順序與選取的分頁難以辨認） ─── */
   .tablist {
-    /* 與 tabs.ts 的 FADE 相同 */
-    --fade-size: 32px;
-    --fade-dir: right;
-    --fade-start-pos: 0;
-    --fade-end-pos: 100%;
+    --_fade-size: ${TAB_FADE_SIZE}px;
+    --_fade-dir: right;
+    --_fade-start-pos: 0;
+    --_fade-end-pos: 100%;
 
     display: flex;
     /*
@@ -29,15 +31,15 @@ export const tabsStyles = css`
     contain: inline-size;
     overflow-x: auto;
     /* 焦點在漸層範圍內的分頁要捲到漸層之外 */
-    scroll-padding-inline: var(--fade-size);
+    scroll-padding-inline: var(--_fade-size);
     scrollbar-width: none;
     border-block-end: 1px solid var(--color-border, #e2e8f0);
   }
 
   :host(:dir(rtl)) .tablist {
-    --fade-dir: left;
-    --fade-start-pos: 100%;
-    --fade-end-pos: 0;
+    --_fade-dir: left;
+    --_fade-start-pos: 100%;
+    --_fade-end-pos: 0;
   }
 
   /*
@@ -48,29 +50,29 @@ export const tabsStyles = css`
     .tablist {
       mask:
         linear-gradient(black, black) no-clip subtract,
-        linear-gradient(to var(--fade-dir), black, transparent) var(--fade-start-pos) 0 /
-          var(--aui-tabs-fade-start) 100% no-repeat no-clip,
-        linear-gradient(to var(--fade-dir), transparent, black) var(--fade-end-pos) 0 /
-          var(--aui-tabs-fade-end) 100% no-repeat no-clip;
+        linear-gradient(to var(--_fade-dir), black, transparent) var(--_fade-start-pos) 0 /
+          var(--_aui-tabs-fade-start) 100% no-repeat no-clip,
+        linear-gradient(to var(--_fade-dir), transparent, black) var(--_fade-end-pos) 0 /
+          var(--_aui-tabs-fade-end) 100% no-repeat no-clip;
       animation:
         aui-tabs-fade-start linear both,
         aui-tabs-fade-end linear both;
       animation-timeline: scroll(self inline);
       animation-range:
-        0 var(--fade-size),
-        calc(100% - var(--fade-size)) 100%;
+        0 var(--_fade-size),
+        calc(100% - var(--_fade-size)) 100%;
     }
   }
 
   @keyframes aui-tabs-fade-start {
     to {
-      --aui-tabs-fade-start: var(--fade-size);
+      --_aui-tabs-fade-start: var(--_fade-size);
     }
   }
 
   @keyframes aui-tabs-fade-end {
     from {
-      --aui-tabs-fade-end: var(--fade-size);
+      --_aui-tabs-fade-end: var(--_fade-size);
     }
   }
 

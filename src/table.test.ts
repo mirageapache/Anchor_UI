@@ -58,6 +58,34 @@ const cell = (root: Element, selector: string) => getComputedStyle(root.querySel
 const alpha = (color: string) => Number(color.match(/[\d.]+/g)![3] ?? 1);
 const TRANSPARENT = 'rgba(0, 0, 0, 0)';
 
+/** 以瀏覽器把任一色彩字串轉成 sRGB 的 [r, g, b, a] */
+function rgba(color: string): number[] {
+  const canvas = document.createElement('canvas').getContext('2d')!;
+  canvas.fillStyle = color.trim();
+  canvas.fillRect(0, 0, 1, 1);
+  const [r, g, b, a] = canvas.getImageData(0, 0, 1, 1).data;
+  return [r, g, b, a / 255];
+}
+
+/** 半透明的前景色疊在不透明的底色上 */
+function blend(top: string, bottom: string): number[] {
+  const [r, g, b, a] = rgba(top);
+  const under = rgba(bottom);
+  return [r, g, b].map((value, index) => value * a + under[index] * (1 - a));
+}
+
+function contrast(text: string, background: number[]): number {
+  const luminance = ([r, g, b]: number[]) => {
+    const [R, G, B] = [r, g, b].map((value) => {
+      const c = value / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * R + 0.7152 * G + 0.0722 * B;
+  };
+  const [light, dark] = [luminance(rgba(text)), luminance(background)].sort((x, y) => y - x);
+  return (light + 0.05) / (dark + 0.05);
+}
+
 describe('.aui-table (styles.css)', () => {
   before(loadStyles);
   afterEach(() => setTheme('light', { transition: false }));
@@ -155,6 +183,34 @@ describe('.aui-table (styles.css)', () => {
       expect(cell(el, 'tbody tr:nth-child(1) td').backgroundColor).to.equal(TRANSPARENT);
     } finally {
       await resetMouse();
+    }
+  });
+
+  it('keeps secondary text at 4.5:1 or more on the hovered row, and takes --aui-table-hover-color', async () => {
+    for (const theme of ['light', 'dark'] as const) {
+      setTheme(theme, { transition: false });
+      const el = await fixture<HTMLTableElement>(table('aui-table--hover', 2));
+      const row = el.querySelector('tbody tr')!;
+      const td = row.querySelector('td')!;
+      td.style.color = 'var(--color-text-secondary)';
+      const rect = row.getBoundingClientRect();
+      try {
+        await sendMouse({
+          type: 'move',
+          position: [Math.round(rect.left + 20), Math.round(rect.top + rect.height / 2)],
+        });
+        const base = getComputedStyle(document.documentElement).getPropertyValue('--color-base');
+        const ratio = contrast(
+          getComputedStyle(td).color,
+          blend(getComputedStyle(td).backgroundColor, base),
+        );
+        expect(ratio, theme).to.be.at.least(4.5);
+
+        el.style.setProperty('--aui-table-hover-color', 'rgb(255, 0, 0)');
+        expect(getComputedStyle(td).backgroundColor).to.equal('rgb(255, 0, 0)');
+      } finally {
+        await resetMouse();
+      }
     }
   });
 
@@ -318,6 +374,28 @@ describe('.aui-table (styles.css)', () => {
       await new Promise((resolve) => requestAnimationFrame(resolve));
       const headerBottom = region.querySelector('thead')!.getBoundingClientRect().bottom;
       expect(target.querySelector('a')!.getBoundingClientRect().top).to.be.at.least(headerBottom);
+    });
+
+    it('reserves the height of a compact header, and of one with a larger font set on the wrapper', async () => {
+      for (const [modifiers, style] of [
+        ['aui-table--compact', ''],
+        ['', '--aui-table-font-size: 20px'],
+      ]) {
+        const region = await fixture<HTMLElement>(html`
+          <div
+            class="aui-table-scroll"
+            tabindex="0"
+            style="--aui-table-max-height: 160px; ${style}"
+          >
+            ${table(modifiers, 20)}
+          </div>
+        `);
+        const headerHeight = region.querySelector('thead')!.getBoundingClientRect().height;
+        expect(
+          parseFloat(getComputedStyle(region).scrollPaddingBlockStart),
+          modifiers || style,
+        ).to.equal(headerHeight);
+      }
     });
 
     it('has no height limit by default', async () => {

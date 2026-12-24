@@ -36,8 +36,8 @@ const BASELINES = {
   menu: 11532, // TASK-506（含相依的 Popover 與 @floating-ui/dom）
   breadcrumb: 2308, // TASK-507；TASK-604 訊息表與 LocaleController（原 1669）
   'page-header': 2693, // TASK-601（不依賴其他元件）
-  switch: 4107, // 表單開關（含共用的 internal/checkable 與 form-control）
-  checkbox: 4249, // 核取方塊（含共用的 internal/checkable 與 form-control）
+  switch: 4477, // 驗證改由共用的 NativeValidityController 處理（實測；原 4107）；表單開關（含共用的 internal/checkable 與 form-control）
+  checkbox: 4677, // 驗證改由共用的 NativeValidityController 處理（實測；原 4249）；核取方塊（含共用的 internal/checkable 與 form-control）
   select: 5397, // 尺寸變數 --aui-select-*（原 4944）；下拉選單（原生 <select> 加自訂面板樣式；含共用的 form-control）
   spinner: 1974, // 載入指示（共用 internal/spinner 的圖形）
   progress: 2642, // 進度條（原生 <progress>）

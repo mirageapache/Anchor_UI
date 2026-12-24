@@ -44,8 +44,117 @@ function probe(tag: string, container: HTMLElement): HTMLElement {
 
 const height = (element: Element) => element.getBoundingClientRect().height;
 
+/**
+ * 在不載入任何 JS 的 iframe 裡排版同一段標記：裡面的元件不會升級，量到的就是升級前實際的版面
+ *（虛擬元素、子元素的規則也都生效，探測元素做不到）。回傳放標記的容器。
+ */
+async function pendingLayout(markup: string, wrapperStyle = ''): Promise<HTMLElement> {
+  const frame = document.createElement('iframe');
+  frame.dataset.pendingLayout = '';
+  frame.style.cssText = 'width: 600px; height: 400px; border: 0';
+  frame.srcdoc = `<!doctype html><link rel="stylesheet" href="/dist/styles.css">
+    <body style="margin: 0"><div id="box" style="width: 400px; ${wrapperStyle}">${markup}</div></body>`;
+  const loaded = new Promise((resolve) => frame.addEventListener('load', resolve, { once: true }));
+  document.body.append(frame);
+  await loaded;
+  return frame.contentDocument!.getElementById('box')!;
+}
+
+/** 元素相對於容器頂端的位置 */
+const offsetIn = (element: Element, container: Element) =>
+  element.getBoundingClientRect().top - container.getBoundingClientRect().top;
+
 describe('layout before upgrade (styles.css)', () => {
   before(loadStyles);
+
+  afterEach(() => {
+    for (const frame of document.querySelectorAll('iframe[data-pending-layout]')) frame.remove();
+  });
+
+  it('reserves the height of an input, single-line and multiline', async () => {
+    const markup = '<aui-input></aui-input><aui-input multiline></aui-input>';
+    for (const style of ['', '--aui-input-padding-block: 6px; --aui-input-font-size: 16px']) {
+      const wrapper = await fixture<HTMLDivElement>(
+        html`<div style="width: 400px; ${style}"></div>`,
+      );
+      wrapper.innerHTML = markup;
+      const upgraded = [...wrapper.querySelectorAll('aui-input')];
+      await Promise.all(upgraded.map((input) => input.updateComplete));
+      const pending = [...(await pendingLayout(markup, style)).querySelectorAll('aui-input')];
+      expect(pending.map(height), style || 'default').to.deep.equal(upgraded.map(height));
+      expect(height(pending[0])).to.equal(style ? 38 : 47);
+    }
+  });
+
+  it('shows the label and description of a field, so its control does not move', async () => {
+    const cases = [
+      '<aui-field label="Name" description="Shown below"><aui-input></aui-input></aui-field>',
+      '<aui-field label="Name"><aui-input></aui-input></aui-field>',
+      '<aui-field description="Shown below"><aui-input></aui-input></aui-field>',
+      '<aui-field clearable><aui-input></aui-input></aui-field>',
+      '<aui-field><aui-input></aui-input></aui-field>',
+      `<aui-field label="${'A long label that wraps '.repeat(6)}"><aui-input></aui-input></aui-field>`,
+    ];
+    for (const markup of cases) {
+      const wrapper = await fixture<HTMLDivElement>(html`<div style="width: 400px"></div>`);
+      wrapper.innerHTML = markup;
+      const field = wrapper.querySelector('aui-field')!;
+      await field.updateComplete;
+      await field.querySelector('aui-input')!.updateComplete;
+      const pending = (await pendingLayout(markup)).querySelector('aui-field')!;
+      const label = markup.slice(0, 60);
+      expect(height(pending), label).to.equal(height(field));
+      expect(offsetIn(pending.querySelector('aui-input')!, pending), label).to.equal(
+        offsetIn(field.querySelector('aui-input')!, field),
+      );
+    }
+    // 含標題與描述：32px 標題列 + 4px + 47px 輸入框 + 4px + 18px 描述
+    const full = (await pendingLayout(cases[0])).querySelector('aui-field')!;
+    expect(height(full)).to.equal(105);
+    expect(getComputedStyle(full, '::before').content).to.equal('"Name"');
+  });
+
+  it('lays out tabs like the upgraded component', async () => {
+    const markup = `<aui-tabs>
+      <button slot="tab">First</button><button slot="tab">Second</button>
+      <div>Panel one</div><div>Panel two</div>
+    </aui-tabs><p style="margin: 0">after</p>`;
+    const wrapper = await fixture<HTMLDivElement>(html`<div style="width: 400px"></div>`);
+    wrapper.innerHTML = markup;
+    const tabs = wrapper.querySelector('aui-tabs')!;
+    await tabs.updateComplete;
+    const pendingBox = await pendingLayout(markup);
+    const pending = pendingBox.querySelector('aui-tabs')!;
+    expect(height(pending)).to.equal(height(tabs));
+    expect(offsetIn(pending.querySelector('div')!, pending)).to.equal(
+      offsetIn(tabs.querySelector('div')!, tabs),
+    );
+    expect(offsetIn(pendingBox.querySelector('p')!, pendingBox)).to.equal(
+      offsetIn(wrapper.querySelector('p')!, wrapper),
+    );
+    const box = (element: Element) => {
+      const { width, height: blockSize } = element.getBoundingClientRect();
+      return `${Math.round(width)}x${blockSize}`;
+    };
+    expect(box(pending.querySelector('button')!)).to.equal(box(tabs.querySelector('button')!));
+    expect(pending.getBoundingClientRect().width).to.equal(400);
+  });
+
+  it('keeps the height of a select that has no options yet', async () => {
+    const wrapper = await fixture<HTMLDivElement>(html`
+      <div>
+        <aui-select></aui-select>
+        <aui-select><option value="a">A</option></aui-select>
+        <div style="--aui-select-padding-block: 6px; --aui-select-font-size: 16px">
+          <aui-select></aui-select>
+        </div>
+      </div>
+    `);
+    const [empty, filled, compact] = wrapper.querySelectorAll('aui-select');
+    await compact.updateComplete;
+    expect(height(empty)).to.equal(height(filled)).and.to.equal(47);
+    expect(height(compact)).to.equal(38);
+  });
 
   it('reserves the height of a segmented control', async () => {
     const wrapper = await fixture<HTMLDivElement>(html`
@@ -146,7 +255,8 @@ describe('layout before upgrade (styles.css)', () => {
       .flatMap((styleSheet) => [...styleSheet.cssRules])
       .find(
         (candidate): candidate is CSSStyleRule =>
-          candidate instanceof CSSStyleRule && candidate.selectorText.includes('aui-tabs'),
+          candidate instanceof CSSStyleRule &&
+          candidate.selectorText.includes('aui-tabs:not(:defined, :has('),
       )!;
     expect(rule.style.display).to.equal('none');
     // 沒有 customElements 登錄的文件：其中的自訂元素標籤一律不是 :defined
@@ -250,6 +360,9 @@ describe('layout before upgrade (styles.css)', () => {
       'aui-switch',
       'aui-checkbox',
       'aui-select',
+      'aui-input',
+      'aui-field',
+      'aui-tabs',
       'aui-spinner',
       'aui-progress',
     ]) {

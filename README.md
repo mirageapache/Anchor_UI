@@ -85,6 +85,7 @@ import '@anchor-ui/core/styles.css';
 
 - `styles.css` 已包含 tokens，不需要再載入 `tokens.css`。
 - SCSS 專案也可改用原始碼：`@use '@anchor-ui/core/tokens';`、`@use '@anchor-ui/core/reset';`。
+  已有自己的 reset、只載入 `tokens.css` 的專案可以單獨引用表格樣式與元件升級前的版面規則：`@use '@anchor-ui/core/table';`、`@use '@anchor-ui/core/undefined';`。
 - TypeScript 專案若對 CSS import 報 `TS2882`（找不到型別宣告），代表缺少 `/// <reference types="vite/client" />`；Vite 範本預設已有（`src/vite-env.d.ts`）。
 
 ### 4. 載入字型
@@ -117,7 +118,7 @@ import '@fontsource/jetbrains-mono/400.css';
 />
 ```
 
-**中文字型**：中日韓字元使用 `--font-cjk`，預設為各平台內建的繁體中文字型（`'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei'`），不需要另外載入。
+**中文字型**：中日韓字元使用 `--font-cjk`，預設為各平台內建的繁體中文字型（`'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei UI', 'Microsoft JhengHei'`），不需要另外載入。
 其他語系的網站在 `:root` 覆寫這個變數（寫在載入 `styles.css` / `tokens.css` 之後）：
 
 ```css
@@ -308,7 +309,7 @@ import '@anchor-ui/core/dropzone';
 
 - **數值欄位**：`<aui-input type="number" min="1" max="50">`。`value` 仍是字串（`v-model` 得到字串，需要數字時用 `v-model.number` 或讀取元素的 `valueAsNumber`）；未設定 `step` 時只接受整數，小數請設定 `step="0.1"` 或 `step="any"`。
 - 也可以直接放在原生 `<form>` 中：值會隨表單提交，`required` 等驗證、`form.reset()` 與 `<fieldset disabled>` 皆有效，單行輸入框按 Enter 會送出表單。
-- Angular 的驗證器（如 `required`）、touched 狀態與 `control.disable()` 皆可運作；其他事件請直接綁定原生 `(change)` 或 `aui-` 前綴的自訂事件。
+- Angular 的驗證器（如 `required`）、touched 狀態與 `control.disable()` / `enable()` 皆可運作；元件自己的範圍驗證（`min` / `max` 的 `validity.rangeOverflow` 等）不會傳到 Angular 的控制項，數值範圍請另外加 `Validators.min` / `Validators.max`；其他事件請直接綁定原生 `(change)` 或 `aui-` 前綴的自訂事件。
 - 與原生 `<input>` 相同，同一個元素不可同時設定 `value` 屬性與 `v-model`。
 - 在 happy-dom、jsdom 等測試環境中，表單元件會改以 light DOM 的隱藏 `<input>` 提交值（happy-dom 沒有 `attachInternals`；jsdom 的 `ElementInternals` 只有 `role` 等無障礙屬性，沒有 `setFormValue`），不需另外設定。提交、`form.reset()` 與 `<aui-button type="submit">` / `"reset"` 都能運作，但表單的驗證（`form.checkValidity()`、送出前的檢查）不包含元件：`required` 等驗證請以元件本身的 `checkValidity()` / `validity` 測試，送出被擋下的行為請在真實瀏覽器驗證。
 - 以 Vitest + happy-dom 測試 Angular 時，zone.js 無法正確包裝 happy-dom 的 `MutationObserver`，需在 zone.js 之前載入修正（參考 [`examples/angular/src/test-setup-happy-dom.ts`](examples/angular/src/test-setup-happy-dom.ts)）。happy-dom 也不會把 Shadow DOM 內的事件 retarget 到元件本身，輸入法組字這類依賴 `event.target` 的行為請在真實瀏覽器驗證。
@@ -394,7 +395,7 @@ aui-card:not(:defined) {
 - **以 property 傳入內容的元件**：Segmented 的 `options`、Breadcrumb 的 `items`、Footer 的 `columns` 只在瀏覽器端套用，元件升級前是空的。
   `styles.css` 已為它們預留升級後的高度（Segmented 40px、Breadcrumb 一行、Footer 貼齊頁面底部），載入時下方內容不會被推開。
   內容較多時以 CSS 變數調整：例如窄螢幕上會換成兩行的階層導覽設定 `--aui-breadcrumb-reserved-height: calc(2 * var(--text-sm) * var(--leading-normal))`，沒有 `items` 時（例如首頁）不要輸出 `<aui-breadcrumb>` 或設為 `0`，
-  頁尾下方還有內容時設定 `--aui-footer-reserved-height`（預設不預留）。`<aui-spinner>`、`<aui-progress>`、`<aui-select>`、`<aui-switch>`、`<aui-checkbox>` 同樣預留了升級後的大小。只載入 `tokens.css` 的專案可以自行加上同樣的規則：
+  頁尾下方還有內容時設定 `--aui-footer-reserved-height`（預設不預留）。`<aui-spinner>`、`<aui-progress>`、`<aui-input>`、`<aui-select>`、`<aui-switch>`、`<aui-checkbox>` 同樣預留了升級後的大小（多行的 `<aui-input multiline>` 以預設的 3 列預留，`rows` 不同時設定 `--aui-input-reserved-height`）；`<aui-field>` 的 `label` / `description` 在升級前先以相同的樣式顯示，裡面的控制項不會移動。只載入 `tokens.css` 的 SCSS 專案可以 `@use '@anchor-ui/core/undefined';`，或自行加上同樣的規則：
 
 ```css
 :where(aui-segmented:not(:defined, [hidden])) {
@@ -409,6 +410,9 @@ aui-card:not(:defined) {
 ```
 
 Segmented 的寬度依選項而定無法預留：與它同一行的後續內容升級時仍會水平移動，建議讓它單獨一行或放在固定寬度的容器中。
+
+- **以子元素宣告內容的元件**：`<aui-select>`、`<aui-segmented>` 的 `<option>` 在升級前隱藏（否則會先以文字顯示）。
+  `<aui-tabs>` 在升級前先排成升級後的版面（分頁一列、分隔線、面板），高度不變，並且只顯示第一個面板；選取的不是第一個分頁時，請在伺服器輸出的未選取面板上先寫 `hidden`（元件升級後會自行管理）。
 
 - **伺服器的 Host 檢查**：Angular 19.2 起，SSR 伺服器只接受 `angular.json` 的 `security.allowedHosts` 中列出的 Host，其他 Host 的請求會改為客戶端渲染（伺服器 log 出現 `Header "host" … is not allowed`），與元件庫無關。
 
@@ -469,8 +473,9 @@ Segmented 的寬度依選項而定無法預留：與它同一行的後續內容�
 - `.aui-table`：寬度填滿容器，欄標題有底色，列與列之間有分隔線。修飾類別：`aui-table--striped`（隔列底色）、`aui-table--hover`（滑鼠所在的列）、`aui-table--compact`（較小的內距）、`aui-table--nowrap`（儲存格不換行，搭配捲動容器）。
 - `.aui-table__numeric`：加在數值欄的 `<th>` / `<td>` 上，靠右對齊並使用等寬數字。
 - `.aui-table-scroll`：外框、圓角與捲動。欄位放不下時水平捲動；設定 `--aui-table-max-height` 後可垂直捲動，欄標題固定在頂端。鍵盤使用者要能捲動它，請加上 `tabindex="0"`、`role="region"` 與名稱（`aria-labelledby` 指向 `<caption>`，或 `aria-label`）。
-- 內距與字級：`--aui-table-cell-padding-block`（預設 12px）、`--aui-table-cell-padding-inline`（預設 16px）、`--aui-table-font-size`（預設 `--text-sm`）。個別儲存格的樣式用一個 class 就能覆寫。
-- 隔列底色可用 `--aui-table-stripe-color` 指定。樣式只套用到表格自己的儲存格，放在儲存格裡的另一個 `<table>` 不受影響。
+- 內距與字級：`--aui-table-cell-padding-block`（預設 12px）、`--aui-table-cell-padding-inline`（預設 16px）、`--aui-table-font-size`（預設 `--text-sm`）。有捲動容器時請寫在 `.aui-table-scroll` 上（會繼承到表格），它為固定表頭預留的捲動距離才會跟著改變；多列的欄標題請自行設定 `scroll-padding-block-start`。個別儲存格的樣式用一個 class 就能覆寫。
+- 隔列與滑過的列的底色可用 `--aui-table-stripe-color`、`--aui-table-hover-color` 指定。樣式只套用到表格自己的儲存格，放在儲存格裡的另一個 `<table>` 不受影響。
+- 表格裡的次要文字請用 `--color-text-secondary`：`--color-text-muted` 在條紋列與滑過的列上對比低於 4.5:1。
 - `.aui-table-scroll` 放在 flex / grid 項目裡時，該項目需要 `min-width: 0`，否則表格的最小寬度會把版面撐開。列印時不捲動，整張表格都會印出。
 - 排序、分頁、選取列等行為請由專案自行實作（排序按鈕放在 `<th>` 裡，`aria-sort` 寫在該 `<th>` 上）；窄螢幕改成卡片式排列也不在範圍內。
 

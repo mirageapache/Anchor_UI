@@ -13,7 +13,7 @@
   /* 字型家族 (Font Families) */
   /* 中日韓字型：預設為繁體中文。其他語系的網站在 :root 覆寫這個變數即可（須與 tokens 同一層，子層覆寫不會影響 --font-ui）， */
   /* 例如簡體中文 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei'；日文 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI'。 */
-  --font-cjk: 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei';
+  --font-cjk: 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei UI', 'Microsoft JhengHei';
 
   /* 順序：拉丁字型 → 中日韓字型 → 系統字型。system-ui 會自行處理中日韓字元（依系統語系挑選，可能是簡體或日文字形）， */
   /* 所以排在 --font-cjk 之後。元件樣式的退回值在 src/internal/fonts.ts，須與這裡相同（fonts.test.ts 會比對）。 */

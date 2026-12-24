@@ -9,7 +9,7 @@ import { css } from 'lit';
  *   `system-ui` 若排在 `--font-cjk` 之前，中文會交給系統依語系挑選（可能是簡體或日文字形），`--font-cjk` 就不會被用到。
  * - 等寬字型在 `--font-cjk` 之前列出各平台的等寬字型，否則未載入 JetBrains Mono 時英數字會落到非等寬的中文字型。
  */
-export const fontCjk = css`var(--font-cjk, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei')`;
+export const fontCjk = css`var(--font-cjk, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei UI', 'Microsoft JhengHei')`;
 
 export const fontUi = css`var(--font-ui, 'Inter', 'Segoe UI', Roboto, ${fontCjk}, system-ui, -apple-system, sans-serif)`;
 

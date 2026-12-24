@@ -1,19 +1,9 @@
 import { LitElement, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 import { localeStrings, LocaleController } from '../../internal/locale.js';
+import { nullableNumberConverter, toFiniteNumber } from '../../internal/number.js';
 import { progressStrings } from '../../locales/zh-tw.js';
 import { progressStyles } from './progress.styles.js';
-
-/**
- * 框架可能把範本裡的靜態屬性（`value="40"`）當成 property 以字串傳入，不經過 Lit 的屬性轉換：
- * 數字與可轉成數字的字串都接受，其餘（null、空白、非數字）回傳 null。
- */
-function toNumber(input: unknown): number | null {
-  if (typeof input === 'number') return Number.isFinite(input) ? input : null;
-  if (typeof input !== 'string' || !input.trim()) return null;
-  const parsed = Number(input);
-  return Number.isFinite(parsed) ? parsed : null;
-}
 
 /**
  * Anchor UI — Progress 元件 (`<aui-progress>`)
@@ -43,17 +33,20 @@ function toNumber(input: unknown): number | null {
 export class AuiProgress extends LitElement {
   static override styles = progressStyles;
 
-  /** 目前的進度（0 到 `max`）；`null`（沒有 `value` 屬性）或不是數字時為不確定狀態 */
-  @property({ type: Number })
+  /**
+   * 目前的進度（0 到 `max`）；`null`（沒有 `value` 屬性）、空白或不是數字時為不確定狀態。
+   * 也接受可轉成數字的字串（框架可能把範本裡的靜態屬性當成 property 傳入）
+   */
+  @property({ converter: nullableNumberConverter })
   value: number | null = null;
 
   /** 不論 `value` 為何都顯示為不確定狀態 */
   @property({ type: Boolean, reflect: true })
   indeterminate = false;
 
-  /** 完成時的數值，必須大於 0 */
-  @property({ type: Number })
-  max = 100;
+  /** 完成時的數值，必須大於 0（空白、不是數字或不大於 0 時為 100） */
+  @property({ converter: nullableNumberConverter })
+  max: number | null = 100;
 
   /** 無障礙名稱，預設為訊息表的「進度」 */
   @property({ type: String })
@@ -66,9 +59,9 @@ export class AuiProgress extends LitElement {
   }
 
   override render() {
-    const max = toNumber(this.max) ?? 0;
+    const max = toFiniteNumber(this.max) ?? 0;
     const safeMax = max > 0 ? max : 100;
-    const current = this.indeterminate ? null : toNumber(this.value);
+    const current = this.indeterminate ? null : toFiniteNumber(this.value);
     const value = current === null ? nothing : Math.min(Math.max(current, 0), safeMax);
     const label =
       String(this.label ?? '').trim() || localeStrings('progress', progressStrings).label;
