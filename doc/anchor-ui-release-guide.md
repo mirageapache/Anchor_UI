@@ -30,6 +30,9 @@
 | Phase 6 | `v1.2.0-beta`   | ✅ 已發布（PR #71，最後一次由 release-please 發布，tag 指向合併 commit `0accaf2`）                             |
 | Phase 6 | `v1.2.0-beta.1` | ✅ 已發布（第一次以推送 tag 發布，tag 在 `develop` 的 commit `e370a2b`；元件程式碼與 `v1.2.0-beta` 相同）      |
 | Phase 6 | `v1.2.0`        | ✅ 已發布（業務專案驗證 `v1.2.0-beta.1` 通過，PR #80 合併後在 `main` 推送 tag，tag 指向合併 commit `66461d3`） |
+| 1.3.0   | `v1.3.0-beta`   | ✅ 已發布（PR #84，tag 在 `develop` 的合併 commit `6451bdb`）                                                  |
+| 1.3.0   | `v1.3.0-beta.1` | ✅ 已發布（PR #85、#86：code review 與業務專案整合測試的修正，tag 在 `develop` 的合併 commit `3917e24`）       |
+| 1.3.0   | `v1.3.0`        | ✅ 已發布（業務專案驗收 `v1.3.0-beta.1` 通過，PR #87 合併後在 `main` 推送 tag，tag 指向合併 commit `e3dd7ed`） |
 
 - Git Tag 名稱為 `v` + 版號。預覽版一律帶編號：`v1.3.0-beta.1`、`v1.3.0-beta.2`…（`v1.2.0-beta` 之前沿用 release-please 的 `-beta`、`-beta.1` 命名，`-beta` 視為第 0 個）。
 - 不使用建置資訊（`+…`）：套件管理器比較版本時會忽略它。

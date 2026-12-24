@@ -27,9 +27,9 @@
 2. 以新版本的 tarball 網址重新安裝（把兩處版號換成新版本）：
 
    ```bash
-   npm install https://github.com/mirageapache/Anchor_UI/releases/download/v1.2.0/anchor-ui-core-1.2.0.tgz
+   npm install https://github.com/mirageapache/Anchor_UI/releases/download/v1.3.0/anchor-ui-core-1.3.0.tgz
    # 或
-   pnpm add https://github.com/mirageapache/Anchor_UI/releases/download/v1.2.0/anchor-ui-core-1.2.0.tgz
+   pnpm add https://github.com/mirageapache/Anchor_UI/releases/download/v1.3.0/anchor-ui-core-1.3.0.tgz
    ```
 
    以網址安裝的相依不會被 `npm update` 自動升級，版本完全由網址決定。
@@ -48,11 +48,10 @@
 
 ## 三、各版本注意事項
 
-### 下一版（尚未發布）
+### `1.3.0`
 
-> 發布時改為實際版號。
-
-只有文件補充，沒有程式變更：
+正式版。元件程式碼與 `1.3.0-beta.1` 相同，只多了下面兩項文件補充；從 `1.2.0` 升級時，
+請一併閱讀下方 `1.3.0-beta.1` 與 `1.3.0-beta` 兩個段落（新增的功能與行為變更都列在那裡），沒有不相容的變更。
 
 - `@anchor-ui/core/undefined` 與 `/table` 是全域樣式，請放在全域的樣式檔，不要放在 Angular 的元件樣式或 Vue 的 `<style scoped>`
   （選擇器會被限定在該元件的範本，兩者合計約 7 kB 也會超過 Angular 單一元件樣式的預設預算）。
