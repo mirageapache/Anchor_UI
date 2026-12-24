@@ -58,6 +58,11 @@
   `<aui-switch>`、`<aui-checkbox>`、`<aui-button>`）：先前元件外觀與 `disabled` 都顯示可用，內部的控制項卻停在停用狀態，
   要等下一次重新渲染才恢復。Angular 的 `control.enable()` / `form.enable()` 走的就是 property，表單停用再啟用後整組欄位無法輸入。
   這是 `1.3.0-beta` 之前就有的問題；jsdom / happy-dom 沒有 `formDisabledCallback`，在那裡測不出來。
+- **輸入框與下拉選單的邊框變深**（WCAG 1.4.11 非文字對比）：`<aui-input>`、`<aui-select>` 的邊框改用新的 token
+  `--color-control-border`（淺色 `#7c8ca2`、深色 `#8494ab`），與相鄰底色達 3:1 以上（原本的 `--color-border` 只有 1.18:1 / 1.72:1）。
+  `--color-border` 本身沒有變，卡片、分隔線等維持原樣。想維持舊外觀可在 `:root` 設定 `--color-control-border: var(--color-border)`；
+  有畫面截圖比對的專案需要更新基準圖。專案自己的 `tokens` 覆寫檔若逐一列出色彩 token，請補上這一個。
+- **深色主題下 `<aui-switch>` 關閉時的軌道略暗**（`#94a3b8` → `#8494ab`）：白色滑塊對軌道的對比由 2.56:1 提高到 3.09:1；淺色主題不變。
 - **元件升級前（SSR、延後載入）的版面不再跳動**，需載入 `styles.css`（或 `@use '@anchor-ui/core/undefined'`）：
   `<aui-input>` 預留升級後的高度（原為 0；多行以 3 列預留，可用 `--aui-input-reserved-height` 調整）；
   `<aui-field>` 的 `label` / `description` 先以 `::before` / `::after` 顯示；`<aui-tabs>` 先排成升級後的版面（原本升級時高度會增加約 35px）。

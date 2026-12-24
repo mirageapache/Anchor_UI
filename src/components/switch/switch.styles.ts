@@ -8,7 +8,11 @@ export const switchStyles = css`
     width: 40px;
     height: 24px;
     padding: 3px;
-    background: var(--color-neutral, #64748b);
+    /*
+     * 關閉時的軌道：白色滑塊須與它達 3:1（WCAG 1.4.11）。--color-neutral 在深色主題是較亮的 Slate-400（2.56:1），
+     * 改用兩個主題都夠深的 --color-text-muted（淺色同為 #64748b，深色 #8494ab：滑塊 3.09:1、對底色 4.74:1）
+     */
+    background: var(--color-text-muted, #64748b);
     border: 1px solid transparent;
     border-radius: var(--radius-pill, 9999px);
   }
