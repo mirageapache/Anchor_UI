@@ -1,0 +1,3 @@
+export * from './tabs.js';
+export * from './tabs.types.js';
+//# sourceMappingURL=index.d.ts.map
