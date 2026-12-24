@@ -1,1 +1,0 @@
-import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";function t(e){if(typeof e==`number`)return Number.isFinite(e)?e:null;if(typeof e!=`string`||!e.trim())return null;let t=Number(e);return Number.isFinite(t)?t:null}var n,r;function i(){return(i=e((()=>{n={fromAttribute:e=>t(e)??void 0},r={fromAttribute:e=>t(e)}})))()}export{t as i,r as n,n as r,i as t};
