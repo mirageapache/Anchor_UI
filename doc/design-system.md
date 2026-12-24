@@ -93,6 +93,7 @@
   --color-surface-plus: #ffffff; // 卡片背景 (浮凸一階)
   --color-border: #e2e8f0; // 分隔線、一般邊框 (Slate-200)
   --color-ghost-border: #cbd5e1; // Ghost 按鈕邊框 (Slate-300，確保清晰度)
+  --color-control-border: #7c8ca2; // 表單控制項邊框（輸入框、下拉選單）：與相鄰底色 3:1 以上 (WCAG 1.4.11)
   --color-output-bg: #f0fdf4; // 成功輸出框淺綠底色 (Emerald-50)
   --color-output-placeholder: var(--color-text-muted);
   --color-error-bg: #fef2f2; // 錯誤輸出框淺紅底色 (Red-50)
@@ -205,6 +206,7 @@
   --color-surface-plus: #334155; // Slate-700 (卡片背景)
   --color-border: #334155;
   --color-ghost-border: #475569;
+  --color-control-border: #8494ab; // 表單控制項邊框：--color-base 上 4.74:1
   --color-output-bg: #064e3b; // 深翠綠底色
   --color-output-placeholder: #6ee7b7; // Emerald-300: 清晰翠綠提示 (WCAG AA 6.38:1)
   --color-error-bg: #450a0a; // 深紅底色
