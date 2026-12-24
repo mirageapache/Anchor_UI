@@ -11,6 +11,17 @@ import { SegmentedOption } from './segmented.types.js';
  * `form.reset()` 與 `<fieldset disabled>`；不支援 ElementInternals 時退回以 light DOM 隱藏 input 提交。
  * 使用者改變選取時於 host 分派 `input` 與 `change`，觸發時 `value` 已更新。
  *
+ * 選項有兩種給法：`options` 屬性（資料），或直接寫原生的 `<option>` 子元素（與 `<aui-select>` 相同）：
+ *
+ * ```html
+ * <aui-segmented value="encode">
+ *   <option value="encode">Encode</option>
+ *   <option value="decode">Decode</option>
+ * </aui-segmented>
+ * ```
+ *
+ * 設定過 `options` 之後以它為準，不再讀取 `<option>`。
+ *
  * @element aui-segmented
  *
  * @csspart base - 膠囊軌道（radiogroup）
@@ -42,15 +53,24 @@ export declare class AuiSegmented extends LitElement {
     /** 由所屬 `<fieldset disabled>` 或自身 disabled 屬性決定的表單停用狀態 */
     private formDisabled;
     private optionItems;
+    /** 是否設定了 `options`（null / undefined 以外的值）：設定時不讀取 light DOM 的 `<option>` */
+    private explicitOptions;
+    /** 宣告式選項在 light DOM：增減、文字與屬性變更時重新讀取 */
+    private readonly optionObserver;
     /**
      * 選項清單；於 HTML 中可用 JSON 字串設定 `options` 屬性。
-     * 非陣列（如框架首幀綁定的 null / undefined、格式錯誤的 JSON 屬性）視為空清單，非物件的項目會被略過，
+     * 設為 null / undefined（如框架首幀的綁定、移除屬性）代表沒有設定，改由直接子層的 `<option>` 產生選項；
+     * 其他非陣列的值（如格式錯誤的 JSON 屬性）視為空清單，非物件的項目會被略過，
      * 非字串的 `value`（如數字）會轉為字串。不需修正時保留原本的陣列
      */
     get options(): SegmentedOption[];
-    set options(next: SegmentedOption[]);
+    set options(next: SegmentedOption[] | null | undefined);
+    private applyOptions;
     /**
-     * 目前選取的值（未選取為空字串）。以程式設定後，`value` 屬性的變更不再覆寫
+     * 目前選取的值（未選取為空字串）。以程式設定後，`value` 屬性的變更不再覆寫。
+     *
+     * 沒有對應的選項時（選項稍後才載入，或選取中的選項被移除）保留這個值：畫面上沒有選取任何項目、
+     * 表單不送出值（`required` 時為 `valueMissing`），對應的選項出現時自動選取，與 `<aui-select>` 相同
      */
     get value(): string;
     set value(next: string);
@@ -122,6 +142,10 @@ export declare class AuiSegmented extends LitElement {
     private get tabStopIndex();
     /** 目前的驗證問題（自訂錯誤優先）；通過驗證為 null */
     private get validityProblem();
+    connectedCallback(): void;
+    disconnectedCallback(): void;
+    /** 由直接子層的 `<option>` 產生選項；設定過 `options` 時不讀取 */
+    private readChildOptions;
     private applyValue;
     /** 只有值對應到現有選項時才提交（與未選取的 radio 群組相同） */
     private syncFormValue;

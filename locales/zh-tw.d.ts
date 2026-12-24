@@ -11,6 +11,7 @@ export declare const fieldStrings: AuiLocaleStrings['field'];
 export declare const footerStrings: AuiLocaleStrings['footer'];
 export declare const iconButtonStrings: AuiLocaleStrings['iconButton'];
 export declare const navbarStrings: AuiLocaleStrings['navbar'];
+export declare const progressStrings: AuiLocaleStrings['progress'];
 export declare const segmentedStrings: AuiLocaleStrings['segmented'];
 export declare const tagStrings: AuiLocaleStrings['tag'];
 /** 完整的繁體中文訊息表 */

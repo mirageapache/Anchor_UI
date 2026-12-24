@@ -1,9 +1,11 @@
 import { LitElement, PropertyValues } from 'lit';
-import { InputType } from './input.types.js';
+import { InputMode, InputStep, InputType } from './input.types.js';
 /**
  * Anchor UI — Input 元件 (`<aui-input>`)
  *
  * 等寬字體的單行／多行文字輸入框，具備 Focus 雙層光環與錯誤狀態。
+ * `type="number"` 為數值輸入：`value` 仍是字串（不是數字的內容視為空字串），數值以 `valueAsNumber` 讀寫，
+ * 範圍與間距由 `min` / `max` / `step` 驗證；未設定 `step` 時只接受整數，小數請設定 `step`（如 `0.1` 或 `any`）。
  * 為 form-associated custom element：可參與原生 `<form>` 提交、`required` 等驗證、
  * `form.reset()` 與 `<fieldset disabled>`；不支援 ElementInternals 時退回以 light DOM 隱藏 input 提交。
  * 單行輸入時按 Enter 會送出所屬表單（與原生 `<input>` 相同：有送出按鈕時等同點擊它，
@@ -16,6 +18,12 @@ import { InputType } from './input.types.js';
  *
  * @csspart control - 內部原生 `<input>` 或 `<textarea>` 元素
  *
+ * @cssprop [--aui-input-padding-block=12px] - 上下內距（決定輸入框的高度）
+ * @cssprop [--aui-input-padding-inline=14px] - 左右內距
+ * @cssprop [--aui-input-font-size=var(--text-sm)] - 文字大小
+ * @cssprop [--aui-input-radius=var(--radius-md)] - 圓角
+ * @cssprop [--aui-input-font-family=var(--font-mono)] - 輸入文字的字型（名稱、說明等一般文字欄位可設為 `var(--font-ui)`）
+ *
  * @fires {Event} input - 每次輸入時分派（原生事件穿出 Shadow DOM），觸發時 `value` 已更新
  * @fires {Event} change - 內容提交時（失焦或 Enter）於 host 重新分派，觸發時 `value` 已更新
  */
@@ -26,26 +34,27 @@ export declare class AuiInput extends LitElement {
     static formAssociated: boolean;
     /** 表單參與（ElementInternals 或隱藏 input 退回方案） */
     private readonly formControl;
-    constructor();
-    /** 不支援 ElementInternals 的環境（happy-dom、舊版瀏覽器）為 null */
-    private get internals();
+    /** 驗證以內部的原生控制項為準，鏡像至 ElementInternals */
+    private readonly validation;
     private currentValue;
     /**
      * 對應原生的 dirty value flag：值被使用者或程式改動後，
      * `value` 屬性（即 defaultValue）的變更不再覆寫目前值；`form.reset()` 時清除。
      */
     private dirty;
-    private customValidityMessage;
     private control?;
     /** 由所屬 `<fieldset disabled>` 或自身 disabled 屬性決定的表單停用狀態 */
     private formDisabled;
-    /** 曾被驗證擋下且尚未通過（見 handleInvalid） */
-    private userInvalid;
     /**
      * 目前的值。以程式設定後，`value` 屬性的變更不再覆寫（與原生 input 相同）
      */
     get value(): string;
     set value(next: string);
+    /**
+     * 以數字讀寫目前的值（`type="number"` 使用）；空值或不是數字時為 `NaN`，設為 `NaN` 即清空
+     */
+    get valueAsNumber(): number;
+    set valueAsNumber(next: number);
     /**
      * 預設值，對應 HTML 的 `value` 屬性；`form.reset()` 時還原為此值
      */
@@ -55,7 +64,7 @@ export declare class AuiInput extends LitElement {
      */
     name: string;
     /**
-     * 單行輸入框的原生類型；不支援的類型（如 `file`、`checkbox`、`number`）以 `text` 呈現
+     * 單行輸入框的原生類型；不支援的類型（如 `file`、`checkbox`、`date`）以 `text` 呈現
      */
     type: InputType;
     /**
@@ -107,6 +116,23 @@ export declare class AuiInput extends LitElement {
      */
     pattern?: string;
     /**
+     * 數值輸入（`type="number"`）的最小值；空白時沒有限制
+     */
+    min?: number;
+    /**
+     * 數值輸入（`type="number"`）的最大值；空白時沒有限制
+     */
+    max?: number;
+    /**
+     * 數值輸入（`type="number"`）的間距：值必須是 `min`（未設定時為 0）加上間距的整數倍。
+     * 未設定時為 1（只接受整數）；`any` 不限制小數位數
+     */
+    step?: InputStep;
+    /**
+     * 螢幕鍵盤的類型提示，例如以 `type="text"` 輸入驗證碼時設為 `numeric`
+     */
+    inputMode: InputMode | '';
+    /**
      * 瀏覽器自動完成提示（如 'email'、'off'）
      */
     autocomplete?: string;
@@ -152,18 +178,13 @@ export declare class AuiInput extends LitElement {
     private get isDisabled();
     /** 更新目前值並同步表單值（同步執行，事件監聽者讀取 FormData 時即為最新值） */
     private applyValue;
+    /** 數值輸入只保留有效的數字字串，否則元件的值會與內部控制項（瀏覽器會清空它）不一致 */
+    private sanitize;
     /**
      * 提交表單值。密碼與 `autocomplete="off"` 的欄位不交給瀏覽器保存狀態
      * （與原生 input 相同：返回上一頁或還原分頁時不填回）
      */
     private syncFormValue;
-    /** 以內部原生控制項為唯一驗證來源，鏡像至 ElementInternals */
-    private syncValidity;
-    /**
-     * 驗證未通過（表單送出被擋下、checkValidity() / reportValidity()）：以錯誤狀態呈現，直到通過驗證或表單重設。
-     * 內部的控制項沒有表單擁有者，送出失敗時不會符合 `:user-invalid`，使用者沒碰過的必填欄位就沒有任何錯誤標示
-     */
-    private handleInvalid;
     private handleInput;
     /** 原生 change 不具 composed、不會穿出 Shadow DOM，須於 host 重新分派 */
     private handleChange;
@@ -175,7 +196,6 @@ export declare class AuiInput extends LitElement {
      */
     private handleKeydown;
     willUpdate(changed: PropertyValues<this>): void;
-    updated(): void;
     render(): import('lit').TemplateResult<1>;
 }
 declare global {

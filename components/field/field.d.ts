@@ -3,15 +3,16 @@ import { LitElement, PropertyValues } from 'lit';
  * Anchor UI — Field 元件 (`<aui-field>`)
  *
  * 表單欄位容器：上方標題列（左側標題、右側快捷複製／清除按鈕），下方為控制項與次要描述。
- * 控制項為直接子層的 `<aui-input>`、`<aui-output>` 或 `<aui-segmented>`：標題與描述會傳入控制項，
+ * 控制項為直接子層的 `<aui-input>`、`<aui-output>`、`<aui-segmented>`、`<aui-select>`、`<aui-switch>` 或 `<aui-checkbox>`：標題與描述會傳入控制項，
  * 由其在自身 Shadow DOM 內完成無障礙關聯（IDREF 無法跨 Shadow DOM 邊界）；
  * 畫面上的標題與描述因此對輔助科技隱藏，避免重複朗讀。點擊標題會聚焦控制項。
  *
- * 欄位只註冊自己渲染的 `<aui-icon-button>`；控制項請另行載入（`@anchor-ui/core/input`、`@anchor-ui/core/output`、`@anchor-ui/core/segmented`）。
+ * 欄位只註冊自己渲染的 `<aui-icon-button>`；控制項請另行載入（`@anchor-ui/core/input`、`@anchor-ui/core/output`、`@anchor-ui/core/segmented`、
+ * `@anchor-ui/core/select`、`@anchor-ui/core/switch`、`@anchor-ui/core/checkbox`）。
  *
  * @element aui-field
  *
- * @slot - 欄位控制項，須為直接子層的 `<aui-input>`、`<aui-output>` 或 `<aui-segmented>`
+ * @slot - 欄位控制項，須為直接子層的 `<aui-input>`、`<aui-output>`、`<aui-segmented>`、`<aui-select>`、`<aui-switch>` 或 `<aui-checkbox>`
  * @slot actions - 標題列右側的自訂操作鈕（排在內建複製／清除鈕之前）
  *
  * @csspart head - 標題列容器
@@ -20,6 +21,9 @@ import { LitElement, PropertyValues } from 'lit';
  * @csspart copy-button - 內建複製鈕（`<aui-icon-button>`）
  * @csspart clear-button - 內建清除鈕（`<aui-icon-button>`）
  * @csspart description - 次要描述文字
+ *
+ * @cssprop [--aui-field-label-text-transform=uppercase] - 標題的大小寫轉換；中文或中英混排的介面可設為 `none`（設在 `:root` 即整站套用）
+ * @cssprop [--aui-field-label-letter-spacing=0.04em] - 標題的字距；中文標題可設為 `normal`
  *
  * @fires {CustomEvent<CopyDetail>} aui-copy - 複製鈕成功複製控制項內容時觸發（來自內建 `<aui-icon-button>`）
  * @fires {CustomEvent<CopyErrorDetail>} aui-copy-error - 複製失敗或控制項為空時觸發（來自內建 `<aui-icon-button>`）
@@ -36,7 +40,7 @@ export declare class AuiField extends LitElement {
      */
     description: string;
     /**
-     * 是否顯示複製鈕（複製控制項目前的值）
+     * 是否顯示複製鈕（複製控制項目前的值）。控制項是 `<aui-switch>` / `<aui-checkbox>` 時沒有可複製的內容，不顯示
      */
     copyable: boolean;
     /**
