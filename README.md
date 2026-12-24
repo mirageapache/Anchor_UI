@@ -86,6 +86,8 @@ import '@anchor-ui/core/styles.css';
 - `styles.css` 已包含 tokens，不需要再載入 `tokens.css`。
 - SCSS 專案也可改用原始碼：`@use '@anchor-ui/core/tokens';`、`@use '@anchor-ui/core/reset';`。
   已有自己的 reset、只載入 `tokens.css` 的專案可以單獨引用表格樣式與元件升級前的版面規則：`@use '@anchor-ui/core/table';`、`@use '@anchor-ui/core/undefined';`。
+  這兩個入口是全域樣式，請放在全域的樣式檔（Angular 的 `angular.json` `styles` 或 `src/styles.scss`、Vue 的進入點），不要放在元件樣式裡：
+  Angular 的元件樣式與 Vue 的 `<style scoped>` 會把選擇器限定在該元件自己的範本，其他頁面的元件不會套用；兩者合計約 7 kB，也會超過 Angular 單一元件樣式的預設預算。
 - TypeScript 專案若對 CSS import 報 `TS2882`（找不到型別宣告），代表缺少 `/// <reference types="vite/client" />`；Vite 範本預設已有（`src/vite-env.d.ts`）。
 
 ### 4. 載入字型
@@ -296,6 +298,10 @@ import '@anchor-ui/core/dropzone';
     <option v-for="item in models" :key="item.id" :value="item.id">{{ item.name }}</option>
   </aui-select>
   ```
+
+  選項由 API 稍後載入時可以先綁定 `value`：對應的選項出現時自動選取。反過來，選取中的選項被移除時 `value` 保留原值，
+  畫面上沒有選取任何項目、表單不送出值（`required` 時為 `valueMissing`），之後再加入該選項會自動選回；
+  `<aui-select>` 與 `<aui-segmented>` 都是如此，要判斷目前是否選到選項，請看 `<aui-select>` 的 `selectedIndex` 或比對選項清單。
 
   下拉面板在 Chrome / Edge 135、Safari 27 起套用元件庫的樣式，其餘瀏覽器（如 Firefox）顯示系統原生的下拉選單。
 

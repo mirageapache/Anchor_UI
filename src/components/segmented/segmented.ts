@@ -153,7 +153,10 @@ export class AuiSegmented extends LitElement {
   }
 
   /**
-   * 目前選取的值（未選取為空字串）。以程式設定後，`value` 屬性的變更不再覆寫
+   * 目前選取的值（未選取為空字串）。以程式設定後，`value` 屬性的變更不再覆寫。
+   *
+   * 沒有對應的選項時（選項稍後才載入，或選取中的選項被移除）保留這個值：畫面上沒有選取任何項目、
+   * 表單不送出值（`required` 時為 `valueMissing`），對應的選項出現時自動選取，與 `<aui-select>` 相同
    */
   @property({ attribute: false })
   get value(): string {

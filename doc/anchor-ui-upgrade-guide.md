@@ -52,6 +52,15 @@
 
 > 發布時改為實際版號。
 
+只有文件補充，沒有程式變更：
+
+- `@anchor-ui/core/undefined` 與 `/table` 是全域樣式，請放在全域的樣式檔，不要放在 Angular 的元件樣式或 Vue 的 `<style scoped>`
+  （選擇器會被限定在該元件的範本，兩者合計約 7 kB 也會超過 Angular 單一元件樣式的預設預算）。
+- `<aui-segmented>` / `<aui-select>` 選取中的選項被移除時，`value` 保留原值、沒有選取任何項目、表單不送出值，
+  之後再加入該選項會自動選回（既有的行為，先前沒有寫進文件）。
+
+### `1.3.0-beta.1`
+
 錯誤修正，沒有不相容的變更。從 `1.3.0-beta` 升級不需要改動程式，但請檢查下列行為是否影響專案的測試：
 
 - **以 property 把 `disabled` 設回 `false` 後，內部控制項恢復可用**（`<aui-input>`、`<aui-select>`、`<aui-segmented>`、
