@@ -23,7 +23,8 @@ export const inputStyles = css`
     line-height: var(--leading-normal, 1.5);
     color: var(--color-text-primary, #0f172a);
     background: var(--color-base, #ffffff);
-    border: 1px solid var(--color-border, #e2e8f0);
+    /* 邊框是輸入範圍唯一的視覺線索：用對比 3:1 以上的控制項邊框色，不用分隔線的 --color-border */
+    border: 1px solid var(--color-control-border, #7c8ca2);
     border-radius: var(--aui-input-radius, var(--radius-md, 8px));
     outline: none;
     overflow-wrap: break-word;

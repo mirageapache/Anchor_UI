@@ -42,7 +42,7 @@ export const selectStyles = css`
     appearance: none;
     cursor: pointer;
     background: var(--color-base, #ffffff);
-    border: 1px solid var(--color-border, #e2e8f0);
+    border: 1px solid var(--color-control-border, #7c8ca2);
     border-radius: var(--aui-select-radius, var(--radius-md, 8px));
     outline: none;
     transition:

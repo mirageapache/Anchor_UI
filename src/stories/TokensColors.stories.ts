@@ -87,6 +87,7 @@ const surfaceSwatches: SwatchItem[] = [
   { name: 'Surface Plus (Card)', variable: '--color-surface-plus' },
   { name: 'Border', variable: '--color-border' },
   { name: 'Ghost Border', variable: '--color-ghost-border' },
+  { name: 'Control Border', variable: '--color-control-border' },
 ];
 
 const linkSwatches: SwatchItem[] = [
